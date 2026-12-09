@@ -49,11 +49,6 @@ background:var(--bg);
 background:var(--accent);
 
 transition:width .5s ease}
-.hero::after{
-content:""; position:absolute; right:-18%; top:-60%; width:70%; height:190%; border-radius:50%;
-background:none;
-pointer-events:none;
-}
 .hero .row-h, .hero .dots, .hero .streak{position:relative; z-index:1}
 .recwrap{display:flex; align-items:center; gap:14px; margin-top:4px}
 .recbtn{width:64px; height:64px; border-radius:50%; border:0; cursor:pointer; flex:0 0 auto;
@@ -251,6 +246,25 @@ input,textarea,select{box-sizing:border-box; max-width:100%}
 .mico svg{width:20px; height:20px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 @media (max-width:400px){ .tab{padding-left:0; padding-right:0} .tab svg{width:20px; height:20px} }
 @media (max-width:345px){ .tab svg{width:19px; height:19px} }
+.card-h h2{font-size:17px; font-weight:800}
+.hint,.hint a{font-size:14px; line-height:1.55}
+.top h1{font-size:22px; font-weight:800; letter-spacing:-.3px}
+.top .sub{font-size:14px}
+.card.hero .t1{font-size:21px; font-weight:800}
+.hero .t2{font-size:14.5px}
+.ring{width:78px; height:78px}
+.ring b{font-size:17px}
+.dots i{height:7px; transition:background .3s}
+.count,.badge{font-size:13px}
+.field label{font-size:14px}
+.tab span{font-size:11.5px}
+.tab svg{width:28px; height:28px; stroke-width:2}
+.tab.on svg{stroke:var(--accent)}
+.hicon{stroke-width:2}
+.calmonth{font-size:18px}
+.mico{width:38px; height:38px; border-radius:12px; background:var(--accent-soft)}
+.btn,.chip,.tick,.mrow,.crow,.tab{transition:transform .12s}
+.btn:active,.chip:active,.mrow:active,.crow:active,.tab:active,.tick:active{transform:scale(.95)}
 .toast{
 position:fixed; bottom:calc(100px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(10px);
 background:var(--ink); color:var(--bg); font-size:13px; font-weight:650;
@@ -4491,4 +4505,4 @@ setInterval(upd, 800);
 docLoad();</script>
 <div id="printSheet"></div>
 </body>
-          </html>
+ </html>
