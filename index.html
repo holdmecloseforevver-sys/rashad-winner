@@ -3459,8 +3459,8 @@ const head = function (t) { rule(); text(t, 13, true, "#0E6B53"); y += 4; };
 const row = function (a, b) {
 pdfFont(pg.x, 10.5, false);
 const bw = pg.x.measureText(String(b || "")).width;
+need(38);
 text(a, 10.5, false, "#101E19");
-need(30);
 pg.x.fillStyle = "#33463F"; pdfFont(pg.x, 10.5, true);
 pg.x.fillText(String(b || ""), pg.W - M - bw, y - 12);
 y += 6;
