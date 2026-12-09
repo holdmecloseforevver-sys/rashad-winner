@@ -201,6 +201,15 @@
   .pray5 button .d{width:15px; height:15px; border-radius:50%; border:2px solid var(--line2); display:block}
   .pray5 button.on{background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); color:var(--accent)}
   .pray5 button.on .d{background:var(--accent); border-color:var(--accent)}
+  .mrow{display:flex; align-items:center; gap:10px; margin-top:9px}
+  .mlab{width:56px; flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--muted)}
+  .m5{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; flex:1}
+  .m5 button{border:1px solid var(--line); background:var(--bg); border-radius:11px; padding:9px 0; font:inherit;
+    font-size:12.5px; font-weight:700; color:var(--ink2); cursor:pointer}
+  .m5 button.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .windmark{display:flex; align-items:center; gap:9px; margin-top:11px; padding:10px 12px; border-radius:13px;
+    background:color-mix(in srgb, var(--gold-soft) 80%, var(--card)); color:var(--ink2); font-size:13px}
+  .wm-dot{width:9px; height:9px; border-radius:50%; background:var(--gold); flex:0 0 auto}
   .fold{margin-top:10px}
   .fold > summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--accent); padding:4px 0}
   .fold .sug{margin-top:6px}
@@ -449,7 +458,7 @@ function fmtTime(t) {
 
 /* ================= storage ================= */
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], prayer:{}, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], prayer:{}, mood:{}, minutes:{}, wind:{ hour:"23:00" }, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
 
 function starter() {
@@ -881,6 +890,18 @@ function streak() {
   }
   return n;
 }
+function streakBest() {
+  const keys = Object.keys(S.checklist || {}).sort();
+  let best = 0, run = 0;
+  for (const kk of keys) {
+    if (isRestDay(kk)) continue;
+    const c = S.checklist[kk] || {};
+    const need = Math.max(1, scheduledKeys(kk).length - 1);
+    const done = scheduledKeys(kk).filter(x => c[x]).length;
+    if (done >= need) { run++; if (run > best) best = run; } else run = 0;
+  }
+  return best;
+}
 function upcomingEvents(limit) {
   const out = [];
   const base = new Date();
@@ -940,6 +961,53 @@ function prayerStreak() {
     break;
   }
   return n;
+}
+function moodDay(k) {
+  if (!S.mood || typeof S.mood !== "object") S.mood = {};
+  if (!S.mood[k]) S.mood[k] = {};
+  return S.mood[k];
+}
+function minDay(k) {
+  if (!S.minutes || typeof S.minutes !== "object") S.minutes = {};
+  if (!S.minutes[k]) S.minutes[k] = { exercise: 0, study: 0 };
+  return S.minutes[k];
+}
+function windHour() {
+  if (!S.wind || typeof S.wind !== "object") S.wind = { hour: "23:00" };
+  if (!S.wind.hour) S.wind.hour = "23:00";
+  return S.wind.hour;
+}
+function windOn() {
+  const parts = String(windHour()).split(":");
+  const set = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  const now = new Date();
+  return (now.getHours() * 60 + now.getMinutes()) >= set;
+}
+function moodCard() {
+  const k = today(), m = moodDay(k);
+  const scale = (key, label) => '<div class="mrow"><span class="mlab">' + label + '</span><div class="m5">' +
+    [1,2,3,4,5].map(n => '<button class="' + (m[key] === n ? "on" : "") + '" data-act="moodSet" data-v="' + key + ':' + n + '">' + ar(n) + '</button>').join("") +
+    '</div></div>';
+  return card("End of day", (m.mood && m.energy) ? ar(m.mood) + " · " + ar(m.energy) : "",
+    '<p class="hint">Two taps. How the day felt, and how much energy you had.</p>' +
+    scale("mood", "Mood") + scale("energy", "Energy") +
+    '<p class="hint" style="margin-top:9px">It goes into the weekly report next to what you actually got done.</p>');
+}
+function timeCard() {
+  const k = today(), m = minDay(k);
+  return card("Time spent", (m.exercise || m.study) ? ar(m.exercise) + " + " + ar(m.study) + " min" : "",
+    '<div class="inline">' +
+      '<input type="number" min="0" max="600" step="5" data-min="exercise" value="' + (m.exercise || "") + '" placeholder="Exercise minutes">' +
+      '<input type="number" min="0" max="600" step="5" data-min="study" value="' + (m.study || "") + '" placeholder="Study minutes">' +
+    '</div>' +
+    '<p class="hint" style="margin-top:9px">Minutes, so the weekly report shows the whole picture and not just done or not done.</p>');
+}
+function windCard() {
+  const h = windHour(), on = windOn();
+  return card("Wind-down", on ? "Marker on" : "",
+    '<p class="hint">After this hour the app shows one quiet marker. It is not a lockout and it will not nag you about sleep.</p>' +
+    '<div class="inline"><input type="time" id="windHour" value="' + esc(h) + '"><button class="btn small" data-act="windSave">Set</button></div>' +
+    (on ? '<div class="windmark"><span class="wm-dot"></span><span>Wind-down started at ' + esc(h) + '. Whatever is left can wait until tomorrow.</span></div>' : ''));
 }
 function prayerCard() {
   const k = today(), d = prayerDay(k), st = prayerStreak();
@@ -1124,6 +1192,10 @@ function viewToday() {
     urgent.length ? urgent.map(rowTask).join("") : emptyState("check", "Nothing urgent. Good."));
   h += card("Today’s reminders", normal.length ? ar(normal.length) : "",
     normal.length ? normal.map(rowTask).join("") : emptyState("note", "No reminders for today. Add the first one above."));
+
+  h += timeCard();
+  h += moodCard();
+  h += windCard();
 
   const freshJobs = rest ? [] : S.jobs.filter(j => !j.applied && diffDays(today(), j.arrived) <= 7);
   if (freshJobs.length) {
@@ -1957,10 +2029,19 @@ function viewJobs() {
 /* ================= interview answers + prep ================= */
 const SEED_ANSWERS = [
   { label: "My title line", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth. (draft, put it in your own words)" },
-  { label: "Why I left Klivvr", text: "I joined Klivvr in August 2026. In the first two months the company flow was low, the team was small, and it was not the right fit for what I do, so I left during the probation period. I have nothing bad to say about them. (draft, put it in your own words)" }
+  { label: "Why I left Klivvr", text: "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day. (draft, put it in your own words)" }
 ];
 function answersState() {
   if (!Array.isArray(S.answers)) S.answers = [];
+  if (!S.answerFix1) {
+    S.answers.forEach(function (a) {
+      if (a && typeof a.text === "string" && a.text.indexOf("In the first two months the company flow was low") >= 0) {
+        a.text = "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day. (draft, put it in your own words)";
+      }
+    });
+    S.answerFix1 = true;
+    save();
+  }
   if (!S.answersSeeded) {
     S.answers = S.answers.concat(SEED_ANSWERS.map(a => ({ id: uid(), label: a.label, text: a.text })));
     S.answersSeeded = true;
@@ -2270,8 +2351,9 @@ function statBlock(days) {
     '<div class="kpi"><b>' + ar(st.logged) + "/" + ar(n) + '</b><span>Days logged</span></div>' +
     '<div class="kpi"><b>' + ar(st.probs) + '</b><span>Problems · ' + ar(st.solved) + ' solved</span></div>' +
     '<div class="kpi"><b>' + ar(st.weakDays) + '</b><span>Days on weaknesses</span></div>' +
-    '<div class="kpi"><b>' + ar(streak()) + '</b><span>Day streak (3 of 4)</span></div>' +
+    '<div class="kpi"><b>' + ar(streak()) + '</b><span>Day streak · best ' + ar(Math.max(streak(), streakBest())) + '</span></div>' +
   '</div>';
+  h += '<p class="hint" style="margin:-2px 0 6px">A streak day is a day where all but one of that day\u2019s items are ticked. Rest days are skipped.</p>';
   h += DAILY.map(k => {
     const x = HABITS.find(h => h.k === k);
     const v = st.habits[k], pct = n ? Math.round(v / n * 100) : 0;
@@ -2292,6 +2374,30 @@ function viewReports() {
     '<div class="chips"><button class="btn" data-act="pdfReport">Download the report</button></div>');
   h += card("Weekly report", "Last 7 days", statBlock(last7));
   h += card("Monthly report", MONTHS[now.getMonth()] + " " + ar(now.getFullYear()), statBlock(monthDays));
+
+  const mrows = last7.map(d => {
+    const md = (S.mood || {})[d] || {}, mn = (S.minutes || {})[d] || {}, c = S.checklist[d] || {};
+    return { d: d, done: scheduledKeys(d).filter(x => c[x]).length, total: scheduledKeys(d).length, mood: md.mood || null, energy: md.energy || null, ex: mn.exercise || 0, st: mn.study || 0 };
+  });
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null;
+  const am = avg(mrows.filter(r => r.mood).map(r => r.mood)), ae = avg(mrows.filter(r => r.energy).map(r => r.energy));
+  const exT = mrows.reduce((a, r) => a + r.ex, 0), stT = mrows.reduce((a, r) => a + r.st, 0);
+  h += card("Mood, energy and time", "Last 7 days",
+    '<div class="grid2">' +
+      '<div class="kpi"><b>' + (am === null ? "—" : ar(am)) + '</b><span>Mood average</span></div>' +
+      '<div class="kpi"><b>' + (ae === null ? "—" : ar(ae)) + '</b><span>Energy average</span></div>' +
+      '<div class="kpi"><b>' + ar(exT) + ' min</b><span>Exercise</span></div>' +
+      '<div class="kpi"><b>' + ar(stT) + ' min</b><span>Study</span></div>' +
+    '</div>' +
+    '<div style="margin-top:12px">' + mrows.slice().reverse().map(r =>
+      '<div class="row"><div class="grow"><div class="t">' + relDay(r.d) + '</div>' +
+      '<div class="m"><span>' + ar(r.done) + ' of ' + ar(r.total) + ' done</span>' +
+      (r.mood ? '<span>mood ' + ar(r.mood) + '</span>' : '') +
+      (r.energy ? '<span>energy ' + ar(r.energy) + '</span>' : '') +
+      (r.ex ? '<span>' + ar(r.ex) + ' min exercise</span>' : '') +
+      (r.st ? '<span>' + ar(r.st) + ' min study</span>' : '') +
+      '</div></div></div>').join("") + '</div>' +
+    '<p class="hint" style="margin-top:9px">Each day sits next to what you got done, so you can see the two together.</p>');
 
   const moved = S.weaknesses.map(w => ({ w, n: last7.filter(d => (w.days || []).includes(d)).length }))
     .sort((a, b) => b.n - a.n);
@@ -3222,6 +3328,21 @@ document.addEventListener("click", ev => {
       save(); render(); toast("Added"); return;
     }
     case "delPrep": S.prep = prepState().filter(x => x.id !== v); save(); render(); return;
+    case "moodSet": {
+      const parts = String(v).split(":");
+      const m = moodDay(today()), n = parseInt(parts[1], 10) || 0;
+      m[parts[0]] = (m[parts[0]] === n) ? 0 : n;
+      if (!m[parts[0]]) delete m[parts[0]];
+      save(); render(); return;
+    }
+    case "windSave": {
+      const el = document.getElementById("windHour");
+      const hv = ((el && el.value) || "").trim();
+      if (!hv) { if (el) el.focus(); toast("Pick an hour first"); return; }
+      if (!S.wind) S.wind = {};
+      S.wind.hour = hv;
+      save(); render(); toast("Wind-down at " + hv); return;
+    }
     case "pdfReport": {
       toast("Building the PDF on the phone…");
       setTimeout(function () {
@@ -3290,6 +3411,14 @@ document.addEventListener("input", ev => {
     const parts = a.dataset.ans.split(":");
     const x = (S.answers || []).find(y => y.id === parts[0]);
     if (x) { x[parts[1]] = a.value; save(); }
+    return;
+  }
+  const mn = ev.target.closest("[data-min]");
+  if (mn) {
+    const key = mn.dataset.min;
+    const val = parseInt(mn.value, 10);
+    minDay(today())[key] = (isNaN(val) || val < 0) ? 0 : Math.min(600, val);
+    save();
     return;
   }
   const p = ev.target.closest("[data-prep]");
@@ -3413,4 +3542,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-       </html>
+  </html>
