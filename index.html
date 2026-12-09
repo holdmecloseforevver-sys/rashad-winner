@@ -2132,7 +2132,7 @@ return '<div class="block">' +
 '<span>Arrived ' + esc(fmtShort(j.arrived)) + '</span>' +
 (j.applied ? '<span class="badge">Applied</span>' : '') + '</div>' +
 '<div class="chips">' +
-(link ? '<a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open the job</a>' : '') +
+(link ? '<a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" data-act="jobOpen" data-v="' + j.id + '">Open the job</a>' : '') +
 (j.interview
 ? '<span class="badge ' + (j.replied ? "" : interviewWaiting().some(x => x.id === j.id) ? "gold" : "mute") + '">Interview ' + relDay(j.interview) + (j.replied ? ' · a reply came' : '') + '</span>'
 : '') +
@@ -4848,6 +4848,11 @@ if (!company) { toast("Write the company name"); return; }
 followState().push({ id: uid(), company: company, last: g("fLast"), next: g("fNext"), waiting: g("fWait"), done: false });
 save(); render();
 toast("Follow-up added");
+return;
+}
+case "jobOpen": {
+const jj = S.jobs.find(x => x.id === v);
+if (jj && !jj.applied) { jj.applied = true; save(); render(); toast("Marked applied"); }
 return;
 }
 case "jobApplied": {
