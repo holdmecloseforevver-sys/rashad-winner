@@ -278,6 +278,8 @@ const ICON = {
   diet: '<path d="M12 20c-3.6 0-6-2.6-6-6.2 0-3 2-5.2 4.4-5.2 1 0 1.6.3 1.6.3s.6-.3 1.6-.3C16 8.6 18 10.8 18 13.8 18 17.4 15.6 20 12 20Z"/><path d="M12 8.6c0-2 1-3.4 3-4.1"/>'
 };
 const DAILY = ["prayer", "exercise", "work", "diet"];
+/* Friday is a full rest day: no checklist, no score, no nags, and the streak keeps counting */
+const REST_DAY = 5;
 const HABITS = [
   { k:"prayer",   label:"Prayer",  hint:"I prayed today" },
   { k:"exercise", label:"Exercise", hint:"I worked out today" },
@@ -644,6 +646,7 @@ function chime() {
 }
 function checkDue() {
   const k = today();
+  if (isRestDay(k)) return;
   const fresh = dueTasks().filter(t => t.notifiedOn !== k);
   if (!fresh.length) return;
   for (const t of fresh) t.notifiedOn = k;
@@ -698,9 +701,12 @@ function isLearningDay(k) {
   if ((S.learningOverride || {})[k]) return true;
   return (S.learningDays || []).includes(parseKey(k).getDay());
 }
-function scheduledKeys(k) { return DAILY.concat(isLearningDay(k) ? ["learning"] : []); }
+function isRestDay(k) { return parseKey(k).getDay() === REST_DAY; }
+function scheduledKeys(k) {
+  if (isRestDay(k)) return []; return DAILY.concat(isLearningDay(k) ? ["learning"] : []); }
 function habitsDone(k) { const c = S.checklist[k] || {}; return scheduledKeys(k).filter(x => c[x]).length; }
 function dailyScore(k) {
+  if (isRestDay(k)) return null;
   const sched = scheduledKeys(k), c = S.checklist[k] || {};
   const hab = sched.length ? sched.filter(x => c[x]).length / sched.length : 0;
   const dayTasks = S.tasks.filter(t => (t.date || k) === k);
@@ -716,6 +722,7 @@ function streak() {
   let n = 0, cur = new Date();
   for (let i = 0; i < 400; i++) {
     const kk = dkey(cur), c = S.checklist[kk];
+    if (isRestDay(kk)) { cur = addDays(cur, -1); continue; }
     const need = Math.max(1, scheduledKeys(kk).length - 1);
     const done = c ? scheduledKeys(kk).filter(x => c[x]).length : 0;
     if (done >= need) { n++; cur = addDays(cur, -1); }
@@ -742,6 +749,16 @@ function upcomingEvents(limit) {
 }
 
 function heroCard(done) {
+  if (isRestDay(today())) {
+    const st = streak();
+    return '<section class="card hero restday">' +
+      '<div class="row-h">' +
+        '<div class="ring" style="--p:0"><b>\u263E</b></div>' +
+        '<div style="flex:1"><p class="t1">Rest day</p><p class="t2">Friday is a full rest day. No checklist, no score. Rest and come back tomorrow.</p></div>' +
+      '</div>' +
+      (st > 1 ? '<span class="streak"><svg class="hicon" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--gold)">' + EICON.flame + '</svg>' + ar(st) + ' day streak</span>' : '') +
+    '</section>';
+  }
   const total = scheduledKeys(today()).length;
   const pct = Math.round(done / total * 100);
   const st = streak();
@@ -801,20 +818,21 @@ function viewToday() {
 
   h += heroCard(done);
 
+  const rest = isRestDay(k);
   if (installPrompt && !isStandalone()) {
     h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 4v10"/><path d="M8 10.5 12 14.5l4-4"/><path d="M5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-1.5"/></svg></span>' +
       '<span style="flex:1">Install the app and it opens full screen with no browser bar.</span>' +
       '<button class="btn small" data-act="install">Install</button></div>';
   }
 
-  if (notifState() === "default") {
+  if (notifState() === "default" && !rest) {
     h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px">' + EICON.bell + '</svg></span><span style="flex:1">Turn on notifications so the app alerts you when reminders are due.</span>' +
       '<button class="btn small" data-act="askNotif">Turn on</button></div>';
   }
 
-  h += top3Card();
+  if (!rest) h += top3Card();
 
-  h += checklistCard(done, c);
+  if (!rest) h += checklistCard(done, c);
   h += weightCard();
 
   h += priceCard();
@@ -823,7 +841,7 @@ function viewToday() {
 
   h += goalsCard();
 
-  if (due.length) {
+  if (due.length && !rest) {
     h += card("Due now", ar(due.length), due.map(rowTask).join(""), "due");
   }
   h += card("Urgent today", urgent.length ? ar(urgent.length) : "",
@@ -831,7 +849,7 @@ function viewToday() {
   h += card("Today’s reminders", normal.length ? ar(normal.length) : "",
     normal.length ? normal.map(rowTask).join("") : emptyState("note", "No reminders for today. Add the first one above."));
 
-  const freshJobs = S.jobs.filter(j => !j.applied && diffDays(today(), j.arrived) <= 7);
+  const freshJobs = rest ? [] : S.jobs.filter(j => !j.applied && diffDays(today(), j.arrived) <= 7);
   if (freshJobs.length) {
     h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="3" y="7.4" width="18" height="12.6" rx="2.6"/><path d="M8.6 7.4V5.9A1.5 1.5 0 0 1 10.1 4.4h3.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M3 13h18"/></svg></span>' +
       '<span style="flex:1">You have ' + ar(freshJobs.length) + ' jobs you have not applied to yet.</span>' +
@@ -1249,8 +1267,8 @@ function dayReport(k) {
   const w = weightState();
   const wl = w.log.find(x => x.date === k);
   return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
-    '<p class="sub">' + esc(fmtDate(k, true)) + ' · Score ' + ar(dailyScore(k)) + '/10</p>' +
-    '<h2>Checklist</h2><table>' + habitRows + '</table>' +
+    '<p class="sub">' + esc(fmtDate(k, true)) + ' · ' + (isRestDay(k) ? 'Rest day, no score' : 'Score ' + ar(dailyScore(k)) + '/10') + '</p>' +
+    '<h2>Checklist</h2><table>' + (isRestDay(k) ? '<tr><td>Rest day</td><td>No checklist</td></tr>' : habitRows) + '</table>' +
     '<h2>Reminders</h2><table>' + taskRows + '</table>' +
     '<h2>Problems</h2><table>' + probRows + '</table>' +
     '<h2>Weaknesses</h2><table>' + weakRows + '</table>' +
