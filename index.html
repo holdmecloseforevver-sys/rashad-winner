@@ -1453,11 +1453,11 @@ function allRemindersHtml() {
     '<div class="row"><button class="tick ' + (t.done ? "on" : "") + '" data-act="allTick" data-v="' + t.id + '" aria-label="Done">\u2713</button>' +
     '<div class="grow"><div class="t">' + esc(t.text) + '</div><div class="m">' +
       (t.date ? '<span class="badge mute">' + esc(fmtShort(t.date)) + (t.time ? " · " + fmtTime(t.time) : "") + '</span>' : '<span class="badge mute">No date</span>') +
-      (t.eventUid || t.inCal ? '<span class="badge gold">Calendar</span>' : '') +
+      (t.eventUid || t.inCal ? '<span class="badge gold">In calendar</span>' : '') +
       (mode === "done" ? '<span>Done</span>' : (t.date || k) < k ? '<span style="color:var(--warn); font-weight:700">Overdue</span>' : '') +
     '</div></div>' +
     (mode === "done" ? '<button class="chip tiny" data-act="taskBack" data-v="' + t.id + '">Put back</button>'
-                     : '<button class="chip tiny" data-act="calExport" data-v="' + t.id + '">Calendar</button>') +
+                     : '<button class="chip tiny" data-act="calExport" data-v="' + t.id + '">+ Calendar</button>') +
     '<button class="del" data-act="delTask" data-v="' + t.id + '" aria-label="Delete">\u2715</button></div>';
   const sec = (title, list, mode) => list.length
     ? '<div class="gh">' + title + ' · ' + ar(list.length) + '</div>' + list.map(t => rowOf(t, mode)).join("") : "";
@@ -1883,4 +1883,4 @@ setInterval(checkDue, 30000);
 </script>
 <div id="printSheet"></div>
 </body>
-</html>
+       </html>
