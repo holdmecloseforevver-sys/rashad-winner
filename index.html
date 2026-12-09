@@ -2329,6 +2329,10 @@ async function startRec() {
       const type = mr.mimeType || mime || "audio/webm";
       rec.blob = new Blob(rec.chunks, { type: type });
       rec.secs = Math.max(1, Math.round((Date.now() - rec.started) / 1000));
+      if (!rec.blob.size) {
+        rec.blob = null;
+        rec.err = "مفيش صوت اتسجل. جرب تاني وقرب من الميكروفون.";
+      } else { rec.err = ""; }
       if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) {} }
       rec.url = URL.createObjectURL(rec.blob);
       rec.mr = null;
@@ -3916,4 +3920,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-    </html>
+     </html>
