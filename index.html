@@ -335,9 +335,28 @@
   #printSheet td:last-child{text-align:end; color:#444; white-space:nowrap}
   #printSheet .fb{font-size:13px; line-height:1.5}
   @media print{ body{background:#fff} #printSheet{display:block} }
+
+  /* ---------------- opening screen ---------------- */
+  #splash{position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:var(--bg); transition:opacity .45s ease}
+  #splash.gone{opacity:0; pointer-events:none}
+  #splash img{width:96px; height:96px; border-radius:24px; box-shadow:0 12px 28px rgba(16,25,30,.16); animation:spIn .55s ease both}
+  #splash .sp-name{font-weight:750; font-size:19px; letter-spacing:.2px; color:var(--ink)}
+  #splash .sp-sub{min-height:18px; font-size:13px; color:var(--muted); text-align:center; padding:0 24px}
+  #splash .sp-dots{display:flex; gap:6px; margin-top:4px}
+  #splash .sp-dots i{width:7px; height:7px; border-radius:50%; background:var(--accent); opacity:.3; animation:spDot 1s infinite}
+  #splash .sp-dots i:nth-child(2){animation-delay:.15s}
+  #splash .sp-dots i:nth-child(3){animation-delay:.3s}
+  @keyframes spDot{0%,100%{opacity:.25; transform:translateY(0)}50%{opacity:1; transform:translateY(-3px)}}
+  @keyframes spIn{from{opacity:0; transform:scale(.94)}to{opacity:1; transform:scale(1)}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <img id="spIcon" alt="">
+  <div class="sp-name">Rashad Assistant</div>
+  <div class="sp-sub"></div>
+  <div class="sp-dots"><i></i><i></i><i></i></div>
+</div>
 <div class="horizon" id="horizon" aria-hidden="true"><i></i></div>
 <div class="wrap">
   <header class="top">
@@ -611,16 +630,24 @@ function stepFor(w) {
 }
 
 /* ================= ui state ================= */
+const PLACE_TABS = ["today","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat"];
+function navKind() {
+  try {
+    const e = performance.getEntriesByType("navigation")[0];
+    return (e && e.type) || "navigate";
+  } catch (err) { return "navigate"; }
+}
+/* a refresh puts him back where he stood; opening the app fresh starts at home */
 let tab = (function(){
-  const ids = ["today","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat"];
   const h = (location.hash||"").replace("#","");
-  let saved = "";
-  try { saved = localStorage.getItem("rashad.tab") || ""; } catch (e) {}
-  if (ids.includes(h)) return h;
-  if (ids.includes(saved)) return saved;
+  if (navKind() === "reload") {
+    try { const s = localStorage.getItem("rashad.tab"); if (PLACE_TABS.includes(s)) return s; } catch (e) {}
+  } else {
+    try { localStorage.removeItem("rashad.tab"); localStorage.removeItem("rashad.course"); } catch (e) {}
+  }
+  if (PLACE_TABS.includes(h)) return h;
   return "today";
 })();
-/* where he was standing, so a refresh or a reopen puts him back there */
 function savePlace() {
   try {
     localStorage.setItem("rashad.tab", tab);
@@ -1365,6 +1392,14 @@ function smePhotoLoad() {
     }).catch(function () {});
   } catch (e) {}
 }
+function linkBoxValue(o) {
+  const u = (o && o.photoUrl) || "";
+  return u.indexOf("data:") === 0 ? "" : u;
+}
+function linkBoxHint(o) {
+  const u = (o && o.photoUrl) || "";
+  return u.indexOf("data:") === 0 ? "Image saved on your phone" : "Image link";
+}
 function certState() {
   if (!Array.isArray(S.certs)) S.certs = [];
   if (!S.certsSeed1) {
@@ -1405,7 +1440,7 @@ function certsCard() {
         '</div><button class="del" data-act="delCert" data-v="' + c.id + '" aria-label="Delete">\u2715</button></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Certificate link"></div>' +
-        '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Image link"></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(linkBoxValue(c)) + '" placeholder="' + linkBoxHint(c) + '"></div>' +
         (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin:6px 0">' : '') +
         '<div class="chips" style="margin-top:0">' +
           '<button class="chip tiny" data-act="copyCert" data-v="' + c.id + '">Copy the line</button>' +
@@ -1432,7 +1467,7 @@ function courseSpace(c) {
           '<input type="file" accept="image/*" data-coursephoto="' + c.id + '" style="display:none"></label>' +
         (mediaSrc(c) ? '<button class="chip tiny" data-act="rmCoursePhoto" data-v="' + c.id + '">Remove the photo</button>' : '') +
       '</div>' +
-      '<input type="text" data-course="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Or paste an image link" style="margin-top:8px">' +
+      '<input type="text" data-course="' + c.id + ':photoUrl" value="' + esc(linkBoxValue(c)) + '" placeholder="' + linkBoxHint(c) + '" style="margin-top:8px">' +
     '</div>' +
     '<div class="field"><label>Progress</label><input type="number" min="0" max="100" step="5" data-course="' + c.id + ':progress" value="' + coursePct(c) + '"></div>' +
     '<div class="field"><label>What it is</label><textarea data-course="' + c.id + ':note" rows="2" placeholder="One line about this course">' + esc(c.note || "") + '</textarea></div>' +
@@ -4115,8 +4150,10 @@ load();
 syncGoals();
 syncInterviewReminders();
 try {
-  var placeCourse = localStorage.getItem("rashad.course") || "";
-  if (tab === "courses" && placeCourse && (S.courses || []).some(function (c) { return c.id === placeCourse; })) courseOpen = placeCourse;
+  if (navKind() === "reload") {
+    var placeCourse = localStorage.getItem("rashad.course") || "";
+    if (tab === "courses" && placeCourse && (S.courses || []).some(function (c) { return c.id === placeCourse; })) courseOpen = placeCourse;
+  }
 } catch (e) {}
 render();
 
@@ -4152,9 +4189,24 @@ setTimeout(function () { ntfySweep(false); }, 1600);
 setTimeout(function () { eodSync(false).then(function () { save(); render(); }); }, 2600);
 setTimeout(function () { jobsSync().then(function () { syncInterviewReminders(); save(); render(); }); }, 3400);
 setInterval(checkDue, 30000);
+/* the opening screen: his own app picture, the name, and a loader that gets out of the way */
+(function splash() {
+  var el = document.getElementById("splash");
+  if (!el) return;
+  try {
+    var ic = document.querySelector('link[rel="apple-touch-icon"]');
+    var im = document.getElementById("spIcon");
+    if (ic && im) im.src = ic.href;
+  } catch (e) {}
+  setTimeout(function () {
+    el.classList.add("gone");
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 480);
+  }, 1500);
+})();
+
 docLoad();
 
 </script>
 <div id="printSheet"></div>
 </body>
-           </html>
+  </html>
