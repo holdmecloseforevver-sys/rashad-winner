@@ -1711,6 +1711,14 @@ if (spc && /first attempt/i.test(spc.result || "")) spc.result = "100%";
 S.certsResult1 = true;
 save();
 }
+if (!S.certsPhoto1) {
+var spc2 = S.certs.find(function (x) { return /Strategic Partnerships and Collaborations/i.test(x.name || ""); });
+if (spc2 && !spc2.photo && !/^https?:\/\//i.test(spc2.photoUrl || "")) {
+spc2.photoUrl = "https://udemy-certificate.s3.amazonaws.com/image/UC-ba7c279e-f1b2-46ef-b081-ea601b7bb22e.jpg";
+}
+S.certsPhoto1 = true;
+save();
+}
 smePhotoLoad();
 return S.certs;
 }
