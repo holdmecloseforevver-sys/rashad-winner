@@ -844,7 +844,8 @@ const rows = [
 ["goto:weak", "Weak", EICON.target, "The weaknesses and their steps"],
 ["needs", "Needs", EICON.note, "What you need"],
 ["add", "Add", '<path d="M12 5v14M5 12h14"/>', "Write a task or a note"],
-["work", "Work", NAV_ICON.work, "Hand the writing over"],
+["jobs", "Jobs", '<path d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M4 13h16"/>', "The applications and the interviews"],
+["work", "Work", '<path d="M4 20h16"/><path d="M15 4l4 4-9 9H6v-4z"/>', "Hand the writing over"],
 ["reports", "Reports", '<path d="M4 20V9M10 20V4M16 20v-7"/>', "The report and the PDF"],
 ["courses", "Courses", ICON.learning, "Courses and Bio"],
 ["cal", "Calendar", EICON.cal, "Every task for a day"],
@@ -1329,7 +1330,7 @@ inner += '<button class="crow ghost" data-act="learnToday">' +
 '<span class="txt"><b>Learning</b><span>Not scheduled today. Tap to make it a learning day.</span></span></button>';
 }
 if (englishOn(today())) inner += habitRow(HABITS.find(h => h.k === "english"), c);
-inner += '<div class="chips" style="margin-top:14px"><button class="chip tiny" onclick="dailyEdit(\'new\')">+ بند جديد</button></div>';
+inner += '<div class="chips" style="margin-top:14px"><button class="chip tiny" onclick="dailyEdit(\'new\')">Add</button></div>';
 if (dailyEditKey === "new") inner += dailyEditor("new", "", "اسم البند الجديد");
 const n = (S.learningDays || []).length;
 const body = '<div class="check">' + inner + '</div>' +
@@ -2912,7 +2913,7 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 (editIs("inst",it.id) ? editForm("inst",it.id) : "")+
 '</div>';
 }).join("")+
-'<div class="chips" style="margin-top:14px"><button class="chip tiny" onclick="editOpen(\'inst\',\'new\')">+ بند جديد</button></div>'+
+'<div class="chips" style="margin-top:14px"><button class="chip tiny" onclick="editOpen(\'inst\',\'new\')">Add</button></div>'+
 (editIs("inst","new") ? editForm("inst","new") : ""));
 
 if (doneL.length) {
@@ -2932,7 +2933,7 @@ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6
 '<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(f.name)+'</span>'+
 '<span style="font-size:14px;font-weight:800;color:var(--ink)">'+instMoney(f.amount)+' / month</span>'+
 editBtn("fixed",f.id)+'</div>'+(editIs("fixed",f.id) ? editForm("fixed",f.id) : "");
-}).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'fixed\',\'new\')">+ بند جديد</button></div>'+
+}).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'fixed\',\'new\')">Add</button></div>'+
 (editIs("fixed","new") ? editForm("fixed","new") : ""));
 
 h += card("Personal debts","", personalList().map(function(x){
@@ -2941,7 +2942,7 @@ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6
 '<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(x.name)+'</span>'+
 '<span style="font-size:14px;font-weight:800;color:var(--ink)">'+(isGold ? "جرام دهب" : instMoney(x.amount)+" جنيه")+'</span>'+
 editBtn("personal",x.id)+'</div>'+(editIs("personal",x.id) ? editForm("personal",x.id) : "");
-}).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'personal\',\'new\')">+ بند جديد</button></div>'+
+}).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'personal\',\'new\')">Add</button></div>'+
 (editIs("personal","new") ? editForm("personal","new") : "")+
 '<p class="hint" style="margin-top:9px">No monthly installment; counted in the total debt only.</p>');
 
