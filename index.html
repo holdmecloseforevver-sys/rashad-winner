@@ -1311,6 +1311,55 @@ function parseJobs(raw) {
   }
   return out;
 }
+/* jobs arrive on their own from the app's own site: jobs.json next to index.html */
+const JOBS_URL = "jobs.json";
+function jobKey(j) {
+  return (String(j.company || "") + "|" + String(j.role || j.title || "") + "|" + String(j.url || "")).toLowerCase();
+}
+async function jobsSync() {
+  try {
+    const r = await fetch(JOBS_URL + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+    if (!r.ok) throw new Error("http " + r.status);
+    const data = await r.json();
+    const arr = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
+    const have = {};
+    (S.jobs || []).forEach(j => { have[jobKey(j)] = true; });
+    let added = 0;
+    for (const o of arr) {
+      if (!o || typeof o !== "object") continue;
+      const row = {
+        id: String(o.id || uid()),
+        company: String(o.company || "").trim(),
+        role: String(o.title || o.role || "").trim(),
+        url: String(o.url || "").trim(),
+        location: String(o.location || "").trim(),
+        source: String(o.source || "").trim().toLowerCase(),
+        arrived: String(o.posted || o.date || data.batch || today()).slice(0, 10)
+      };
+      if (!row.company) continue;
+      const k = jobKey(row);
+      if (have[k]) continue;
+      have[k] = true;
+      S.jobs.push({ id: row.id, company: row.company, role: row.role, url: row.url,
+        location: row.location, source: row.source, arrived: row.arrived, applied: false });
+      added++;
+    }
+    S.jobsMeta = { updated: String(data.updated || ""), checkedAt: new Date().toISOString(), added: added, ok: true };
+  } catch (e) {
+    S.jobsMeta = Object.assign({}, S.jobsMeta || {}, { checkedAt: new Date().toISOString(), added: 0, ok: false });
+  }
+  save();
+  return S.jobsMeta;
+}
+function jobsMetaLine() {
+  const m = S.jobsMeta || {};
+  if (m.ok === false) return '<p class="hint" style="margin-top:0">Could not check for new jobs just now. What you have is still here, and the app tries again next time you open it.</p>';
+  if (!m.checkedAt) return '<p class="hint" style="margin-top:0">New jobs come on their own when you open the app.</p>';
+  const day = m.updated ? relDay(String(m.updated).slice(0, 10)) : relDay(String(m.checkedAt).slice(0, 10));
+  const n = m.added || 0;
+  return '<p class="hint" style="margin-top:0">List updated ' + day + ' · ' +
+    (n ? ar(n) + (n === 1 ? " new job came in" : " new jobs came in") : "nothing new") + '.</p>';
+}
 function importJobs(raw) {
   const rows = parseJobs(raw);
   if (!rows.length) { toast("No jobs in that text"); return; }
@@ -1335,6 +1384,9 @@ function jobRow(j) {
       '<button class="tick ' + (j.applied ? "on" : "") + '" data-act="jobApplied" data-v="' + j.id + '" aria-label="Applied">✓</button>' +
       '<div class="grow"><div class="t">' + esc(j.company) + '</div>' +
         '<div class="m">' + (j.role ? '<span>' + esc(j.role) + '</span>' : '') +
+        (j.location ? '<span>' + esc(j.location) + '</span>' : '') +
+        (j.source === "company" ? '<span class="badge">On the company site</span>'
+          : (j.source === "jobboard" ? '<span class="badge">Job board only</span>' : '')) +
         '<span>Arrived ' + relDay(j.arrived) + '</span>' +
         (j.applied ? '<span class="badge">Applied</span>' : '') + '</div>' +
         (link ? '<div class="chips"><a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open the job</a></div>' : '') +
@@ -1723,6 +1775,7 @@ function viewJobs() {
 
   let h = docsCard();
   h += card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
+    jobsMetaLine() +
     '<div class="chips" style="margin-top:0">' +
       [["all", "All"], ["open", "Not applied"], ["applied", "Applied"]].map(f =>
         '<button class="chip tiny ' + (jobFilter === f[0] ? "sel" : "") + '" data-act="jobFilter" data-v="' + f[0] + '">' + f[1] + '</button>').join("") +
@@ -2769,10 +2822,11 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 setTimeout(checkDue, 900);
 setTimeout(function () { ntfySweep(false); }, 1600);
 setTimeout(function () { eodSync(false).then(function () { save(); render(); }); }, 2600);
+setTimeout(function () { jobsSync().then(function () { save(); render(); }); }, 3400);
 setInterval(checkDue, 30000);
 docLoad();
 
 </script>
 <div id="printSheet"></div>
 </body>
-                                   </html>
+    </html>
