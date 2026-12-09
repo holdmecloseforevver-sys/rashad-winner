@@ -1,5 +1,5 @@
 /* Rashad Assistant — service worker: offline shell */
-const VERSION = "rw-v7";
+const VERSION = "rw-v8";
 const SCOPE = self.registration.scope;
 const SHELL = [
   "./index.html",
