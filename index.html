@@ -1298,11 +1298,11 @@ function jobRow(j) {
 const WA_NUMBER = "16508702892";
 const WORK_KINDS = [
   { id: "reply", title: "Reply to an email", ar: "رد على إيميل",
-    ask: "Write a reply for me." },
+    tail: "Write the reply for me." },
   { id: "new", title: "A new email", ar: "إيميل جديد",
-    ask: "Write a new email for me." },
+    tail: "Write it as an email for me." },
   { id: "linkedin", title: "LinkedIn", ar: "لينكد إن",
-    ask: "Write this for LinkedIn, in the tone I use there. Keep it short." }
+    tail: "Write it for LinkedIn, keep it short." }
 ];
 let workKindSel = "reply", workShot = null;
 
@@ -1310,10 +1310,11 @@ function workItems() { if (!Array.isArray(S.work)) S.work = []; return S.work; }
 function workKind(id) { return WORK_KINDS.filter(k => k.id === id)[0] || WORK_KINDS[0]; }
 function waUrl(text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); }
 function workMessage(text, kindId, withShot) {
-  const k = workKind(kindId);
-  let m = k.ask + "\n\n" + String(text || "").trim();
-  if (withShot) m += "\n\nI am sending you the screenshot next.";
-  return m + "\n\n(from the app)";
+  const k = workKind(kindId), said = String(text || "").trim(), lines = [];
+  if (said) lines.push(said);
+  if (withShot) lines.push(said ? "Screenshot of it coming next." : "Screenshot coming next.");
+  lines.push(k.tail);
+  return lines.join("\n\n");
 }
 function shrinkImage(file, max, q) {
   return new Promise((res, rej) => {
@@ -1393,22 +1394,22 @@ function viewWork() {
     '<p class="ar-hint">قول لي عايز إيه واحكيلي القصة</p>' +
     '<div class="wk-chips">' + WORK_KINDS.map(k =>
       '<button class="chip tiny ' + (workKindSel === k.id ? "on" : "") + '" data-act="workKind" data-v="' + k.id + '">' + k.title + '</button>').join("") + '</div>' +
-    '<div class="field" style="margin-top:12px"><label>What you want, and the story</label>' +
-      '<textarea data-draft="work" placeholder="For example: I have a meeting tomorrow at 10 with the buyer from Carrefour. Write to him and confirm.">' + esc(drafts["work"] || "") + '</textarea></div>' +
+    '<div class="field" style="margin-top:12px"><label>What you need, and the story</label>' +
+      '<textarea data-draft="work" placeholder="I have a meeting tomorrow at 10 with the buyer from Carrefour. Tell him I will be there.">' + esc(drafts["work"] || "") + '</textarea></div>' +
     '<div class="wr-shot" style="margin-top:12px">' + (workShot
       ? '<img src="' + workShot + '" alt="The screenshot">' +
         '<div class="chips"><button class="chip tiny" data-act="workViewShotCur">Look at it</button>' +
         '<button class="chip tiny" data-act="workPick">Pick another</button>' +
         '<button class="chip tiny" data-act="workDropShot">Take it off</button></div>'
       : '<button class="btn ghost" data-act="workPick">Attach a screenshot</button>' +
-        '<p class="hint" style="margin-top:8px">Optional. For an email, a screenshot of it is often faster than typing.</p>') +
+        '<p class="hint" style="margin-top:8px">Optional. A screenshot of the email is faster than typing it.</p>') +
       '<input type="file" id="workFile" accept="image/*" hidden></div>' +
-    '<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend">Send it to Instinct</button></div>' +
-    '<p class="hint" style="margin-top:8px">Opens WhatsApp with the message ready. You only tap send. The answer comes back to you there.</p>');
+    '<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend">Send it on WhatsApp</button></div>' +
+    '<p class="hint" style="margin-top:8px">Opens WhatsApp with it already written. Tap send, and I answer you there.</p>');
 
   h += card("What you asked before", items.length ? ar(items.length) : "",
     items.length ? items.slice(0, 10).map(workRow).join("")
-      : '<p class="hint" style="margin-top:0">Nothing yet. What you send from here is listed under this box.</p>');
+      : '<p class="hint" style="margin-top:0">Nothing yet. Anything you send shows up here.</p>');
   return h;
 }
 document.addEventListener("change", ev => {
@@ -2371,4 +2372,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-               </html>
+   </html>
