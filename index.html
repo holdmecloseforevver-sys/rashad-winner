@@ -385,6 +385,12 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 <div class="sp-sub">A Way to Progress &amp; Success</div>
 <div class="sp-dots"><i></i><i></i><i></i></div>
 </div>
+<script>
+(function(){function killSplash(){var el=document.getElementById("splash");if(!el)return;try{el.classList.add("gone");}catch(e){}setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},480);}
+setTimeout(killSplash,3000);
+setTimeout(function(){var v=document.getElementById("view");if(!v)return;if(!v.innerHTML||!v.innerHTML.replace(/\s/g,"")){killSplash();v.innerHTML='<section class="card" style="margin-top:14px"><div class="card-h"><h2>التطبيق ما فتحش صح</h2></div><p class="hint">اقفل الصفحة وافتحها تاني. بياناتك محفوظة على التليفون ومش هتضيع.</p><p class="hint">لو فضلت كده، امسح الكاش من المتصفح وافتح اللينك تاني.</p></section>';}},3600);
+})();
+</script>
 <div id="faithBg" aria-hidden="true"><div class="fmain">إن الله معنا، لن يضيعنا</div><div class="fuser" id="faithUser"></div></div>
 <div class="horizon" id="horizon" aria-hidden="true"><i></i></div>
 <div class="wrap">
