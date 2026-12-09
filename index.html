@@ -1725,6 +1725,7 @@ return card("Certifications", ar(list.length),
 '<input type="text" data-cert="' + c.id + ':name" value="' + esc(c.name || "") + '" placeholder="Certification name" style="font-weight:700">' +
 '</div><button class="del" data-act="delCert" data-v="' + c.id + '" aria-label="Delete">\u2715</button></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
+'<div class="field"><input type="text" data-cert="' + c.id + ':date" value="' + esc(c.date || "") + '" placeholder="Date"></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Certificate link"></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':result" value="' + esc(c.result || "") + '" placeholder="Result (optional)"></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(linkBoxValue(c)) + '" placeholder="' + linkBoxHint(c) + '"></div>' +
