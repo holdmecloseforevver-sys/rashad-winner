@@ -2622,6 +2622,9 @@ const k = mrevKey(), d = mrevData(k), items = mrevItems();
 const done = items.filter(function(x){ return !!d.c[x.key]; }).length;
 const y = Number(k.slice(0,4)), mi = Number(k.slice(5,7)) - 1;
 const pct = items.length ? Math.round(done / items.length * 100) : 0;
+const SV = Array.isArray(S.savings) ? S.savings : [];
+const msave = SV.filter(function(x){ return String(x.m) === k; }).reduce(function(a,x){ return a + (Number(x.v) || 0); }, 0);
+const cum = SV.filter(function(x){ return String(x.m) <= k; }).reduce(function(a,x){ return a + (Number(x.v) || 0); }, 0);
 let h = card("آخر الشهر","",
 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
 '<button class="chip tiny" onclick="mrevShift(-1)" aria-label="الشهر اللي فات">‹</button>'+
@@ -2630,7 +2633,11 @@ let h = card("آخر الشهر","",
 '</div>'+
 '<div class="m" style="justify-content:center;margin-top:10px"><span>اتعمل '+ar(done)+' من '+ar(items.length)+'</span></div>'+
 '<div style="height:8px;background:var(--line);border-radius:99px;margin:8px 0 2px"><div style="height:8px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
-'<p class="hint" style="margin-top:10px">كل شهر ليه شيك ليسته لوحده. اللي بتعلّم عليه بيتحفظ للشهر ده بس.</p>');
+'<div style="display:flex;gap:8px;text-align:center;margin-top:14px">'+
+'<div style="flex:1"><div style="font-size:19px;font-weight:900;color:var(--ink)">'+instMoney(msave)+'</div><div class="hint">وفّرت الشهر ده</div></div>'+
+'<div style="flex:1"><div style="font-size:19px;font-weight:900;color:var(--ink)">'+instMoney(cum)+'</div><div class="hint">الإجمالي التراكمي</div></div>'+
+'</div>'+
+'<p class="hint" style="margin-top:10px">الرقمين جايين من السايفينج اللي مسجّل في تاب الأقساط. كل شهر ليه شيك ليسته لوحده، واللي بتعلّم عليه بيتحفظ للشهر ده بس.</p>');
 h += card("شيك ليست الشهر", ar(items.length), items.length ? items.map(function(x){
 const on = !!d.c[x.key];
 return '<div class="row">'+
