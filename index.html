@@ -115,7 +115,7 @@ background:conic-gradient(var(--accent) calc(var(--p)*1%), var(--line) calc(var(
 display:grid; place-items:center;
 }
 .ring::after{content:""; position:absolute; inset:7px; border-radius:50%; background:var(--card)}
-.ring b{position:relative; font-size:15px; font-weight:800; letter-spacing:-.3px}
+.ring b{position:relative; z-index:1; font-size:15px; font-weight:800; letter-spacing:-.3px}
 .hero .t1{font-size:15.5px; font-weight:750; margin:0}
 .hero .t2{font-size:13px; color:var(--muted); margin:3px 0 0}
 .dots{display:flex; gap:6px; margin-top:12px}
@@ -773,7 +773,7 @@ const b = d.slice(half).reduce((x, y) => x + y, 0) / (d.length - half);
 const diff = Math.round(b - a), up = diff >= 3, down = diff <= -3;
 const col = up ? "var(--accent)" : down ? "var(--warn)" : "var(--muted)";
 const mn = Math.min.apply(null, d), mx = Math.max.apply(null, d), span = mx - mn;
-const pts = d.map((v, i) => (i * 100 / (d.length - 1)).toFixed(1) + "," + (span < 1 ? 15 : 26 - (v - mn) / span * 22).toFixed(1)).join(" ");
+const pts = d.map((v, i) => (i * 100 / (d.length - 1)).toFixed(1) + "," + (!up && !down ? 15 : 26 - (v - mn) / span * 22).toFixed(1)).join(" ");
 return card("Progress", up ? "Going up" : down ? "Going down" : "Steady",
 '<div style="display:flex; align-items:baseline; gap:8px"><span style="color:' + col + '; font-weight:800; font-size:15px">' + (up ? "\u25b2" : down ? "\u25bc" : "\u25a0") + '</span>' +
 '<span style="color:var(--muted); font-size:12px">' + (up ? "higher than the start of the week" : down ? "lower than the start of the week" : "no change since the start of the week") + '</span></div>' +
@@ -1402,7 +1402,6 @@ const fbToday = S.feedback.find(f => f.date === k);
 let h = "";
 
 h += heroCard(done);
-h += '<div class="chips" style="margin:0 0 10px"><button class="chip tiny" data-act="nav2" data-v="cal">Calendar \u00b7 today\u2019s tasks</button></div>';
 h += trendCard();
 if (!isRestDay(k)) h += remindersCard();
 if (!isRestDay(k)) h += pushCard();
@@ -4642,4 +4641,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-    </html>
+        </html>
