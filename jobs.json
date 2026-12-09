@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09T05:27:00Z",
-  "batch": "2026-12-08",
+  "updated": "2026-12-09T15:25:23Z",
+  "batch": "2026-12-09",
   "jobs": [
     {
       "id": "dopay-enterprise-sales-representative",
@@ -28,6 +28,24 @@
       "url": "https://www.linkedin.com/jobs/view/4499892238/",
       "source": "jobboard",
       "posted": "2026-12-08"
+    },
+    {
+      "id": "edecs-logistics-commercial-director",
+      "title": "Commercial Director",
+      "company": "EDECS Logistics",
+      "location": "Cairo, Egypt",
+      "url": "https://www.linkedin.com/jobs/view/4497941956/",
+      "source": "jobboard",
+      "posted": "2026-12-09"
+    },
+    {
+      "id": "rawaj-hcm-sales-account-manager-software-solutions",
+      "title": "Sales Account Manager, Software Solutions",
+      "company": "Rawaj-HCM",
+      "location": "Maadi, Cairo, Egypt",
+      "url": "https://www.linkedin.com/jobs/view/4499346206/",
+      "source": "jobboard",
+      "posted": "2026-12-09"
     }
   ]
 }
