@@ -1968,7 +1968,54 @@ function workRow(it) {
     (it.shot ? '<button class="chip tiny" data-act="workShotView" data-v="' + it.id + '">Screenshot</button>' : '') +
     '</div></div>';
 }
+/* Work holds two things now: the request he sends, and the plan of his day.
+   The switch keeps his choice, so coming back to Work lands where he left it. */
+let workTab = "work";
+try { workTab = localStorage.getItem("rashad.workTab") || "work"; } catch (e) {}
+let planMeetingNew = false;
+function planTasks() {
+  return S.tasks.filter(function (t) { return (t.date || today()) === today() && !t.done; })
+    .sort(function (a, b) { return String(a.time || "99:99").localeCompare(String(b.time || "99:99")); });
+}
+function planRow(t) {
+  const when = t.time ? fmtTime(t.time) : "No time yet";
+  const bits = [when];
+  if (t.deadline) bits.push("deadline " + t.deadline);
+  if (t.meeting) bits.push("meeting");
+  return '<div class="block">' +
+    '<div class="row" style="border-top:0; padding-top:0">' +
+      '<div class="grow">' +
+        '<div style="font-weight:700; font-size:15px; color:var(--ink)">' + esc(t.text) + '</div>' +
+        '<div style="font-size:12.5px; color:var(--muted); margin-top:3px">' + esc(bits.join(" \u00b7 ")) + '</div>' +
+      '</div>' +
+      '<button class="chip tiny" data-act="planDone" data-v="' + t.id + '">Done</button>' +
+    '</div>' +
+    '<div class="field" style="margin-top:8px"><label>Time</label><input type="time" data-plan="' + t.id + ':time" value="' + esc(t.time || "") + '"></div>' +
+    '<div class="field"><label>Deadline</label><input type="text" data-plan="' + t.id + ':deadline" value="' + esc(t.deadline || "") + '" placeholder="Deadline"></div>' +
+    '<div class="chips"><button class="chip tiny ' + (t.meeting ? "on" : "") + '" data-act="planMeeting" data-v="' + t.id + '">' + (t.meeting ? "Meeting" : "Mark as a meeting") + '</button></div>' +
+  '</div>';
+}
+function planView() {
+  const list = planTasks();
+  let h = card("Daily Plan", ar(list.length),
+    '<p class="hint">يومك بالساعات: الوقت، والديدلاين، والميتينج لو البند اجتماع.</p>' +
+    (list.length ? list.map(planRow).join("") : '<p class="hint" style="margin-top:0">Nothing on today yet. Add the first item below.</p>'));
+  h += card("Add to today", "",
+    '<div class="field"><label>What</label><input type="text" id="planText" placeholder="What needs doing"></div>' +
+    '<div class="field"><label>Time</label><input type="time" id="planTime"></div>' +
+    '<div class="field"><label>Deadline</label><input type="text" id="planDeadline" placeholder="Deadline, or leave it empty"></div>' +
+    '<div class="chips"><button class="chip tiny ' + (planMeetingNew ? "on" : "") + '" data-act="planMeetingNew">' + (planMeetingNew ? "Meeting" : "Mark as a meeting") + '</button></div>' +
+    '<div class="chips" style="margin-top:12px"><button class="btn small" data-act="planAdd">Add it</button></div>');
+  return h;
+}
 function viewWork() {
+  const seg = '<div class="chips" style="margin:0 0 12px">' +
+    '<button class="chip ' + (workTab === "work" ? "on" : "") + '" data-act="workSeg" data-v="work">Work</button>' +
+    '<button class="chip ' + (workTab === "plan" ? "on" : "") + '" data-act="workSeg" data-v="plan">Daily Plan</button>' +
+  '</div>';
+  return seg + (workTab === "plan" ? planView() : workRequestView());
+}
+function workRequestView() {
   const items = workItems();
   let h = card("Say what you want", "",
     '<p class="ar-hint">قول لي عايز إيه واحكيلي القصة</p>' +
@@ -3468,6 +3515,26 @@ document.addEventListener("click", ev => {
   const act = el.dataset.act, v = el.dataset.v;
 
   switch (act) {
+    case "workSeg":
+      workTab = v === "plan" ? "plan" : "work";
+      try { localStorage.setItem("rashad.workTab", workTab); } catch (e) {}
+      render(); return;
+    case "planMeeting":
+      { const t = findTask(v); if (t) { t.meeting = !t.meeting; save(); render(); } return; }
+    case "planMeetingNew":
+      planMeetingNew = !planMeetingNew; render(); return;
+    case "planDone":
+      { const t = findTask(v); if (t) { t.done = true; save(); render(); toast("Done"); } return; }
+    case "planAdd": {
+      const tx = document.getElementById("planText");
+      const text = ((tx && tx.value) || "").trim();
+      if (!text) { if (tx) tx.focus(); toast("Write what needs doing first"); return; }
+      const tm = document.getElementById("planTime");
+      const dl = document.getElementById("planDeadline");
+      S.tasks.push({ id: uid(), text: text, date: today(), time: (tm && tm.value) || "", deadline: ((dl && dl.value) || "").trim(), meeting: planMeetingNew, done: false });
+      planMeetingNew = false; save(); render(); toast("Added to today's plan");
+      return;
+    }
     case "tab":
       tab = v;
       if (v !== "courses") courseOpen = null;
@@ -4204,9 +4271,19 @@ setInterval(checkDue, 30000);
   }, 1500);
 })();
 
+document.addEventListener("change", ev => {
+  const el = ev.target.closest("[data-plan]");
+  if (!el) return;
+  const parts = String(el.dataset.plan || "").split(":");
+  const t = findTask(parts[0]);
+  if (!t) return;
+  t[parts[1]] = el.value || "";
+  save(); render();
+});
+
 docLoad();
 
 </script>
 <div id="printSheet"></div>
 </body>
-                                          </html>
+      </html>
