@@ -226,6 +226,14 @@
   /* my documents */
   .docrow{display:flex; align-items:center; gap:8px; margin-top:10px}
   .docacts{display:flex; gap:6px; justify-content:flex-end; margin-top:6px}
+  .ar-hint{font-size:12.5px; color:var(--muted); text-align:right; direction:rtl; margin:0 0 10px; font-weight:600}
+  .wr-shot img{width:100%; border-radius:12px; border:1px solid var(--line); display:block; margin-bottom:8px}
+  .wr-item{padding:12px 0; border-bottom:1px solid var(--line)}
+  .wr-item:last-of-type{border-bottom:0}
+  .wr-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .wr-top b{font-size:14px}
+  .wr-src{font-size:12.5px; color:var(--muted); margin:6px 0 0; line-height:1.5}
+  .wr-out{font-size:13.5px; margin:8px 0 10px; line-height:1.6; white-space:pre-wrap}
   .docview{position:fixed; inset:0; z-index:70; background:#fff; display:flex; flex-direction:column}
   .docview-h{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid rgba(0,0,0,.08)}
   .docview-b{display:flex; gap:6px}
@@ -398,7 +406,7 @@ function fmtTime(t) {
 
 /* ================= storage ================= */
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
 
 function starter() {
@@ -543,7 +551,10 @@ function stepFor(w) {
 
 /* ================= ui state ================= */
 let tab = (function(){ const h = (location.hash||"").replace("#",""); return ["today","problems","weak","needs","add","jobs","reports"].includes(h) ? h : "today"; })();
-let drafts = { task:"", problem:"", weak:"", fb:"", ev:"" };
+let drafts = { task:"", problem:"", weak:"", fb:"", ev:"",
+  "w-reply":"", "wout-reply":"", "wnote-reply":"",
+  "w-new":"", "wout-new":"", "wnote-new":"",
+  "w-linkedin":"", "wout-linkedin":"", "wnote-linkedin":"" };
 let newUrgent = false;
 let installPrompt = null;
 function isStandalone() {
@@ -562,6 +573,7 @@ const TABS = [
   { id:"weak",     label:"Weak",  icon:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9"/>' },
   { id:"needs",    label:"Needs",       icon:'<path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9 8V6.4A3 3 0 0 1 12 3.4a3 3 0 0 1 3 3V8"/>' },
   { id:"add",      label:"Add",        icon:'<path d="M12 5v14"/><path d="M5 12h14"/>' },
+  { id:"work",     label:"Work",       icon:'<path d="M4 8.5h16v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z"/><path d="M9 8.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5"/><path d="M4 13.5h16"/>' },
   { id:"jobs",     label:"Jobs",       icon:'<rect x="3" y="7.4" width="18" height="12.6" rx="2.6"/><path d="M8.6 7.4V5.9A1.5 1.5 0 0 1 10.1 4.4h3.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M3 13h18"/>' },
   { id:"reports",  label:"Reports",    icon:'<path d="M4 20V11"/><path d="M10 20V4.5"/><path d="M16 20v-6.5"/><path d="M2.5 20h19"/>' }
 ];
@@ -1282,6 +1294,178 @@ function jobRow(j) {
       '<button class="del" data-act="delJob" data-v="' + j.id + '" aria-label="Delete">✕</button></div>' +
   '</div>';
 }
+/* ================= work: the desk for emails and LinkedIn ================= */
+const WA_NUMBER = "16508702892";
+const WORK_KINDS = [
+  { id: "reply", title: "Reply to an email", ar: "رد على إيميل", inLabel: "What the email says",
+    inHint: "Type or paste the words of the email", outLabel: "Instinct's reply", shot: true,
+    ask: "Reply to this email for me, in my own voice." },
+  { id: "new", title: "A new email", ar: "إيميل جديد", inLabel: "What you want to say",
+    inHint: "A line or two is enough", outLabel: "Instinct's email", shot: false,
+    ask: "Write a new email for me. What I want to say:" },
+  { id: "linkedin", title: "LinkedIn", ar: "لينكد إن", inLabel: "The message or the post",
+    inHint: "A message to someone, or a post for the feed", outLabel: "Instinct's draft", shot: false,
+    ask: "Write this for LinkedIn, in the tone I use there. Keep it short." }
+];
+let workShot = null;
+
+function workItems() { if (!Array.isArray(S.work)) S.work = []; return S.work; }
+function workKind(id) { return WORK_KINDS.filter(k => k.id === id)[0]; }
+function waUrl(text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); }
+function workAsk(id) {
+  const k = workKind(id), said = (drafts["w-" + id] || "").trim();
+  let msg = k.ask;
+  if (said) msg += "\n\n" + said;
+  if (k.shot && workShot) msg += "\n\nI am sending you the screenshot of the email next.";
+  msg += "\n\n(from the app)";
+  return msg;
+}
+function copyText(t) {
+  if (!t) { toast("Nothing to copy yet"); return; }
+  const ok = () => toast("Copied");
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { toast("Copy is not allowed here"); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(fallback);
+  else fallback();
+}
+function shrinkImage(file, max, q) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width || max, img.height || max));
+        const c = document.createElement("canvas");
+        c.width = Math.round((img.width || max) * s);
+        c.height = Math.round((img.height || max) * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", q));
+      };
+      img.onerror = rej;
+      img.src = String(fr.result);
+    };
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+function showImage(dataUrl, title) {
+  const old = document.getElementById("docView");
+  if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "docView";
+  el.className = "docview";
+  el.innerHTML = '<div class="docview-h"><b>' + esc(title) + '</b>' +
+    '<span class="docview-b"><button class="chip tiny" id="docX">Close</button></span></div>' +
+    '<div class="docview-body" style="overflow:auto"><img src="' + dataUrl + '" alt="" style="width:100%;height:auto;display:block"></div>';
+  document.body.appendChild(el);
+  el.querySelector("#docX").addEventListener("click", () => el.remove());
+}
+async function shareShot() {
+  if (!workShot) { toast("Pick the screenshot first"); return; }
+  try {
+    const blob = dataUrlToBlob(workShot);
+    const file = new File([blob], "email.jpg", { type: blob.type || "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: "The email I need a reply to." });
+      return;
+    }
+  } catch (e) { return; }
+  window.open(waUrl(workAsk("reply")), "_blank");
+}
+async function workKeep(id) {
+  const k = workKind(id);
+  const source = (drafts["w-" + id] || "").trim();
+  const draft = (drafts["wout-" + id] || "").trim();
+  if (!draft) { toast("Paste what Instinct sent first"); return; }
+  const it = {
+    id: uid(), kind: id, at: new Date().toISOString(),
+    title: source ? source.split("\n")[0].slice(0, 70) : (k.title + " · " + fmtDate(today(), false)),
+    source: source, draft: draft, shot: !!(k.shot && workShot)
+  };
+  workItems().unshift(it);
+  if (it.shot) { try { await idbPut("work-" + it.id, workShot); } catch (e) { it.shot = false; } }
+  drafts["w-" + id] = ""; drafts["wout-" + id] = ""; drafts["wnote-" + id] = "";
+  if (k.shot) workShot = null;
+  save(); render(); toast("Kept");
+}
+async function workDelete(itemId) {
+  S.work = workItems().filter(i => i.id !== itemId);
+  try { await idbDel("work-" + itemId); } catch (e) {}
+  save(); render(); toast("Deleted");
+}
+async function workShotView(itemId) {
+  try {
+    const shot = await idbGet("work-" + itemId);
+    if (shot) showImage(shot, "The email");
+    else toast("That screenshot is not on this phone");
+  } catch (e) { toast("That screenshot is not on this phone"); }
+}
+function workBlock(id) {
+  const k = workKind(id);
+  const said = esc(drafts["w-" + id] || ""), out = esc(drafts["wout-" + id] || ""), note = esc(drafts["wnote-" + id] || "");
+  let h = '<p class="ar-hint">' + k.ar + '</p>';
+  if (k.shot) {
+    h += '<div class="wr-shot">' + (workShot
+      ? '<img src="' + workShot + '" alt="The email screenshot">' +
+        '<div class="chips"><button class="chip tiny" data-act="workShare">Send the screenshot</button>' +
+        '<button class="chip tiny" data-act="workViewShot">Look at it</button>' +
+        '<button class="chip tiny" data-act="workPick">Pick another</button></div>'
+      : '<button class="btn ghost" data-act="workPick">Pick the screenshot of the email</button>' +
+        '<p class="hint" style="margin-top:8px">It stays on the phone. Nothing is read from it here: you send it to me and I read it.</p>') +
+      '<input type="file" id="workFile" accept="image/*" hidden></div>';
+  }
+  h += '<div class="field" style="margin-top:12px"><label>' + k.inLabel + '</label>' +
+      '<textarea data-draft="w-' + id + '" placeholder="' + k.inHint + '">' + said + '</textarea></div>' +
+    '<div class="chips" style="margin-top:10px"><button class="btn" data-act="workHandoff" data-v="' + id + '">Hand it to Instinct</button></div>' +
+    '<p class="hint" style="margin-top:8px">Opens WhatsApp with the message ready. You only tap send.</p>' +
+    '<div class="field" style="margin-top:14px"><label>' + k.outLabel + '</label>' +
+      '<textarea data-draft="wout-' + id + '" placeholder="Paste what Instinct sends back">' + out + '</textarea></div>' +
+    '<div class="chips"><button class="btn" data-act="workKeep" data-v="' + id + '">Keep it</button>' +
+      '<button class="chip tiny" data-act="workCopy" data-v="' + id + '">Copy</button></div>' +
+    '<div class="field" style="margin-top:14px"><label>Not right?</label>' +
+      '<textarea data-draft="wnote-' + id + '" placeholder="Say what to change" style="min-height:64px">' + note + '</textarea></div>' +
+    '<div class="chips"><button class="chip tiny" data-act="workNote" data-v="' + id + '">Send the note</button></div>';
+  return card(k.title, "", h);
+}
+function workRow(it) {
+  const t = it.draft.length > 220 ? it.draft.slice(0, 220) + "…" : it.draft;
+  const s = it.source ? (it.source.length > 150 ? it.source.slice(0, 150) + "…" : it.source) : "";
+  return '<div class="wr-item"><div class="wr-top"><b>' + esc(it.title || "Untitled") + '</b></div>' +
+    (s ? '<p class="wr-src">' + esc(s) + '</p>' : '') +
+    '<p class="wr-out">' + esc(t) + '</p>' +
+    '<div class="chips"><button class="chip tiny" data-act="workCopyItem" data-v="' + it.id + '">Copy</button>' +
+    (it.shot ? '<button class="chip tiny" data-act="workShotView" data-v="' + it.id + '">Screenshot</button>' : '') +
+    '<button class="chip tiny" data-act="workDel" data-v="' + it.id + '">Delete</button></div></div>';
+}
+function workKept() {
+  const items = workItems();
+  if (!items.length) return card("Kept drafts", "", '<p class="hint" style="margin-top:0">Nothing kept yet. Every one you keep stays here, ready to use again.</p>');
+  let h = "";
+  WORK_KINDS.forEach(k => {
+    const rows = items.filter(i => i.kind === k.id);
+    if (!rows.length) return;
+    h += '<div class="gh">' + k.title + ' · ' + ar(rows.length) + '</div>' + rows.map(workRow).join("");
+  });
+  return card("Kept drafts", ar(items.length), h);
+}
+function viewWork() {
+  let h = card("How this works", "", '<p class="hint" style="margin-top:0">There is no writer inside this app. You hand the job to me on WhatsApp, I send the words back, you paste them here and keep them.</p>');
+  WORK_KINDS.forEach(k => { h += workBlock(k.id); });
+  h += workKept();
+  return h;
+}
+document.addEventListener("change", ev => {
+  if (ev.target && ev.target.id === "workFile" && ev.target.files && ev.target.files[0]) {
+    const f = ev.target.files[0];
+    shrinkImage(f, 1400, 0.72).then(d => { workShot = d; render(); toast("Screenshot added"); })
+      .catch(() => toast("That image did not load"));
+  }
+});
+
 /* ================= my documents (top of the Jobs tab) ================= */
 /* The two documents live in the app's own storage on the phone. The PDFs shipped in the repo
    are only the seed: once seeded he can replace or remove either one himself. */
@@ -1810,6 +1994,7 @@ function render() {
     : tab === "problems" ? viewProblems()
     : tab === "weak" ? viewWeak()
     : tab === "needs" ? viewNeeds()
+    : tab === "work" ? viewWork()
     : tab === "jobs" ? viewJobs()
     : tab === "add" ? viewAdd()
     : viewReports();
@@ -1877,6 +2062,21 @@ document.addEventListener("click", ev => {
     case "docSave": docOpen(v, true); return;
     case "docReplace": { docPending = v; const inp = document.getElementById("docFile"); if (inp) { inp.value = ""; inp.click(); } return; }
     case "docRemove": docRemove(v); return;
+    case "workHandoff": window.open(waUrl(workAsk(v)), "_blank"); return;
+    case "workPick": { const f = document.getElementById("workFile"); if (f) { f.value = ""; f.click(); } return; }
+    case "workShare": shareShot(); return;
+    case "workViewShot": if (workShot) showImage(workShot, "The email"); return;
+    case "workKeep": workKeep(v); return;
+    case "workCopy": copyText((drafts["wout-" + v] || "").trim()); return;
+    case "workCopyItem": { const it = workItems().filter(i => i.id === v)[0]; if (it) copyText(it.draft); return; }
+    case "workDel": workDelete(v); return;
+    case "workShotView": workShotView(v); return;
+    case "workNote": {
+      const k = workKind(v), note = (drafts["wnote-" + v] || "").trim(), draft = (drafts["wout-" + v] || "").trim();
+      if (!note) { toast("Say what to change first"); return; }
+      window.open(waUrl(k.title + " is not right. Change this: " + note + (draft ? "\n\nThe draft:\n" + draft : "") + "\n\n(from the app)"), "_blank");
+      return;
+    }
     case "docAdd": { toast("Adding…"); docSeed(v).then(r => { DOCS[v] = r; render(); toast("Added"); }).catch(() => toast("Could not add it. Check the connection.")); return; }
     case "backup": { backupAll(); return; }
     case "cancelRestore": { pendingRestore = null; render(); return; }
