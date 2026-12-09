@@ -1,0 +1,13 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preview C</title>
+<style>html,body{margin:0;padding:0;height:100%;background:#0F2A4A}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
+</head><body>
+<iframe id=f title="preview"></iframe>
+<script type="text/plain" id=css>:root{--bg:#14171B;--bg2:#191D22;--card:#1E232A;--ink:#F2F5F8;--ink2:#C3CBD4;--muted:#98A2AE;--hint:#7C8794;--line:#2A313A;--line2:#3A424D;--soft:#242A32;--accent:#FF6B57;--accent-ink:#1A0F0B;--accent-soft:#3A231F;--career:#FF8A75;--career-soft:#3A231F;--due:#FFB25C;--due-soft:#3A2C1A;--warn:#FF7B6B;--warn-soft:#3A211E;--gold:#9AA8B8;--gold-soft:#252B33;--r:18px;--r-ctl:14px;--shadow:0 10px 28px rgba(0,0,0,.5);--shadow-sm:0 3px 10px rgba(0,0,0,.4)}body{background:#14171B!important;color:#F2F5F8}.card{background:#1E232A!important;border-color:#2A313A!important;box-shadow:0 10px 26px rgba(0,0,0,.45)!important}.card.hero{--card:#152235;--ink:#FFFFFF;--muted:#A9BCD2;--line:#27405F;background:linear-gradient(160deg,#1B2C46,#0F2A4A)!important;border:0!important;box-shadow:0 12px 30px rgba(0,0,0,.55)!important}.ring{width:96px;height:96px;background:conic-gradient(#FF6B57 calc(var(--p)*1%),#2A313A 0)}.ring::after{inset:9px;background:#152235}.ring b{font-size:26px;font-weight:900;color:#fff}.card.hero .t1{font-size:22px}.dots i{background:#2A313A}.dots i.on{background:#FF6B57}.card-h h2{color:#F2F5F8!important}.card-h .count{background:#242A32!important;color:#98A2AE!important;border-color:#2A313A!important}.chip,.badge{border-color:#3A424D!important}.tabs{background:#191D22!important;border-top:1px solid #2A313A}.tab{color:#8B95A1}.tab.on{color:#FF6B57}.tab.on svg{stroke:#FF6B57}.mark{background:#FF6B57!important;color:#1A0F0B!important}</script>
+<script>
+var f=document.getElementById('f'),css=document.getElementById('css').textContent;
+f.src='./index.html'+location.hash;
+function apply(){try{var d=f.contentDocument;if(!d||!d.head)return;if(d.getElementById('varcss'))return;var s=d.createElement('style');s.id='varcss';s.textContent=css;d.head.appendChild(s);}catch(e){}}
+f.addEventListener('load',apply);apply();setTimeout(apply,600);setTimeout(apply,1500);
+</script></body></html>
