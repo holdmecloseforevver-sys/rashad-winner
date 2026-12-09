@@ -84,6 +84,7 @@ box-shadow:var(--shadow-sm);
 input,select,textarea,.btn{border-radius:var(--r-ctl)}
 .top h1{font-family:var(--font-heading); font-size:24px; margin:0; font-weight:600; letter-spacing:-.2px; line-height:1.2}
 .top .sub{color:var(--muted); font-size:12.5px; margin-top:2px}
+.topcal{margin-left:auto; width:42px; height:42px; flex:0 0 auto; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--ink); display:grid; place-items:center; cursor:pointer; box-shadow:var(--shadow-sm)}
 .card{
 background:var(--card); border:1px solid var(--line); border-radius:var(--r);
 padding:16px; margin:11px 0; box-shadow:var(--shadow);
@@ -359,7 +360,8 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 .calcell.out{opacity:.42}
 .calnum{display:block; font-size:11.5px; font-weight:700; color:var(--ink); text-align:center; margin-bottom:2px}
 .calcell.now .calnum{background:var(--accent); color:var(--accent-ink); border-radius:99px; width:18px; height:18px; line-height:18px; margin:0 auto 2px}
-.calchip{display:block; font-size:8.5px; line-height:1.3; padding:1px 3px; border-radius:4px; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.calchip{display:block; font-size:7.6px; line-height:1.35; padding:1px 2px; border-radius:4px; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.1px}
+.calmore{display:block; font-size:7.2px; color:var(--muted); font-weight:700; padding-left:2px}
 </style>
 </head>
 <body>
@@ -377,6 +379,7 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 <h1 id="appName">Rashad Assistant</h1>
 <div class="sub" id="todayLine"></div>
 </div>
+<button class="topcal" data-act="nav2" data-v="cal" aria-label="Calendar"><svg class="hicon" viewBox="0 0 24 24" style="width:19px;height:19px"><rect x="3.5" y="5.5" width="17" height="15" rx="4"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></button>
 </header>
 <main id="view"></main>
 <div class="callout warn" id="storeWarn" style="display:none">
@@ -776,7 +779,8 @@ cells.forEach(function (d) {
 const k = dkey(d), its = itemsOn(k);
 h += '<button class="calcell' + (d.getMonth() === start.getMonth() ? "" : " out") + (k === tk ? " now" : "") + '" data-act="calOpen" data-v="' + k + '">' +
 '<span class="calnum">' + d.getDate() + '</span>' +
-its.slice(0, 3).map(x => '<span class="calchip cat-' + x.cat + '">' + (x.done ? "\u2713 " : "") + esc(x.title) + (x.desc ? " \u00b7 " + esc(x.desc) : "") + '</span>').join("") +
+its.slice(0, 2).map(x => '<span class="calchip cat-' + x.cat + '">' + (x.done ? "\u2713 " : "") + esc(x.title) + (x.desc ? " \u00b7 " + esc(x.desc) : "") + '</span>').join("") +
+(its.length > 2 ? '<span class="calmore">+' + (its.length - 2) + '</span>' : '') +
 '</button>';
 });
 h += '</div></section>';
@@ -4597,4 +4601,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-</html>
+    </html>
