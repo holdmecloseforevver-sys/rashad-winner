@@ -1820,6 +1820,7 @@ function copyText(txt) {
 const CAL_MARK = "rashad-winner-cal";
 async function calSync(t, action) {
   if (!t || typeof BRIDGE_URL !== "string") return false;
+  if (action !== "delete" && taskStart(t).getTime() <= Date.now()) { t.calState = "past"; return false; }
   t.calSeq = (t.calSeq || 0) + 1;
   const body = new URLSearchParams();
   body.set("app", CAL_MARK);
@@ -2105,6 +2106,8 @@ function viewAdd() {
   h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : "",
     '<p class="hint" style="margin-top:0">Every reminder you save is also sent to your Google Calendar on its own, so it lands there without you doing anything. The app cannot look inside your calendar, so "Calendar sent" means the request went out, not that the event is there.</p>' +
     '<p class="hint">The app also cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and the button below is the offline way to put reminders back.</p>' +
+    '<div class="chips" style="margin-top:10px"><button class="btn" data-act="calSyncAll">Send all my reminders to the calendar</button></div>' +
+    '<p class="hint" style="margin-top:8px">One tap sends every reminder that is still ahead, in one go, including the ones you saved before this was switched on. Reminders already sent go again, and nothing is duplicated. A reminder whose time has already passed is not sent.</p>' +
     '<div class="chips" style="margin-top:10px"><button class="btn" data-act="calDay">Put the next 24 hours in my calendar</button></div>' +
     '<p class="hint" style="margin-top:8px">One file with every reminder due in the next day, each with an alarm 10 minutes before. Open it once and your calendar takes them all, and it will alert you with the app closed.</p>' +
     '<p class="hint" style="margin-top:6px">The calendar copy is separate from the reminder. Deleting a reminder here does not delete it there, so take it out in the calendar too.</p>' +
@@ -2299,6 +2302,18 @@ document.addEventListener("click", ev => {
         ntfyPublish(nt).then(() => { save(); render(); });
         calSync(nt, "upsert").then(() => { save(); render(); });
       }
+      return;
+    }
+    case "calSyncAll": {
+      const ahead = S.tasks.filter(t => !t.done && taskStart(t).getTime() > Date.now());
+      if (!ahead.length) { toast("Nothing ahead to send"); return; }
+      toast("Sending " + ar(ahead.length) + "\u2026");
+      (async function () {
+        let sent = 0;
+        for (const t of ahead) { if (await calSync(t, "upsert")) sent++; }
+        save(); render();
+        toast(sent ? (ar(sent) + " sent to the calendar") : "None of them could be sent");
+      })();
       return;
     }
     case "calExport": {
