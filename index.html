@@ -1296,6 +1296,10 @@ function jobRow(j) {
 }
 /* ================= work: hand the writing over ================= */
 const WA_NUMBER = "16508702892";
+/* The bridge: the Work tab hands the job straight to Instinct, no second tap.
+   Text only, nothing else of his. The screenshot never leaves the phone. */
+const BRIDGE_URL = "https://formsubmit.co/ajax/6337e4e56fee1c447240952fe5a0db3f";
+const BRIDGE_MARK = "rashad-winner-work";
 const WORK_KINDS = [
   { id: "reply", title: "Reply to an email", ar: "رد على إيميل",
     tail: "Write the reply for me." },
@@ -1309,6 +1313,25 @@ let workKindSel = "reply", workShot = null;
 function workItems() { if (!Array.isArray(S.work)) S.work = []; return S.work; }
 function workKind(id) { return WORK_KINDS.filter(k => k.id === id)[0] || WORK_KINDS[0]; }
 function waUrl(text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); }
+async function workBridge(said, kindId) {
+  const req = String(said || "").trim();
+  const body = new URLSearchParams();
+  body.set("app", BRIDGE_MARK);
+  body.set("kind", workKind(kindId).title);
+  body.set("request", req);
+  body.set("_subject", "App request \u00b7 Rashad Winner");
+  body.set("_template", "basic");
+  body.set("_captcha", "false");
+  if (!body.get("app") || body.get("app") !== BRIDGE_MARK || !req) return false;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(BRIDGE_URL, { method: "POST", body: body.toString(), signal: ctl.signal,
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" } });
+    const j = await r.json().catch(() => null);
+    return !!(j && String(j.success) === "true");
+  } catch (e) { return false; } finally { clearTimeout(timer); }
+}
 function workMessage(text, kindId, withShot) {
   const k = workKind(kindId), said = String(text || "").trim(), lines = [];
   if (said) lines.push(said);
@@ -1351,14 +1374,22 @@ function showImage(dataUrl, title) {
 async function workSend(text, kindId, shot, keep) {
   const said = String(text || "").trim();
   if (!said && !shot) { toast("Write what you want first"); return; }
-  window.open(waUrl(workMessage(said, kindId, !!shot)), "_blank");
+  let went = false;
+  if (!shot) {
+    toast("Sending...");
+    went = await workBridge(said, kindId);
+  }
+  if (!went) window.open(waUrl(workMessage(said, kindId, !!shot)), "_blank");
   if (keep) {
     const it = { id: uid(), kind: kindId, at: new Date().toISOString(), text: said, shot: !!shot };
     workItems().unshift(it);
     if (shot) { try { await idbPut("work-" + it.id, shot); } catch (e) { it.shot = false; } }
     drafts["work"] = ""; workShot = null;
-    save(); render(); toast("Sent to WhatsApp");
+    save(); render();
   }
+  toast(went ? "\u0627\u062a\u0628\u0639\u062a\u062a \u0639\u0644\u0649 \u0637\u0648\u0644 \u2014 \u0647\u0631\u062f \u0639\u0644\u064a\u0643 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628"
+    : (shot ? "\u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u062a\u0641\u062a\u062d \u2014 \u0627\u0628\u0639\u062a \u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0646 \u0647\u0646\u0627\u0643"
+    : "\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0628\u0639\u062a \u0639\u0644\u0649 \u0637\u0648\u0644\u060c \u0641\u062a\u062d\u062a\u0644\u0643 \u0648\u0627\u062a\u0633\u0627\u0628"));
 }
 async function workShare() {
   if (!workShot) { toast("Pick the screenshot first"); return; }
@@ -1404,8 +1435,11 @@ function viewWork() {
       : '<button class="btn ghost" data-act="workPick">Attach a screenshot</button>' +
         '<p class="hint" style="margin-top:8px">Optional. A screenshot of the email is faster than typing it.</p>') +
       '<input type="file" id="workFile" accept="image/*" hidden></div>' +
-    '<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend">Send it on WhatsApp</button></div>' +
-    '<p class="hint" style="margin-top:8px">Opens WhatsApp with it already written. Tap send, and I answer you there.</p>');
+    '<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend">' + (workShot ? "Send it with the screenshot" : "Send it") + '</button></div>' +
+    '<p class="hint" style="margin-top:8px">' + (workShot
+      ? "The text goes straight to me. The picture has to go through WhatsApp, so you tap send there once."
+      : "One tap and it is with me. I answer you on WhatsApp.") + '</p>' +
+    '<p class="ar-hint" style="margin-top:6px">\u0627\u0644\u0637\u0644\u0628 \u062f\u0647 \u0643\u062a\u0627\u0628\u0629 \u0628\u0633 \u2014 \u0645\u0634 \u0623\u0645\u0631 \u0625\u0646\u064a \u0623\u0628\u0639\u062a \u0623\u0648 \u0623\u062d\u062c\u0632 \u0623\u0648 \u0623\u062f\u0641\u0639.</p>');
 
   h += card("What you asked before", items.length ? ar(items.length) : "",
     items.length ? items.slice(0, 10).map(workRow).join("")
@@ -2025,6 +2059,7 @@ document.addEventListener("click", ev => {
     case "workAgain": {
       const it = workItems().filter(i => i.id === v)[0];
       if (!it) return;
+      if (!it.shot) { workSend(it.text, it.kind, null, false); return; }
       window.open(waUrl(workMessage(it.text, it.kind, it.shot)), "_blank");
       return;
     }
