@@ -231,6 +231,10 @@
   .wk-chips{display:flex; flex-wrap:wrap; gap:6px}
   .chip.on{background:var(--accent); color:#fff; border-color:transparent}
   .wr-date{font-size:12px; color:var(--muted); font-weight:700}
+  .wr-state{font-size:11.5px; font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:9px; padding:2px 8px}
+  .wr-state.ok{color:var(--accent); border-color:rgba(14,107,83,.25)}
+  .wr-note{margin-top:8px}
+  .btn[disabled]{opacity:.55}
   .wr-item{padding:12px 0; border-bottom:1px solid var(--line)}
   .wr-item:last-of-type{border-bottom:0}
   .wr-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
@@ -1313,10 +1317,11 @@ let workKindSel = "reply", workShot = null;
 function workItems() { if (!Array.isArray(S.work)) S.work = []; return S.work; }
 function workKind(id) { return WORK_KINDS.filter(k => k.id === id)[0] || WORK_KINDS[0]; }
 function waUrl(text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); }
-async function workBridge(said, kindId) {
+async function workBridge(said, kindId, ref) {
   const req = String(said || "").trim();
   const body = new URLSearchParams();
   body.set("app", BRIDGE_MARK);
+  body.set("ref", String(ref || ""));
   body.set("kind", workKind(kindId).title);
   body.set("request", req);
   body.set("_subject", "App request \u00b7 Rashad Winner");
@@ -1371,25 +1376,49 @@ function showImage(dataUrl, title) {
   document.body.appendChild(el);
   el.querySelector("#docX").addEventListener("click", () => el.remove());
 }
+let workSending = false, workLast = null;
+function workLock(on) {
+  const b = document.querySelector('[data-act="workSend"]');
+  if (!b) return;
+  b.disabled = !!on;
+  b.textContent = on ? "Sending\u2026" : (workShot ? "Send it with the screenshot" : "Send it");
+}
+function workStatus() {
+  if (!workLast) return "";
+  const hhmm = new Date(workLast.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (workLast.ok) return '<p class="hint wr-note">Sent at ' + hhmm + '. If I do not answer in a few minutes, tap send again and it goes by WhatsApp.</p>';
+  return '<p class="hint wr-note">It did not reach me at ' + hhmm + ', so WhatsApp opened with it written. Send it from there.</p>';
+}
 async function workSend(text, kindId, shot, keep) {
   const said = String(text || "").trim();
   if (!said && !shot) { toast("Write what you want first"); return; }
+  if (workSending) { toast("It is already on its way"); return; }
+  workSending = true; workLock(true);
+  const ref = uid(), at = new Date().toISOString();
   let went = false;
-  if (!shot) {
-    toast("Sending...");
-    went = await workBridge(said, kindId);
+  try {
+    if (!shot) {
+      toast("Sending...");
+      went = await workBridge(said, kindId, ref);
+    }
+    if (!went) window.open(waUrl(workMessage(said, kindId, !!shot)), "_blank");
+    if (keep) {
+      const it = { id: uid(), kind: kindId, at: at, text: said, shot: !!shot, ref: ref, state: went ? "sent" : "unsure" };
+      workItems().unshift(it);
+      if (shot) { try { await idbPut("work-" + it.id, shot); } catch (e) { it.shot = false; } }
+      drafts["work"] = ""; workShot = null;
+      save();
+    }
+    workLast = { at: at, ok: went };
+    const hhmm = new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    toast(went ? "\u0627\u062a\u0628\u0639\u062a\u062a \u0627\u0644\u0633\u0627\u0639\u0629 " + hhmm
+      : (shot ? "\u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u062a\u0641\u062a\u062d \u2014 \u0627\u0628\u0639\u062a \u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0646 \u0647\u0646\u0627\u0643"
+      : "\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0628\u0639\u062a\u0647 \u0639\u0644\u0649 \u0637\u0648\u0644\u060c \u0641\u062a\u062d\u062a\u0644\u0643 \u0648\u0627\u062a\u0633\u0627\u0628"));
+  } finally {
+    workSending = false;
+    render();
+    workLock(false);
   }
-  if (!went) window.open(waUrl(workMessage(said, kindId, !!shot)), "_blank");
-  if (keep) {
-    const it = { id: uid(), kind: kindId, at: new Date().toISOString(), text: said, shot: !!shot };
-    workItems().unshift(it);
-    if (shot) { try { await idbPut("work-" + it.id, shot); } catch (e) { it.shot = false; } }
-    drafts["work"] = ""; workShot = null;
-    save(); render();
-  }
-  toast(went ? "\u0627\u062a\u0628\u0639\u062a\u062a \u0639\u0644\u0649 \u0637\u0648\u0644 \u2014 \u0647\u0631\u062f \u0639\u0644\u064a\u0643 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628"
-    : (shot ? "\u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u062a\u0641\u062a\u062d \u2014 \u0627\u0628\u0639\u062a \u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0646 \u0647\u0646\u0627\u0643"
-    : "\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0628\u0639\u062a \u0639\u0644\u0649 \u0637\u0648\u0644\u060c \u0641\u062a\u062d\u062a\u0644\u0643 \u0648\u0627\u062a\u0633\u0627\u0628"));
 }
 async function workShare() {
   if (!workShot) { toast("Pick the screenshot first"); return; }
@@ -1413,9 +1442,13 @@ async function workShotView(itemId) {
 function workRow(it) {
   const k = workKind(it.kind);
   const t = it.text ? (it.text.length > 170 ? it.text.slice(0, 170) + "…" : it.text) : "(only a screenshot)";
-  return '<div class="wr-item"><div class="wr-top"><b>' + k.title + '</b><span class="wr-date">' + esc(fmtShort((it.at || "").slice(0, 10))) + '</span></div>' +
+  const st = it.state === "sent"
+    ? '<span class="wr-state ok">Sent</span>'
+    : '<span class="wr-state">Not sure yet</span>';
+  return '<div class="wr-item"><div class="wr-top"><b>' + k.title + '</b>' + st + '</div>' +
+    '<div class="wr-date">' + esc(fmtShort((it.at || "").slice(0, 10))) + '</div>' +
     '<p class="wr-out">' + esc(t) + '</p>' +
-    '<div class="chips"><button class="chip tiny" data-act="workAgain" data-v="' + it.id + '">Send it again</button>' +
+    '<div class="chips"><button class="chip tiny" data-act="workAgain" data-v="' + it.id + '">Send again on WhatsApp</button>' +
     (it.shot ? '<button class="chip tiny" data-act="workShotView" data-v="' + it.id + '">Screenshot</button>' : '') +
     '</div></div>';
 }
@@ -1435,7 +1468,8 @@ function viewWork() {
       : '<button class="btn ghost" data-act="workPick">Attach a screenshot</button>' +
         '<p class="hint" style="margin-top:8px">Optional. A screenshot of the email is faster than typing it.</p>') +
       '<input type="file" id="workFile" accept="image/*" hidden></div>' +
-    '<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend">' + (workShot ? "Send it with the screenshot" : "Send it") + '</button></div>' +
+    '<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend"' + (workSending ? ' disabled' : '') + '>' + (workSending ? "Sending\u2026" : (workShot ? "Send it with the screenshot" : "Send it")) + '</button></div>' +
+    workStatus() +
     '<p class="hint" style="margin-top:8px">' + (workShot
       ? "The text goes straight to me. The picture has to go through WhatsApp, so you tap send there once."
       : "One tap and it is with me. I answer you on WhatsApp.") + '</p>' +
@@ -2059,7 +2093,6 @@ document.addEventListener("click", ev => {
     case "workAgain": {
       const it = workItems().filter(i => i.id === v)[0];
       if (!it) return;
-      if (!it.shot) { workSend(it.text, it.kind, null, false); return; }
       window.open(waUrl(workMessage(it.text, it.kind, it.shot)), "_blank");
       return;
     }
@@ -2407,4 +2440,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-   </html>
+  </html>
