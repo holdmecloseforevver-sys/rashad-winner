@@ -2373,6 +2373,7 @@ await idbPut(key, rec);
 return rec;
 }
 async function docLoad() {
+fixDueDay5();
 for (const k of ["cv", "portfolio"]) {
 let rec = null;
 try { rec = await idbGet(k); } catch (e) {}
@@ -2625,11 +2626,11 @@ return;
 }
 if (Array.isArray(S.inst) && S.inst.length) { S.seeded = true; return; }
 S.inst = [
-{ id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-01", startNote:"يبدأ يناير ٢٧" },
-{ id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-01", monthOnly:true },
+{ id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-05", startNote:"يبدأ ٥ يناير" },
+{ id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-05", monthOnly:true },
 { id:"cib", name:"CIB", amount:13500, months:0, paid:0, monthly:1800, nextDue:"", paidThisMonth:true },
-{ id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-01", monthOnly:true },
-{ id:"mama", name:"قسط ماما", amount:17500, months:7, paid:0, monthly:2500, nextDue:"2026-12-01", monthOnly:true }
+{ id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-05", monthOnly:true },
+{ id:"mama", name:"قسط ماما", amount:17500, months:7, paid:0, monthly:2500, nextDue:"2026-12-05", monthOnly:true }
 ];
 S.fixed = [
 { id:"rent", name:"إيجار", amount:2000 },
@@ -2641,6 +2642,17 @@ S.personal = [
 { id:"amir", name:"أمير", amount:1300 }
 ];
 S.seeded = true;
+save();
+}
+function fixDueDay5(){
+if (S.dueFix5) return;
+const L = Array.isArray(S.inst) ? S.inst : [];
+L.forEach(function(it){
+const d = String(it.nextDue || "");
+if (/^\d{4}-\d{2}-01$/.test(d)) it.nextDue = d.slice(0, 8) + "05";
+if (it.id === "baraka") { if (!it.nextDue) it.nextDue = "2027-01-05"; it.startNote = "يبدأ ٥ يناير"; }
+});
+S.dueFix5 = true;
 save();
 }
 function instTotals(){
@@ -2730,7 +2742,7 @@ fixedList().map(function(f){
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(f.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(f.amount)+'</span></div>';
 }).join("")+
 '</div>'+
-'<p class="hint" style="margin-top:9px">Al Baraka starts January 27, so it is not counted here. CIB is already paid this month.</p>');
+'<p class="hint" style="margin-top:9px">Al Baraka starts 5 January, so it is not counted here. CIB is already paid this month.</p>');
 
 h += card("This month's saving","",
 '<p class="hint" style="margin-top:0">How much did you save this month? A separate number, it never reduces the installments.</p>'+
@@ -2772,7 +2784,7 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="height:9px;background:var(--line);border-radius:99px;margin:11px 0 7px"><div style="height:9px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
 '<div style="display:flex;justify-content:space-between;gap:8px">'+
 '<span class="hint">'+ar(pct)+'٪ · Paid '+ar(p)+' of '+ar(months)+'</span>'+
-(startsLater ? '<span class="hint">Starts Jan 27</span>' : (it.nextDue ? '<span class="hint">'+esc(dueLabel(it, m0))+'</span>' : ""))+
+(startsLater ? '<span class="hint">Starts 5 Jan</span>' : (it.nextDue ? '<span class="hint">'+esc(dueLabel(it, m0))+'</span>' : ""))+
 '</div>'+
 (leftMonths > 0
  ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">Paid this installment</button>'+editBtn("inst",it.id)+'</div>'
