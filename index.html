@@ -611,7 +611,22 @@ function stepFor(w) {
 }
 
 /* ================= ui state ================= */
-let tab = (function(){ const h = (location.hash||"").replace("#",""); return ["today","problems","weak","needs","add","jobs","reports"].includes(h) ? h : "today"; })();
+let tab = (function(){
+  const ids = ["today","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat"];
+  const h = (location.hash||"").replace("#","");
+  let saved = "";
+  try { saved = localStorage.getItem("rashad.tab") || ""; } catch (e) {}
+  if (ids.includes(h)) return h;
+  if (ids.includes(saved)) return saved;
+  return "today";
+})();
+/* where he was standing, so a refresh or a reopen puts him back there */
+function savePlace() {
+  try {
+    localStorage.setItem("rashad.tab", tab);
+    localStorage.setItem("rashad.course", courseOpen || "");
+  } catch (e) {}
+}
 let drafts = { task:"", problem:"", weak:"", fb:"", ev:"", win:"", work:"", chatWhat:"", chatSaid:"" };
 let newUrgent = false;
 let installPrompt = null;
@@ -1325,7 +1340,7 @@ function courseRow(c) {
 const SEED_CERTS = [
   { name:"Business Analysis & Process Management", issuer:"Coursera", link:"https://coursera.org/share/0994055f994541d67d22134c4d965c3a", photoUrl:"https://s3.amazonaws.com/coursera_assets/meta_images/generated/CERTIFICATE_LANDING_PAGE/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4.jpeg" },
   { name:"Business Development For Startups", issuer:"Udemy", link:"https://www.udemy.com/certificate/UC-9c65c633-5a23-46d8-a941-8effaccef150/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-9c65c633-5a23-46d8-a941-8effaccef150.jpg?v=1701023803000" },
-  { name:"SME\u2019s & Enterprise Relationship Management", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=43029&downloadown=1", photoUrl:"" },
+  { name:"SME\u2019s & Enterprise Relationship Management", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=43029&downloadown=1", photoUrl:"", date:"14/11/23" },
   { name:"Introductory program about credit in banks", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=41997&downloadown=1", photoUrl:"" },
   { name:"Business Strategy Development", issuer:"Udemy", link:"https://www.udemy.com/certificate/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a.jpg?v=1696115306000" },
   { name:"Business Development (B2B Sales Planning)", issuer:"Nile University - NilePreneurs", link:"https://guru.np.eg/members/rashadatef/courses/", photoUrl:"" },
@@ -1335,6 +1350,21 @@ const SEED_CERTS = [
   { name:"The Complete Guide to B2B Partnerships Masterclass", issuer:"Udemy", link:"https://ude.my/UC-e9ef6e36-f30c-44f6-9608-1b431dbfb00e", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-e9ef6e36-f30c-44f6-9608-1b431dbfb00e.jpg?v=1748913798000" },
   { name:"Fintech : Deep Dive Buy Now Pay Later (BNPL)", issuer:"Udemy", link:"https://ude.my/UC-8928a4fa-62dd-4a7c-a109-8f4d52b95618", photoUrl:"https://media.licdn.com/dms/image/v2/D4D22AQEwR3RBcINttg/feedshare-shrink_800/B4DZRQ_ugzHMAg-/0/1736525671397?e=1798675200&v=beta&t=atJ-rz4hnsixx_fT109pz3XVDA9IaV3gRFLejfE8ep0" }
 ];
+function smePhotoLoad() {
+  try {
+    var sme = (S.certs || []).find(function (x) { return /Enterprise Relationship Management/.test(x.name || ""); });
+    if (!sme || sme.photo || sme.photoUrl) return;
+    if (S.smePhotoTried) return;
+    S.smePhotoTried = true;
+    fetch("./ebi-sme-cert.b64", { cache: "force-cache" }).then(function (r) { return r.text(); }).then(function (t) {
+      t = String(t || "").replace(/\s+/g, "");
+      if (!t) return;
+      sme.photoUrl = "data:image/jpeg;base64," + t;
+      save();
+      if (typeof render === "function") render();
+    }).catch(function () {});
+  } catch (e) {}
+}
 function certState() {
   if (!Array.isArray(S.certs)) S.certs = [];
   if (!S.certsSeed1) {
@@ -1348,6 +1378,13 @@ function certState() {
     S.certsSeed1 = true;
     save();
   }
+  if (!S.certsSeed2) {
+    var sme = S.certs.find(function (x) { return /Enterprise Relationship Management/.test(x.name || ""); });
+    if (sme && !sme.date) sme.date = "14/11/23";
+    S.certsSeed2 = true;
+    save();
+  }
+  smePhotoLoad();
   return S.certs;
 }
 function certLine(c) {
@@ -3397,7 +3434,10 @@ document.addEventListener("click", ev => {
 
   switch (act) {
     case "tab":
-      tab = v; render(); window.scrollTo(0, 0); return;
+      tab = v;
+      if (v !== "courses") courseOpen = null;
+      else { try { courseOpen = localStorage.getItem("rashad.course") || null; } catch (e) { courseOpen = null; } }
+      savePlace(); render(); window.scrollTo(0, 0); return;
     case "dietItem": {
       const dc = dietOf(today());
       dc[v] = !dc[v];
@@ -3786,8 +3826,8 @@ document.addEventListener("click", ev => {
       answersState().push({ id: uid(), label: label || "A line", text: text, group: corp ? "corp" : undefined });
       save(); render(); toast("Saved"); return;
     }
-    case "openCourse": courseOpen = v; render(); return;
-    case "courseBack": courseOpen = null; render(); return;
+    case "openCourse": courseOpen = v; savePlace(); render(); return;
+    case "courseBack": courseOpen = null; savePlace(); render(); return;
     case "addCourse": {
       const el = document.getElementById("courseName"), te = document.getElementById("courseTeacher");
       const name = ((el && el.value) || "").trim(), teacher = ((te && te.value) || "").trim();
@@ -4074,7 +4114,12 @@ function startVoice() {
 load();
 syncGoals();
 syncInterviewReminders();
+try {
+  var placeCourse = localStorage.getItem("rashad.course") || "";
+  if (tab === "courses" && placeCourse && (S.courses || []).some(function (c) { return c.id === placeCourse; })) courseOpen = placeCourse;
+} catch (e) {}
 render();
+
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   /* the very first claim on a fresh page is the current build, so skip it; every later takeover reloads once */
   let skipFirstClaim = !navigator.serviceWorker.controller;
@@ -4112,4 +4157,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+           </html>
