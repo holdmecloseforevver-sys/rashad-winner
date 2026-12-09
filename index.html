@@ -1803,7 +1803,19 @@ let pendingRestore = null;
 const NTFY_TOPIC = "rashad-e54075ad9e627ce9563d";
 const NTFY_BASE = "https://ntfy.sh";
 const NTFY_MAX_MS = 3 * 24 * 3600 * 1000;   /* ntfy's documented maximum delay */
-const ntfyLink = () => "ntfy://ntfy.sh/" + NTFY_TOPIC;
+function copyText(txt) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast("Copied"); },
+        function () { toast("Hold the topic name and copy it"); });
+      return;
+    }
+  } catch (e) {}
+  var ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("Copied"); } catch (e2) { toast("Hold the topic name and copy it"); }
+  document.body.removeChild(ta);
+}
 /* the calendar copy: the app cannot see Google Calendar, so it hands each reminder to the bridge */
 const CAL_MARK = "rashad-winner-cal";
 async function calSync(t, action) {
@@ -1901,8 +1913,9 @@ function ntfyCard() {
   return card("Notifications", set ? ar(set) + " set" : "",
     '<p class="ar-hint">\u0627\u0644\u0645\u0646\u0628\u0647 \u0628\u064a\u0648\u0635\u0644\u0643 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644 \u062d\u062a\u0649 \u0644\u0648 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0645\u0642\u0641\u0648\u0644</p>' +
     '<p class="hint" style="margin-top:0">The alarm is carried by the ntfy app, because a page on its own cannot wake a closed phone. Install it once, subscribe to your own channel, and leave its instant delivery on.</p>' +
-    '<p class="hint">Your channel: <b>' + NTFY_TOPIC + '</b></p>' +
-    '<div class="chips"><button class="chip tiny" data-act="ntfyCopy">Copy the channel link</button>' +
+    '<p class="hint">Your topic name: <b style="user-select:all">' + NTFY_TOPIC + '</b></p>' +
+    '<p class="hint">Not installed yet? On Play, search for: <b>ntfy - PUT/POST to your phone</b> by Philipp C. Heckel. Open it, tap Subscribe to topic, and paste the topic name above.</p>' +
+    '<div class="chips"><button class="chip tiny" data-act="ntfyCopy">Copy the topic name</button>' +
     '<button class="chip tiny" data-act="ntfyResync">Set the alarms again</button></div>' +
     '<p class="hint" style="margin-top:10px">' + status + '</p>' +
     '<p class="hint">What it cannot do: a reminder more than three days away is set when you next open the app, and one saved with no connection is not set until you open the app again with one.</p>');
@@ -2305,7 +2318,7 @@ document.addEventListener("click", ev => {
       return;
     }
     case "calClear": { S.cal = { pulled: null, events: [] }; save(); render(); return; }
-    case "ntfyCopy": copyText(ntfyLink()); return;
+    case "ntfyCopy": copyText(NTFY_TOPIC); return;
     case "ntfyResync": { toast("Setting the alarms\u2026"); ntfySweep(true).then(function (ch) { if (!ch) toast("Nothing to set"); }); return; }
     case "qTop": { addTop = !addTop; render(); return; }
     case "qSave": {
@@ -2346,12 +2359,24 @@ document.addEventListener("click", ev => {
       if (!text) { if (inp) inp.focus(); toast("Write the reminder first"); return; }
       const tEl = document.getElementById("task-time");
       const time = tEl && tEl.value ? tEl.value : "";
-      S.tasks.push({ id: uid(), text, urgent: newUrgent, date: today(), time, done:false });
+      const nt = { id: uid(), text, urgent: newUrgent, date: today(), time, done:false };
+      S.tasks.push(nt);
       drafts.task = ""; newUrgent = false; save(); render();
       toast(time ? "Added — you will be reminded at " + fmtTime(time) : "Added");
+      ntfyPublish(nt).then(() => { save(); render(); });
+      calSync(nt, "upsert").then(() => { save(); render(); });
       return;
     }
-    case "task": { const t = findTask(v); if (t) { t.done = !t.done; save(); render(); } return; }
+    case "task": {
+      const t = findTask(v);
+      if (!t) return;
+      t.done = !t.done;
+      save(); render();
+      if (t.done) ntfyCancel(t).then(() => save());
+      else ntfyPublish(t).then(() => { save(); render(); });
+      calSync(t, "upsert").then(() => { save(); render(); });
+      return;
+    }
     case "delTask": {
       const gone = findTask(v);
       S.tasks = S.tasks.filter(t => t.id !== v);
@@ -2630,4 +2655,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+                     </html>
