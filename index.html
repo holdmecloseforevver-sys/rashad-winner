@@ -2657,17 +2657,17 @@ save();
 }
 function instTotals(){
 seedDebts();
-const L=instList(), m0=today().slice(0,7); let rem=0,paid=0,saved=0,month=0;
+const L=instList(), m0=today().slice(0,7); let rem=0,paid=0,saved=0,month=0,monthInst=0;
 L.forEach(function(it){
 const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
 const monthly=Number(it.monthly)||(amount/months);
 paid+=p*monthly; rem+=Math.max(0,amount-p*monthly);
-if(months && p<months && String(it.nextDue||"").slice(0,7)===m0) month+=monthly;
+if(months && p<months && String(it.nextDue||"").slice(0,7)===m0){ month+=monthly; monthInst+=monthly; }
 });
 personalList().forEach(function(x){ rem += Number(x.amount)||0; });
 fixedList().forEach(function(f){ month += Number(f.amount)||0; });
 (Array.isArray(S.savings)?S.savings:[]).forEach(function(x){saved+=Number(x.v)||0;});
-return {rem:rem,paid:paid,saved:saved,month:month};
+return {rem:rem,paid:paid,saved:saved,month:month,monthInst:monthInst};
 }
 window.instSave=function(){
 const el=document.getElementById("savAmt"); const v=Number(el&&el.value);
@@ -2715,9 +2715,15 @@ const L = instList();
 const m0 = today().slice(0,7);
 const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
 let h = card("This month","",
-'<div style="text-align:center">'+
+'<div style="display:flex;gap:12px;align-items:flex-end;justify-content:center;text-align:center">'+
+'<div style="flex:1;min-width:0">'+
+'<div style="font-size:23px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(t.monthInst)+'</div>'+
+'<div class="hint" style="margin-top:4px">Installments</div>'+
+'</div>'+
+'<div style="flex:1.3;min-width:0">'+
 '<div style="font-size:38px;font-weight:900;color:var(--accent);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.month)+'</div>'+
-'<div class="hint" style="margin-top:5px">Installments due this month + rent and garage</div>'+
+'<div class="hint" style="margin-top:5px">Total incl. rent &amp; garage</div>'+
+'</div>'+
 '</div>'+
 '<div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line);text-align:center">'+
 '<div class="hint" style="margin:0">Total remaining debt</div>'+
