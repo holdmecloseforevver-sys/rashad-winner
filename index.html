@@ -808,7 +808,7 @@ return '<button class="mrow" data-act="' + (r[0].indexOf("goto:") === 0 ? "goto"
 '<span class="mtxt">' + r[1] + '</span></button>';
 }).join(""));
 }
-const NAV_TARGET = { inst: "inst", today: "today", follow: "follow", jobs: "jobs", wins: "wins", add: "add", work: "work", growth: "courses", more: "more" };
+const NAV_TARGET = { inst: "inst", wish: "wish", today: "today", follow: "follow", jobs: "jobs", wins: "wins", add: "add", work: "work", growth: "courses", more: "more" };
 function card(title, count, body, cls) {
 return '<section class="card ' + (cls || "") + '">' +
 (title ? '<div class="card-h"><h2>' + title + '</h2>' + (count ? '<span class="count">' + count + '</span>' : '') + '</div>' : '') +
