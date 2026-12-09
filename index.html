@@ -808,7 +808,7 @@ let bgH = card("خلفية التطبيق","",
 '<div class="chips"><button class="chip tiny" onclick="setBg(document.getElementById(&quot;bgAyahs&quot;).value)">حفظ</button></div>'+
 '<p class="hint" style="margin-top:9px">بيتسجل على التليفون بس، ومحدش بيشوفه غيرك.</p>');
 const rows = [
-["wish", "ويش ليست ٢٠٢٧", '<path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/>', "حاجات ٢٠٢٧ ومراجعة آخر الشهر"],
+["wish", "Wishlist 2027", '<path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/>', "حاجات ٢٠٢٧ ومراجعة آخر الشهر"],
 ["goto:english", "English", ICON.english, "The business English path"],
 ["problems", "Problems", '<path d="M12 4 21 20H3Z"/><path d="M12 10v4M12 17v.5"/>', "The fixes in progress"],
 ["goto:weak", "Weak", EICON.target, "The weaknesses and their steps"],
@@ -2622,7 +2622,7 @@ fixedList().map(function(f){
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(f.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(f.amount)+'</span></div>';
 }).join("")+
 '</div>'+
-'<p class="hint" style="margin-top:9px">قرض بنك البركة مش داخل هنا (بيبدأ يناير ٢٧)، وCIB مستني القسط الشهري.</p>');
+'<p class="hint" style="margin-top:9px">قرض بنك البركة مش داخل هنا (بيبدأ يناير ٢٧)، وCIB قسط الشهر ده مدفوع خلاص.</p>');
 
 h += card("سايفينج الشهر","",
 '<p class="hint" style="margin-top:0">وفّرت الشهر ده كام؟ رقم على جنب، مش بيتخصم من الأقساط.</p>'+
@@ -2768,7 +2768,7 @@ const COL = {
 };
 const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/></svg>';
 let h = viewMrev();
-h += card("ويش ليست ٢٠٢٧", ar(L.length),
+h += card("Wishlist 2027", ar(L.length),
 '<p class="hint" style="margin-top:0">حاجات هو محتاج يشوفها بتحصل في ٢٠٢٧.</p>'+
 '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">'+
 '<span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">اتعمل '+ar(done)+'</span>'+
