@@ -1382,8 +1382,8 @@ function jobRow(j) {
   return '<div class="block">' +
     '<div class="row">' +
       '<button class="tick ' + (j.applied ? "on" : "") + '" data-act="jobApplied" data-v="' + j.id + '" aria-label="Applied">✓</button>' +
-      '<div class="grow"><div class="t">' + esc(j.company) + '</div>' +
-        '<div class="m">' + (j.role ? '<span>' + esc(j.role) + '</span>' : '') +
+      '<div class="grow"><div class="t">' + esc(j.role || j.company) + '</div>' +
+        '<div class="m">' + ((j.role && j.company) ? '<span>' + esc(j.company) + '</span>' : '') +
         (j.location ? '<span>' + esc(j.location) + '</span>' : '') +
         (j.source === "company" ? '<span class="badge">On the company site</span>'
           : (j.source === "jobboard" ? '<span class="badge">Job board only</span>' : '')) +
@@ -2829,4 +2829,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-    </html>
+  </html>
