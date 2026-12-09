@@ -2027,6 +2027,29 @@ function viewJobs() {
 }
 
 /* ================= interview answers + prep ================= */
+/* The Lucid drill of 29 November 2026: the questions as they were put to him, and the
+   answers he would actually use, in his words. The ones he still has to write himself
+   are marked, with an empty answer. */
+const DRILL_ANSWERS = [
+  { label: "Tell me about yourself, and why you fit this role",
+    text: "Senior sales and partnerships professional, [X] years in consumer finance and fintech. I built merchant acquisition from zero, closing large merchants through my network. That's exactly this role." },
+  { label: "Tell me about a large merchant deal you closed yourself. Situation, what you did, the result in numbers",
+    text: "I signed Dream 2000 before launch: basket target from 20K to 50-60K EGP, take rate negotiated from 5% to 4%. There is no volume yet because we had not launched, but the base is set. I also work group-level, like Elaraby Group, then expand across its branches." },
+  { label: "Why Lucid, and what do you know about the company? - needs your line",
+    text: "" },
+  { label: "A big merchant says your commission is higher than the competitor. What do you say?",
+    text: "No single pricing for all merchants. I negotiate each deal within the approved framework. Lucid offers zero enrollment fees, zero credit risk, settlement in four days." },
+  { label: "How do you build a pipeline from zero in your first 30 days?",
+    text: "I start with 50 leads and add more every month." },
+  { label: "How would you reach merchants at scale?",
+    text: "One fast way to scale is integrating through payment providers like Fawry and Paymob under third-party agreements. Customers can then pay with Lucid on terminals merchants already have, which gives us easy access to most merchants." },
+  { label: "What is the biggest challenge you faced at work, and how did you handle it?",
+    text: "Starting from zero, where everything had to be right the first time. I cut contract time from 30 to 15 minutes." },
+  { label: "What will you deliver in the first 90 days?",
+    text: "Start with 50 merchants from my network, grow monthly, and track against the quarterly target." },
+  { label: "Are you still at Klivvr, or have you left?",
+    text: "I've left. It was a short stint and not the right fit for what I do best, which is merchant acquisition and partnerships." }
+];
 const SEED_ANSWERS = [
   { label: "My title line", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth. (draft, put it in your own words)" },
   { label: "Why I left Klivvr", text: "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day. (draft, put it in your own words)" }
@@ -2040,6 +2063,11 @@ function answersState() {
       }
     });
     S.answerFix1 = true;
+    save();
+  }
+  if (!S.drillSeeded) {
+    S.answers = S.answers.concat(DRILL_ANSWERS.map(function (a) { return { id: uid(), label: a.label, text: a.text }; }));
+    S.drillSeeded = true;
     save();
   }
   if (!S.answersSeeded) {
@@ -3542,4 +3570,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+    </html>
