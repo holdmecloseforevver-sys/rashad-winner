@@ -1134,12 +1134,12 @@ delete dailyRename()[k];
 dailyEditKey = ""; save(); render(); toast("اتشال");
 };
 function dailyEditor(k, val, placeholder){
-return '<div class="field"><input id="dlName" dir="auto" value="'+esc(val || "")+'" placeholder="'+esc(placeholder || "اسم البند")+'"></div>'+
+return '<div class="field"><input type="text" id="dlName" dir="auto" value="'+esc(val || "")+'" placeholder="'+esc(placeholder || "اسم البند")+'"></div>'+
 '<div class="chips"><button class="chip tiny" onclick="dailySave(\''+esc(k)+'\')">حفظ</button>'+
 '<button class="chip tiny" onclick="dailyCancel()">إلغاء</button></div>';
 }
 function dailyChips(k){
-return '<div class="exchips" style="padding-inline-start:0;margin-top:0">'+
+return '<div style="display:flex;justify-content:flex-end;gap:6px;margin:-7px 0 9px">'+
 '<button class="chip tiny" onclick="dailyEdit(\''+esc(k)+'\')">تعديل</button>'+
 '<button class="chip tiny" onclick="dailyDel(\''+esc(k)+'\')">مسح</button></div>'+
 (dailyEditKey === String(k) ? dailyEditor(k, dailyLabel(k)) : "");
