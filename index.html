@@ -3216,7 +3216,7 @@ return card("Weight · goal " + ar(goal) + " kg", cur == null ? "" : ar(cur) + "
 }
 let addUrgent = false, addTop = false, addToCal = false;
 let pendingRestore = null;
-const NTFY_TOPIC = "rashad-e54075ad9e627ce9563d";
+const NTFY_TOPIC = "rashad-235726948b4eded4e208";
 const NTFY_BASE = "https://ntfy.sh";
 const NTFY_MAX_MS = 3 * 24 * 3600 * 1000;   /* ntfy's documented maximum delay */
 function copyText(txt) {
@@ -3284,7 +3284,7 @@ try {
 const r = await fetch(NTFY_BASE + "/" + NTFY_TOPIC + "/" + ntfyIdOf(t), {
 method: "POST",
 headers: { "X-Delay": at.toISOString(), "X-Priority": "5", "X-Title": "Rashad Assistant", "X-Tags": "alarm_clock" },
-body: String(t.text || "Reminder")
+body: "You have a reminder"
 });
 if (!r.ok) throw new Error("http " + r.status);
 t.ntfyState = "scheduled"; t.ntfyAt = at.toISOString(); t.ntfyTs = new Date().toISOString();
@@ -3341,7 +3341,7 @@ try {
 const r = await fetch(NTFY_BASE + "/" + NTFY_TOPIC + "/" + EOD_ID, {
 method: "POST",
 headers: { "X-Delay": at.toISOString(), "X-Priority": "5", "X-Title": "Rashad Assistant", "X-Tags": "alarm_clock" },
-body: text
+body: "Open Rashad Assistant"
 });
 if (!r.ok) throw new Error("http " + r.status);
 S.eod = { state: "scheduled", at: at.toISOString(), text: text };
