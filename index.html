@@ -238,6 +238,7 @@
         background:linear-gradient(90deg, rgba(14,107,83,.10), rgba(14,107,83,.015)); border-inline-start:3px solid var(--accent);
         font-size:13.5px; line-height:1.45; color:#16332c}
   .pushic{color:var(--accent); font-weight:800; line-height:1.35}
+  .push[dir="rtl"] .pushic{transform:scaleX(-1)}
   /* print sheet */
   #printSheet{display:none}
   body.printing #printSheet{display:block; padding:26px 22px; color:#111; background:#fff}
@@ -885,30 +886,38 @@ function checklistCard(done, c) {
 /* one quiet line, always on Today, built from his own numbers and rotating daily */
 function pushLines() {
   const out = [];
+  const ARRE = /[\u0600-\u06FF]/;
+  const add = (text, rtl) => out.push({ text: text, rtl: !!rtl });
   const w = weightState();
   const last = w.log.length ? w.log[w.log.length - 1] : null;
   const cur = last ? last.kg : w.start;
   if (cur != null) {
     const left = Math.round((cur - w.goal) * 10) / 10;
-    if (left > 0) out.push(ar(left) + " kg between you and " + ar(w.goal) + " kg \u00B7 " + ar(w.log.length) + (w.log.length === 1 ? " weigh-in logged" : " weigh-ins logged"));
-    else out.push("You are at " + ar(cur) + " kg, at or under your " + ar(w.goal) + " kg goal. Hold the line");
+    if (left > 0) add(ar(left) + " kg between you and " + ar(w.goal) + " kg \u00B7 " + ar(w.log.length) + (w.log.length === 1 ? " weigh-in logged" : " weigh-ins logged"));
+    else add("You are at " + ar(cur) + " kg, at or under your " + ar(w.goal) + " kg goal. Hold the line");
   } else {
-    out.push("Your target is " + ar(w.goal) + " kg. Log the first weight and the countdown starts");
+    add("Your target is " + ar(w.goal) + " kg. Log the first weight and the countdown starts");
   }
   const jobs = S.jobs || [];
   const fresh = jobs.filter(j => !j.applied).length;
   const sent = jobs.filter(j => j.applied).length;
-  if (fresh) out.push(ar(fresh) + (fresh === 1 ? " job is" : " jobs are") + " waiting for an application" + (sent ? " \u00B7 " + ar(sent) + " already sent" : ""));
-  else if (sent) out.push(ar(sent) + (sent === 1 ? " application" : " applications") + " sent so far. One more today");
+  if (fresh) add(ar(fresh) + (fresh === 1 ? " job is" : " jobs are") + " waiting for an application" + (sent ? " \u00B7 " + ar(sent) + " already sent" : ""));
+  else if (sent) add(ar(sent) + (sent === 1 ? " application" : " applications") + " sent so far. One more today");
   const active = (S.goals || []).filter(g => g.status === "active");
   if (active.length) {
     const g = active.slice().sort((x, y) => String(x.due || "9999").localeCompare(String(y.due || "9999")))[0];
     const l = daysLeft(g);
-    out.push("\u00AB" + g.title + "\u00BB " + (l == null ? "is still open" : l <= 0 ? "is due today" : "has " + ar(l) + (l === 1 ? " day" : " days") + " left"));
+    if (ARRE.test(g.title)) {
+      add(l == null ? "\u00AB" + g.title + "\u00BB \u0644\u0633\u0647 \u0645\u0641\u062A\u0648\u062D"
+        : l <= 0 ? "\u00AB" + g.title + "\u00BB \u0645\u0633\u062A\u062D\u0642 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629"
+        : "\u0641\u0627\u0636\u0644 " + ar(l) + (l === 1 ? " \u064A\u0648\u0645" : " \u0623\u064A\u0627\u0645") + " \u0639\u0644\u0649 \u00AB" + g.title + "\u00BB", true);
+    } else {
+      add("\u00AB" + g.title + "\u00BB " + (l == null ? "is still open" : l <= 0 ? "is due today" : "has " + ar(l) + (l === 1 ? " day" : " days") + " left"));
+    }
   }
   const weak = (S.weaknesses || []).filter(x => (x.days || []).includes(today())).length;
-  if (weak) out.push(ar(weak) + (weak === 1 ? " weakness" : " weaknesses") + " worked on today. That is the part nobody sees");
-  if (!out.length) out.push("One small thing, finished, beats a perfect plan");
+  if (weak) add(ar(weak) + (weak === 1 ? " weakness" : " weaknesses") + " worked on today. That is the part nobody sees");
+  if (!out.length) add("One small thing, finished, beats a perfect plan");
   return out;
 }
 function dayOfYear(k) {
@@ -917,8 +926,8 @@ function dayOfYear(k) {
 }
 function pushCard() {
   const lines = pushLines();
-  const line = lines[dayOfYear(today()) % lines.length];
-  return '<div class="push"><span class="pushic">\u2192</span><span>' + line + '</span></div>';
+  const l = lines[dayOfYear(today()) % lines.length];
+  return '<div class="push"' + (l.rtl ? ' dir="rtl" lang="ar"' : '') + '><span class="pushic">\u2192</span><span>' + l.text + '</span></div>';
 }
 
 function viewToday() {
@@ -1966,8 +1975,30 @@ load();
 syncGoals();
 render();
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  /* the very first claim on a fresh page is the current build, so skip it; every later takeover reloads once */
+  let skipFirstClaim = !navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (skipFirstClaim) { skipFirstClaim = false; return; }
+    if (reloading) return;
+    try {
+      const last = Number(sessionStorage.getItem("rw-reloaded") || 0);
+      if (Date.now() - last < 60000) return;
+      sessionStorage.setItem("rw-reloaded", String(Date.now()));
+    } catch (e) {}
+    reloading = true;
+    location.reload();
+  });
+  const checkUpdate = () => {
+    navigator.serviceWorker.getRegistration()
+      .then(reg => { if (reg) return reg.update(); })
+      .catch(() => {});
+  };
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(checkUpdate).catch(() => {});
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkUpdate();
   });
 }
 setTimeout(checkDue, 900);
