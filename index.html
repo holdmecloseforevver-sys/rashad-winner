@@ -2594,11 +2594,77 @@ S.wish = [
 save();
 return S.wish;
 }
+const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const INST_SEED = [["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
+let mrevMonth = "";
+function mrevKey(){ return mrevMonth || today().slice(0,7); }
+function mrevData(k){
+if (!S.mrev || typeof S.mrev !== "object") S.mrev = {};
+if (!S.mrev[k] || typeof S.mrev[k] !== "object") S.mrev[k] = { c:{}, note:"" };
+if (!S.mrev[k].c) S.mrev[k].c = {};
+return S.mrev[k];
+}
+function mrevItems(){
+const out = [];
+wishSeed().forEach(function(it){
+out.push({ key:"w:"+it.id, name:it.name || "", meta:"ويش ليست · "+(it.status || "مؤجل") });
+});
+const L = instList();
+const list = L.length ? L : INST_SEED.map(function(x){ return { id:x[0], name:x[1], months:0, paid:0 }; });
+list.forEach(function(it){
+const months = Number(it.months) || 0, p = Number(it.paid) || 0;
+out.push({ key:"i:"+it.id, name:it.name || "", meta:"التزام"+(months ? " · فاضل "+ar(months-p)+" من "+ar(months)+" شهر" : "") });
+});
+return out;
+}
+function viewMrev(){
+const k = mrevKey(), d = mrevData(k), items = mrevItems();
+const done = items.filter(function(x){ return !!d.c[x.key]; }).length;
+const y = Number(k.slice(0,4)), mi = Number(k.slice(5,7)) - 1;
+const pct = items.length ? Math.round(done / items.length * 100) : 0;
+let h = card("آخر الشهر","",
+'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+'<button class="chip tiny" onclick="mrevShift(-1)" aria-label="الشهر اللي فات">‹</button>'+
+'<div style="text-align:center"><div style="font-size:16px;font-weight:900;color:var(--ink)">'+MONTHS_AR[mi]+' '+ar(y)+'</div><div class="hint">مراجعة شهرية</div></div>'+
+'<button class="chip tiny" onclick="mrevShift(1)" aria-label="الشهر الجاي">›</button>'+
+'</div>'+
+'<div class="m" style="justify-content:center;margin-top:10px"><span>اتعمل '+ar(done)+' من '+ar(items.length)+'</span></div>'+
+'<div style="height:8px;background:var(--line);border-radius:99px;margin:8px 0 2px"><div style="height:8px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
+'<p class="hint" style="margin-top:10px">كل شهر ليه شيك ليسته لوحده. اللي بتعلّم عليه بيتحفظ للشهر ده بس.</p>');
+h += card("شيك ليست الشهر", ar(items.length), items.length ? items.map(function(x){
+const on = !!d.c[x.key];
+return '<div class="row">'+
+'<button class="tick '+(on ? "on" : "")+'" onclick="mrevTick(\''+esc(x.key)+'\')" aria-label="Done">✓</button>'+
+'<div class="grow"><div class="t" style="'+(on ? "text-decoration:line-through;opacity:.55" : "")+'">'+esc(x.name)+'</div>'+
+'<div class="m"><span>'+esc(x.meta)+'</span></div></div></div>';
+}).join("") : '<p class="hint">لسه مفيش عناصر.</p>');
+h += card("ملاحظة الشهر","",
+'<div class="field"><input id="mrevNote" dir="auto" value="'+esc(d.note || "")+'" placeholder="اكتب حاجة عن الشهر ده" onchange="mrevNote(this.value)"></div>'+
+'<p class="hint" style="margin-top:9px">بتتحفظ على التليفون، والشهور اللي فاتت بتفضل زي ما هي.</p>');
+return h;
+}
+window.mrevTick = function(key){
+const d = mrevData(mrevKey());
+if (d.c[key]) delete d.c[key]; else d.c[key] = 1;
+save(); render();
+};
+window.mrevNote = function(v){
+const d = mrevData(mrevKey());
+d.note = v; save();
+};
+window.mrevShift = function(n){
+const k = mrevKey(), y = Number(k.slice(0,4)), m = Number(k.slice(5,7));
+const dt = new Date(y, m - 1 + n, 1);
+const nk = dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+mrevMonth = (nk === today().slice(0,7)) ? "" : nk;
+render();
+};
 function viewWish(){
 const L = wishSeed(), t = instTotals();
 const done = L.filter(x => x.status === "اتعمل").length;
 const going = L.filter(x => x.status === "جاري").length;
-let h = card("ويش ليست ٢٠٢٧", ar(L.length),
+let h = viewMrev();
+h += card("ويش ليست ٢٠٢٧", ar(L.length),
 '<div style="display:flex;gap:8px;text-align:center">'+
 '<div style="flex:1"><div style="font-size:20px;font-weight:900;color:var(--ink)">'+ar(done)+'</div><div class="hint">اتعمل</div></div>'+
 '<div style="flex:1"><div style="font-size:20px;font-weight:900;color:var(--ink)">'+ar(going)+'</div><div class="hint">جاري</div></div>'+
