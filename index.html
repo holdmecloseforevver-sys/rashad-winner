@@ -2603,7 +2603,7 @@ function fmtArDate(k){
 if (!k) return "";
 const d = new Date(String(k)+"T00:00:00");
 if (isNaN(d.getTime())) return String(k);
-return ar(d.getDate())+" "+MONTHS_AR[d.getMonth()];
+return ar(d.getDate())+" "+MONTHS[d.getMonth()].slice(0,3);
 }
 function viewInst(){
 const t = instTotals();
@@ -2667,7 +2667,7 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="flex:1;min-width:0">'+
 '<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
 '<div class="hint" style="margin-top:3px">'+instMoney(monthly)+' / month × '+ar(months)+' months</div>'+
-'<div class="hint" style="margin-top:2px">Remaining <b>'+ar(leftMonths)+'</b> of <b>'+ar(months)+'</b>'+(it.startNote ? " · "+esc(it.startNote) : "")+'</div>'+
+'<div class="hint" style="margin-top:2px">Remaining <b>'+ar(leftMonths)+'</b> of <b>'+ar(months)+'</b></div>'+
 '</div>'+
 '<div style="flex:0 0 auto;text-align:left">'+
 '<div style="font-size:20px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(rem)+'</div>'+
