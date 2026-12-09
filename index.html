@@ -2570,7 +2570,7 @@ else if (kind === "personal") it = personalList().filter(function(x){ return x.i
 else it = wishList().filter(function(x){ return x.id === id; })[0];
 it = it || {};
 const f = function(n,label,val,type){
-return '<div class="field"><input id="ef_'+n+'" dir="auto" type="'+(type || "text")+'"'+(type === "number" ? ' inputmode="numeric"' : "")+' value="'+esc(val == null ? "" : val)+'" placeholder="'+esc(label)+'"></div>';
+return '<div class="field"><input id="ef_'+n+'" dir="auto" type="text"'+(type === "number" ? ' inputmode="numeric"' : "")+' value="'+esc(val == null ? "" : val)+'" placeholder="'+esc(label)+'"></div>';
 };
 let h = '<div style="margin-top:9px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#F7FAF9">';
 h += f("name","الاسم",it.name);
