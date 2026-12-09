@@ -238,7 +238,7 @@ border:0; background:transparent; color:var(--muted); font:inherit; cursor:point
 display:flex; flex-direction:column; align-items:center; gap:3px;
 font-size:10px; font-weight:700; padding:9px 2px 7px; min-width:0; width:100%; border-radius:13px;
 }
-.tab span{white-space:nowrap; font-size:10px; letter-spacing:0; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+.tab span{display:block; white-space:nowrap; font-size:11px; font-weight:700; line-height:1.2; letter-spacing:0; opacity:1; visibility:visible; max-width:100%; overflow:hidden; text-overflow:ellipsis}
 .tab svg{width:27px; height:27px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 .tab.on{color:var(--ink); background:transparent}
 .mrow{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border:0; border-radius:12px; padding:14px 14px; margin:8px 0; color:var(--ink); font:inherit; font-size:15px; font-weight:650; cursor:pointer}
@@ -249,8 +249,8 @@ input,textarea,select{box-sizing:border-box; max-width:100%}
 .card:has(.mrow){background:none; border:0; padding:0}
 .mico{width:22px; height:22px; flex:0 0 auto; color:var(--accent); display:grid; place-items:center}
 .mico svg{width:20px; height:20px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
-@media (max-width:400px){ .tab{padding-left:0; padding-right:0} .tab span{font-size:8.5px; letter-spacing:-0.2px} .tab svg{width:20px; height:20px} }
-@media (max-width:345px){ .tab span{font-size:7.8px; letter-spacing:-0.3px} .tab svg{width:19px; height:19px} }
+@media (max-width:400px){ .tab{padding-left:0; padding-right:0} .tab svg{width:20px; height:20px} }
+@media (max-width:345px){ .tab svg{width:19px; height:19px} }
 .toast{
 position:fixed; bottom:calc(100px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(10px);
 background:var(--ink); color:var(--bg); font-size:13px; font-weight:650;
@@ -3616,7 +3616,7 @@ el.innerHTML = tab === "today" ? viewToday()
 : viewReports();
 const tabsEl = document.getElementById("tabs");
 tabsEl.className = "tabs";
-tabsEl.innerHTML = navBar();
+const nb = navBar(); if (tabsEl._h !== nb) { tabsEl.innerHTML = nb; tabsEl._h = nb; }
 const n = new Date();
 document.getElementById("todayLine").textContent = fmtDate(today(), true);
 document.getElementById("appName").textContent = "Good day, Rashad";
@@ -4491,4 +4491,4 @@ setInterval(upd, 800);
 docLoad();</script>
 <div id="printSheet"></div>
 </body>
-             </html>
+          </html>
