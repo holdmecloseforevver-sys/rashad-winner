@@ -2808,7 +2808,7 @@ h += card("This month's saving","",
 '<div style="display:flex;gap:9px;align-items:stretch;margin-top:6px">'+
 '<input type="text" inputmode="numeric" id="savAmt" placeholder="e.g. 1000" style="flex:1;min-width:0;min-height:56px;font-size:18px;font-weight:800;text-align:center">'+
 '<button class="btn" style="min-height:56px;padding:0 20px;flex:0 0 auto" onclick="instSave()">Save it</button>'+
-'</div>'+ savRows());
+'</div>');
 
 const openL = L.filter(function(it){ return !instDone(it); });
 const doneL = L.filter(function(it){ return instDone(it); });
@@ -2884,6 +2884,10 @@ editBtn("personal",x.id)+'</div>'+(editIs("personal",x.id) ? editForm("personal"
 }).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'personal\',\'new\')">+ بند جديد</button></div>'+
 (editIs("personal","new") ? editForm("personal","new") : "")+
 '<p class="hint" style="margin-top:9px">No monthly installment; counted in the total debt only.</p>');
+
+h += card("Savings", ar(savList().length), savList().length
+? savRows() + '<p class="hint" style="margin-top:10px">كل مدخل هنا بيتحسب في Total savings فوق، وأي تعديل أو مسح بيظهر على طول.</p>'
+: '<p class="hint" style="margin-top:0">لسه مفيش توفير مسجّل. سجّل من كارت This month\'s saving فوق، وهتلاقيه هنا تعدّله أو تمسحه.</p>');
 return h;
 }
 function quranState(){
