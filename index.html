@@ -2539,17 +2539,51 @@ return h;
 
 function instList(){ if(!Array.isArray(S.inst)) S.inst=[]; return S.inst; }
 function instMoney(n){ return ar(Math.round(Number(n)||0).toLocaleString("en-US")); }
+function fixedList(){ if(!Array.isArray(S.fixed)) S.fixed=[]; return S.fixed; }
+function personalList(){ if(!Array.isArray(S.personal)) S.personal=[]; return S.personal; }
+function seedDebts(){
+if (Array.isArray(S.inst) && S.inst.length) return;
+S.inst = [
+{ id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-01", startNote:"يبدأ يناير ٢٧" },
+{ id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-01" },
+{ id:"cib", name:"CIB", amount:13500, months:0, paid:0, monthly:0, nextDue:"", unknownMonthly:true },
+{ id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-01" },
+{ id:"mama", name:"قسط ماما", amount:17500, months:7, paid:0, monthly:2500, nextDue:"2026-12-01" }
+];
+S.fixed = [
+{ id:"rent", name:"إيجار", amount:2000 },
+{ id:"garage", name:"جراج", amount:500 }
+];
+S.personal = [
+{ id:"khala", name:"خالته", amount:3000 },
+{ id:"gold", name:"جرام دهب", amount:0, unit:"جرام" },
+{ id:"amir", name:"أمير", amount:1300 }
+];
+save();
+}
 function instTotals(){
+seedDebts();
 const L=instList(), m0=today().slice(0,7); let rem=0,paid=0,saved=0,month=0;
 L.forEach(function(it){
 const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
 const monthly=Number(it.monthly)||(amount/months);
 paid+=p*monthly; rem+=Math.max(0,amount-p*monthly);
-if(p<months && String(it.nextDue||"").slice(0,7)===m0) month+=monthly;
+if(months && p<months && String(it.nextDue||"").slice(0,7)===m0) month+=monthly;
 });
+personalList().forEach(function(x){ rem += Number(x.amount)||0; });
+fixedList().forEach(function(f){ month += Number(f.amount)||0; });
 (Array.isArray(S.savings)?S.savings:[]).forEach(function(x){saved+=Number(x.v)||0;});
 return {rem:rem,paid:paid,saved:saved,month:month};
 }
+window.instSave=function(){
+const el=document.getElementById("savAmt"); const v=Number(el&&el.value);
+if(!v||v<0) return;
+const m=today().slice(0,7);
+if(!Array.isArray(S.savings)) S.savings=[];
+const row=S.savings.filter(function(x){return x.m===m})[0];
+if(row) row.v=Number(row.v)+v; else S.savings.push({m:m,v:v});
+save(); render(); toast("اتسجل");
+};
 window.instPay=function(id){
 const L=instList(), it=L.filter(function(x){return x.id===id})[0]; if(!it) return;
 const months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
@@ -2566,113 +2600,86 @@ if (isNaN(d.getTime())) return String(k);
 return ar(d.getDate())+" "+MONTHS_AR[d.getMonth()];
 }
 function viewInst(){
-const L0 = instList(), t = instTotals();
-const L = L0.length ? L0 : INST_SEED.map(function(x){ return { id:x[0], name:x[1], amount:0, months:0, paid:0, monthly:0, nextDue:"" }; });
+const t = instTotals();
+const L = instList();
 const m0 = today().slice(0,7);
 const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
 let h = card("إجمالي المديونية الفاضلة","",
 '<div style="text-align:center">'+
 '<div style="font-size:36px;font-weight:900;color:var(--ink);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.rem)+'</div>'+
 '<div class="hint" style="margin-top:5px">جنيه لسه عليك</div>'+
-'</div>'+
-'<div style="display:flex;gap:8px;text-align:center;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)">'+
-'<div style="flex:1"><div style="font-size:16px;font-weight:800;color:var(--ink)">'+instMoney(t.paid)+'</div><div class="hint">اتدفع</div></div>'+
-'<div style="flex:1"><div style="font-size:16px;font-weight:800;color:var(--ink)">'+instMoney(t.month)+'</div><div class="hint">الشهر ده</div></div>'+
-'<div style="flex:1"><div style="font-size:16px;font-weight:800;color:var(--ink)">'+instMoney(t.saved)+'</div><div class="hint">التوفير</div></div>'+
+'<div class="hint" style="margin-top:8px">الأقساط + المديونيات الشخصية. الجرام دهب بند لوحده، مش محوّل لجنيه.</div>'+
 '</div>');
+
+h += card("الشهر ده","",
+'<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--ink)">'+instMoney(t.month)+'</div>'+
+'<div class="hint" style="margin-top:3px">إجمالي اللي عليه الشهر ده</div></div>'+
+'<div style="margin-top:12px">'+
+L.filter(function(it){ return Number(it.months)>0 && String(it.nextDue||"").slice(0,7)===m0; }).map(function(it){
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(it.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(it.monthly)+'</span></div>';
+}).join("")+
+fixedList().map(function(f){
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(f.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(f.amount)+'</span></div>';
+}).join("")+
+'</div>'+
+'<p class="hint" style="margin-top:9px">قرض بنك البركة مش داخل هنا (بيبدأ يناير ٢٧)، وCIB مستني القسط الشهري.</p>');
+
 h += card("سايفينج الشهر","",
 '<p class="hint" style="margin-top:0">وفّرت الشهر ده كام؟ رقم على جنب، مش بيتخصم من الأقساط.</p>'+
 '<div class="field"><input type="number" id="savAmt" inputmode="numeric" placeholder="مثلاً 1000"></div>'+
 '<div class="chips"><button class="chip tiny" onclick="instSave()">سجّل السايفينج</button></div>'+
 (srow ? '<p class="hint" style="margin-top:9px">سجلت الشهر ده: <b>'+instMoney(srow.v)+'</b></p>' : ""));
-h += L.map(function(it){
+
+h += card("الأقساط", ar(L.length), L.map(function(it){
 const amount = Number(it.amount) || 0, months = Number(it.months) || 0;
 const p = Math.min(Number(it.paid) || 0, months || 0);
-const monthly = Number(it.monthly) || (months ? amount / months : 0);
+const monthly = Number(it.monthly) || 0;
 const rem = Math.max(0, amount - p * monthly);
 const leftMonths = Math.max(0, months - p);
 const pct = months ? Math.round(p / months * 100) : 0;
-const blank = !(Number(it.amount) > 0);
-if (blank) {
-return '<section class="card" style="background:#FFFFFF">'+
-'<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name || "")+'</div>'+
-'<div class="hint" style="margin-top:4px">لسه محتاج المبلغ والشهور</div>'+
-'</section>';
+const startsLater = String(it.nextDue||"").slice(0,7) > m0 && !p;
+if (!months) {
+return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
+'<div style="display:flex;justify-content:space-between;gap:10px">'+
+'<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
+'<div style="font-size:18px;font-weight:900;color:var(--ink)">'+instMoney(amount)+'</div></div>'+
+'<div class="hint" style="margin-top:4px">إجمالي المديونية. القسط الشهري لسه مش معروف.</div></div>';
 }
-return '<section class="card" style="background:#FFFFFF">'+
-'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">'+
+return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
+'<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'+
 '<div style="flex:1;min-width:0">'+
-'<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name || "")+'</div>'+
-'<div class="hint" style="margin-top:3px">فاضل <b>'+ar(leftMonths)+'</b> قسط من <b>'+ar(months)+'</b> · <b>'+instMoney(monthly)+'</b> في الشهر</div>'+
+'<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
+'<div class="hint" style="margin-top:3px">'+instMoney(monthly)+' في الشهر × '+ar(months)+' شهر</div>'+
+'<div class="hint" style="margin-top:2px">فاضل <b>'+ar(leftMonths)+'</b> قسط من <b>'+ar(months)+'</b>'+(it.startNote ? " · "+esc(it.startNote) : "")+'</div>'+
 '</div>'+
 '<div style="flex:0 0 auto;text-align:left">'+
-'<div style="font-size:21px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(rem)+'</div>'+
+'<div style="font-size:20px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(rem)+'</div>'+
 '<div class="hint" style="margin-top:2px">فاضل من '+instMoney(amount)+'</div>'+
-'</div>'+
-'</div>'+
-'<div style="height:9px;background:var(--line);border-radius:99px;margin:12px 0 7px"><div style="height:9px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
+'</div></div>'+
+'<div style="height:9px;background:var(--line);border-radius:99px;margin:11px 0 7px"><div style="height:9px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
 '<div style="display:flex;justify-content:space-between;gap:8px">'+
 '<span class="hint">'+ar(pct)+'٪ · دفعت '+ar(p)+' من '+ar(months)+' شهر</span>'+
-(it.nextDue ? '<span class="hint">استحقاق '+esc(fmtArDate(it.nextDue))+'</span>' : "")+
+(startsLater ? '<span class="hint">بيبدأ يناير ٢٧</span>' : (it.nextDue ? '<span class="hint">استحقاق '+esc(fmtArDate(it.nextDue))+'</span>' : ""))+
 '</div>'+
 (leftMonths > 0
- ? '<div class="chips" style="margin-top:11px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">دفعت القسط</button></div>'
- : '<div style="margin-top:11px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">خلص ✓</span></div>')+
-'</section>';
-}).join("");
-if (!L0.length) {
-h += card("مفيش أقساط مسجلة","", '<p class="hint" style="margin-top:0">لما تبعتلي الأقساط هتظهر هنا: كل قسط باسمه ومبلغه وشهوره وشريط تقدم وزر «دفعت القسط».</p>');
-}
+ ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">دفعت القسط</button></div>'
+ : '<div style="margin-top:10px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">خلص ✓</span></div>')+
+'</div>';
+}).join(""));
+
+h += card("التزامات ثابتة كل شهر","", fixedList().map(function(f){
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">'+
+'<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(f.name)+'</span>'+
+'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+instMoney(f.amount)+' في الشهر</span></div>';
+}).join(""));
+
+h += card("مديونيات شخصية","", personalList().map(function(x){
+const isGold = String(x.unit||"") === "جرام";
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">'+
+'<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(x.name)+'</span>'+
+'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+(isGold ? "جرام دهب" : instMoney(x.amount)+" جنيه")+'</span></div>';
+}).join("")+'<p class="hint" style="margin-top:9px">مفيش قسط شهري متفق عليه، واخدة في إجمالي المديونية بس.</p>');
 return h;
-}
-function istighfarState(){
-if (!S.ist || typeof S.ist !== "object") S.ist = { d: today(), n: 0 };
-if (S.ist.d !== today()) S.ist = { d: today(), n: 0 };
-return S.ist;
-}
-function istighfarCard(){
-const st = istighfarState();
-return card("استغفار","",
-'<div style="text-align:center">'+
-'<div class="istNum">'+ar(st.n)+'</div>'+
-'<div class="hint" style="margin-top:2px">النهاردة</div>'+
-'<div class="chips" style="justify-content:center;margin-top:12px">'+
-'<button class="btn" onclick="istighfarAdd(1)">أستغفر الله</button>'+
-'<button class="chip tiny" onclick="istighfarAdd(10)">+١٠</button>'+
-'</div>'+
-'<p class="hint" style="margin-top:10px">بيتصفّر لوحده مع كل يوم جديد، والعدد بيتحفظ على التليفون.</p>'+
-'</div>');
-}
-window.istighfarAdd = function(n){
-const st = istighfarState();
-st.n = Math.max(0, (Number(st.n) || 0) + (Number(n) || 0));
-save(); render();
-};
-window.setBg = function(v){
-S.bgAyahs = String(v || "");
-save();
-const fu = document.getElementById("faithUser");
-if (fu) fu.textContent = S.bgAyahs.trim();
-const fu2 = document.getElementById("faithUser2");
-if (fu2) fu2.textContent = S.bgAyahs.trim();
-toast("اتحفظت");
-};
-const WISH_ST = ["مؤجل","جاري","اتعمل"];
-function wishList(){
-if (!Array.isArray(S.wish)) S.wish = [];
-return S.wish;
-}
-function wishSeed(){
-if (Array.isArray(S.wish) && S.wish.length) return S.wish;
-S.wish = [
-{ id:"w1", name:"أصلّح العربية اللي معايا", status:"مؤجل", note:"مش أغيرها دلوقتي", target:0 },
-{ id:"w2", name:"أغير العربية", status:"مؤجل", note:"مؤجل لحد ما يخلص الالتزامات", target:0 },
-{ id:"w3", name:"أحجز شقة الإسكان", status:"مؤجل", note:"", target:0 },
-{ id:"w4", name:"أثبت في شغلي", status:"جاري", note:"هدف", target:0 },
-{ id:"w5", name:"عمرة العربية", status:"مؤجل", note:"مشروط إنه يبقى فيه فلوس موفّرة", target:0, goal:true }
-];
-save();
-return S.wish;
 }
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const INST_SEED = [["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
@@ -2704,6 +2711,7 @@ const y = Number(k.slice(0,4)), mi = Number(k.slice(5,7)) - 1;
 const pct = items.length ? Math.round(done / items.length * 100) : 0;
 const SV = Array.isArray(S.savings) ? S.savings : [];
 const msave = SV.filter(function(x){ return String(x.m) === k; }).reduce(function(a,x){ return a + (Number(x.v) || 0); }, 0);
+const dueMonth = (k === today().slice(0,7)) ? (instTotals().month || 0) : 0;
 const cum = SV.filter(function(x){ return String(x.m) <= k; }).reduce(function(a,x){ return a + (Number(x.v) || 0); }, 0);
 let h = card("آخر الشهر","",
 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
@@ -2716,6 +2724,7 @@ let h = card("آخر الشهر","",
 '<div style="display:flex;gap:8px;text-align:center;margin-top:14px">'+
 '<div style="flex:1"><div style="font-size:19px;font-weight:900;color:var(--ink)">'+instMoney(msave)+'</div><div class="hint">وفّرت الشهر ده</div></div>'+
 '<div style="flex:1"><div style="font-size:19px;font-weight:900;color:var(--ink)">'+instMoney(cum)+'</div><div class="hint">الإجمالي التراكمي</div></div>'+
+'<div style="flex:1"><div style="font-size:19px;font-weight:900;color:var(--ink)">'+instMoney(dueMonth)+'</div><div class="hint">التزامات الشهر</div></div>'+
 '</div>'+
 '<p class="hint" style="margin-top:10px">الرقمين جايين من السايفينج اللي مسجّل في تاب الأقساط. كل شهر ليه شيك ليسته لوحده، واللي بتعلّم عليه بيتحفظ للشهر ده بس.</p>');
 h += card("شيك ليست الشهر", ar(items.length), items.length ? items.map(function(x){
