@@ -1698,6 +1698,13 @@ if (sme && !sme.date) sme.date = "14/11/23";
 S.certsSeed2 = true;
 save();
 }
+if (!S.certsSeed3) {
+if (!S.certs.some(function (x) { return /Strategic Partnerships and Collaborations/i.test(x.name || ""); })) {
+S.certs.unshift({ id: uid(), name: "Strategic Partnerships and Collaborations", issuer: "Udemy", date: "December 2026", link: "https://www.udemy.com/certificate/UC-ba7c279e-f1b2-46ef-b081-ea601b7bb22e/", result: "100% \u00b7 first attempt", photoUrl: "" });
+}
+S.certsSeed3 = true;
+save();
+}
 smePhotoLoad();
 return S.certs;
 }
@@ -1719,10 +1726,12 @@ return card("Certifications", ar(list.length),
 '</div><button class="del" data-act="delCert" data-v="' + c.id + '" aria-label="Delete">\u2715</button></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Certificate link"></div>' +
+'<div class="field"><input type="text" data-cert="' + c.id + ':result" value="' + esc(c.result || "") + '" placeholder="Result (optional)"></div>' +
 '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(linkBoxValue(c)) + '" placeholder="' + linkBoxHint(c) + '"></div>' +
 (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; max-height:170px; object-fit:contain; background:#fff; border-radius:12px; margin:6px 0">' : '') +
 '<div class="chips" style="margin-top:0">' +
 '<button class="chip tiny" data-act="copyCert" data-v="' + c.id + '">Copy the line</button>' +
+(safeUrl(c.link) ? '<a class="chip tiny" href="' + esc(safeUrl(c.link)) + '" target="_blank" rel="noopener noreferrer">Open the certificate</a>' : '') +
 (mediaSrc(c) ? '<button class="chip tiny" data-act="showCert" data-v="' + c.id + '">See the photo</button>' : '') +
 '<label class="chip tiny" style="cursor:pointer">' + (mediaSrc(c) ? "Replace the photo" : "Add a photo") +
 '<input type="file" accept="image/*" data-certphoto="' + c.id + '" style="display:none"></label>' +
