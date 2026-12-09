@@ -223,6 +223,9 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   .foot{color:var(--muted); font-size:11.5px; text-align:center; padding:14px 6px 4px; opacity:.8}
+  /* calendar + all reminders */
+  .gh{font-size:12px; font-weight:800; letter-spacing:.02em; color:var(--muted); text-transform:uppercase; margin:14px 0 4px}
+  label.chip{cursor:pointer}
   /* english courses */
   .course{display:flex; gap:10px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line); text-decoration:none; color:inherit}
   .course:last-of-type{border-bottom:0}
@@ -378,7 +381,7 @@ function fmtTime(t) {
 
 /* ================= storage ================= */
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
 
 function starter() {
@@ -1353,8 +1356,117 @@ function weightCard() {
 }
 
 /* ================= add task ================= */
-let addUrgent = false, addTop = false;
+let addUrgent = false, addTop = false, addToCal = false;
+/* ================= reminders + calendar ================= */
+function calState() {
+  if (!S.cal || typeof S.cal !== "object") S.cal = {};
+  if (!Array.isArray(S.cal.events)) S.cal.events = [];
+  return S.cal;
+}
+/* read a calendar file the phone exports (.ics), no network needed */
+function parseICS(text) {
+  const raw = String(text).replace(/\r\n[ \t]/g, "").replace(/\r/g, "");
+  const out = [];
+  let cur = null;
+  const stamp = v => {
+    const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?)?(Z)?$/.exec(String(v).trim());
+    if (!m) return null;
+    const y = m[1], mo = m[2], d = m[3], h = m[4], mi = m[5], z = m[7];
+    if (!h) return { date: y + "-" + mo + "-" + d, time: "" };
+    if (z) {
+      const dt = new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi));
+      return { date: dkey(dt), time: pad(dt.getHours()) + ":" + pad(dt.getMinutes()) };
+    }
+    return { date: y + "-" + mo + "-" + d, time: h + ":" + mi };
+  };
+  const clean = v => String(v).replace(/\\,/g, ",").replace(/\\n/gi, " ").replace(/\\;/g, ";").trim();
+  for (const ln of raw.split("\n")) {
+    const i = ln.indexOf(":");
+    if (i < 0) continue;
+    const key = ln.slice(0, i).split(";")[0].toUpperCase();
+    const val = ln.slice(i + 1);
+    if (key === "BEGIN" && val.trim().toUpperCase() === "VEVENT") { cur = { cid: uid() }; continue; }
+    if (key === "END" && val.trim().toUpperCase() === "VEVENT") {
+      if (cur && cur.start && cur.start.date) out.push(cur);
+      cur = null; continue;
+    }
+    if (!cur) continue;
+    if (key === "SUMMARY") cur.title = clean(val) || "Untitled event";
+    else if (key === "DTSTART") cur.start = stamp(val);
+    else if (key === "DTEND") cur.end = stamp(val);
+    else if (key === "LOCATION") cur.location = clean(val);
+    else if (key === "UID") cur.uid = val.trim();
+  }
+  return out;
+}
+/* write a real calendar entry the phone's calendar app can open */
+function icsFor(t) {
+  const d = t.date || today();
+  const p = d.split("-");
+  const addMin = (hm, mins) => {
+    const q = hm.split(":").map(Number);
+    const dt = new Date(2000, 0, 1, q[0], q[1] + mins);
+    return pad(dt.getHours()) + pad(dt.getMinutes());
+  };
+  const hasTime = !!t.time;
+  const dtStart = hasTime ? p[0] + p[1] + p[2] + "T" + t.time.replace(":", "") + "00" : p[0] + p[1] + p[2];
+  const dtEnd = hasTime ? p[0] + p[1] + p[2] + "T" + addMin(t.time, 30) + "00" : "";
+  const e = v => String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rashad Assistant//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    "UID:" + (t.id || uid()) + "@rashad-assistant", "DTSTAMP:" + stamp, "SUMMARY:" + e(t.text),
+    "DTSTART" + (hasTime ? "" : ";VALUE=DATE") + ":" + dtStart]
+    .concat(hasTime ? ["DTEND:" + dtEnd] : [])
+    .concat(["BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + e(t.text), "END:VALARM", "END:VEVENT", "END:VCALENDAR"])
+    .join("\r\n");
+}
+function downloadICS(text, name) {
+  try {
+    const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return true;
+  } catch (err) { toast("The phone did not take the calendar file"); return false; }
+}
+function calTodayHtml() {
+  const cal = calState(), k = today();
+  const list = cal.events.filter(e => e.start.date === k).sort((x, y) => String(x.start.time).localeCompare(String(y.start.time)));
+  if (!list.length) return emptyState("cal", cal.pulled ? "Nothing in the calendar for today." : "Pull the calendar and today\u2019s events land here.");
+  return list.map(e =>
+    '<div class="row"><div class="grow"><div class="t">' + esc(e.title) + '</div><div class="m">' +
+      (e.start.time ? '<span class="badge mute">' + fmtTime(e.start.time) + '</span>' : '<span class="badge mute">All day</span>') +
+      (e.location ? '<span>' + esc(e.location) + '</span>' : '') +
+    '</div></div><button class="chip tiny" data-act="calAdd" data-v="' + e.cid + '">Add as reminder</button></div>').join("");
+}
+function allRemindersHtml() {
+  const k = today();
+  const open = S.tasks.filter(t => !t.done);
+  const over = open.filter(t => (t.date || k) < k).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const now = open.filter(t => (t.date || k) === k);
+  const later = open.filter(t => (t.date || k) > k).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const done = S.tasks.filter(t => t.done).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 40);
+  const rowOf = (t, mode) =>
+    '<div class="row"><button class="tick ' + (t.done ? "on" : "") + '" data-act="allTick" data-v="' + t.id + '" aria-label="Done">\u2713</button>' +
+    '<div class="grow"><div class="t">' + esc(t.text) + '</div><div class="m">' +
+      (t.date ? '<span class="badge mute">' + esc(fmtShort(t.date)) + (t.time ? " · " + fmtTime(t.time) : "") + '</span>' : '<span class="badge mute">No date</span>') +
+      (t.eventUid || t.inCal ? '<span class="badge gold">Calendar</span>' : '') +
+      (mode === "done" ? '<span>Done</span>' : (t.date || k) < k ? '<span style="color:var(--warn); font-weight:700">Overdue</span>' : '') +
+    '</div></div>' +
+    (mode === "done" ? '<button class="chip tiny" data-act="taskBack" data-v="' + t.id + '">Put back</button>'
+                     : '<button class="chip tiny" data-act="calExport" data-v="' + t.id + '">Calendar</button>') +
+    '<button class="del" data-act="delTask" data-v="' + t.id + '" aria-label="Delete">\u2715</button></div>';
+  const sec = (title, list, mode) => list.length
+    ? '<div class="gh">' + title + ' · ' + ar(list.length) + '</div>' + list.map(t => rowOf(t, mode)).join("") : "";
+  return (sec("Overdue", over, "open") + sec("Today", now, "open") + sec("Later", later, "open") + sec("Done", done, "done")) ||
+    emptyState("note", "No reminders yet.");
+}
+
 function viewAdd() {
+  const cal = calState();
   const body =
     '<div class="field"><label>What is it?</label>' +
       '<input type="text" id="qTitle" placeholder="e.g. Send the proposal to Ahmed"></div>' +
@@ -1362,10 +1474,27 @@ function viewAdd() {
     '<div class="chips" style="margin-top:10px">' +
       '<button class="chip ' + (addUrgent ? "sel" : "") + '" data-act="qUrgent">' + (addUrgent ? "Urgent \u2713" : "Urgent") + '</button>' +
       '<button class="chip ' + (addTop ? "sel" : "") + '" data-act="qTop">' + (addTop ? "Top three \u2713" : "Top three") + '</button>' +
+      '<button class="chip ' + (addToCal ? "sel" : "") + '" data-act="qCal">' + (addToCal ? "Also in my calendar \u2713" : "Also in my calendar") + '</button>' +
     '</div>' +
     '<div class="chips" style="margin-top:14px"><button class="btn" data-act="qSave">Save the task</button></div>' +
-    '<p class="hint" style="margin-top:10px">Date and time are optional. Starred tasks are your top three for the day.</p>';
-  return card("Add a task", "", body);
+    '<p class="hint" style="margin-top:10px">Date and time are optional. Starred tasks are your top three for the day. "Also in my calendar" saves a calendar file your phone opens in the Calendar app.</p>';
+
+  let h = card("Add a task", "", body);
+
+  h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : "",
+    '<p class="hint" style="margin-top:0">The app cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and every reminder can go back to the phone as a calendar file.</p>' +
+    '<div class="chips" style="margin-top:10px">' +
+      '<label class="chip" for="icsFile">Pull my calendar (.ics)</label>' +
+      '<input type="file" id="icsFile" accept=".ics,text/calendar" style="display:none">' +
+      (cal.events.length ? '<button class="chip" data-act="calClear">Clear pulled events</button>' : '') +
+    '</div>' +
+    (cal.pulled ? '<p class="hint" style="margin-top:8px">Last pull: ' + esc(cal.pulled) + '</p>' : '') +
+    '<div class="gh">Today from the calendar</div>' + calTodayHtml());
+
+  h += card("All reminders", ar(S.tasks.length) + " kept", allRemindersHtml() +
+    '<p class="hint" style="margin-top:10px">Nothing is lost. Done items stay here, and "Put back" returns one to today.</p>');
+
+  return h;
 }
 
 /* ================= day report (print to PDF) ================= */
@@ -1467,6 +1596,19 @@ document.addEventListener("click", ev => {
       return;
     }
     case "qUrgent": { addUrgent = !addUrgent; render(); return; }
+    case "qCal": { addToCal = !addToCal; render(); return; }
+    case "allTick": { const t = findTask(v); if (t) { t.done = !t.done; save(); render(); } return; }
+    case "taskBack": { const t = findTask(v); if (t) { t.done = false; if ((t.date || today()) < today()) t.date = today(); save(); render(); toast("Back on today"); } return; }
+    case "calAdd": {
+      const e = calState().events.find(x => x.cid === v);
+      if (e) {
+        S.tasks.push({ id: uid(), text: e.title, date: e.start.date, time: e.start.time || "", done: false, urgent: false, top: false, eventUid: e.uid || e.cid });
+        save(); render(); toast("Added from the calendar");
+      }
+      return;
+    }
+    case "calExport": { const t = findTask(v); if (t) { t.inCal = true; save(); downloadICS(icsFor(t), "reminder.ics"); toast("Calendar file ready"); } return; }
+    case "calClear": { S.cal = { pulled: null, events: [] }; save(); render(); return; }
     case "qTop": { addTop = !addTop; render(); return; }
     case "qSave": {
       const el = document.getElementById("qTitle");
@@ -1476,8 +1618,10 @@ document.addEventListener("click", ev => {
       const date = dEl && dEl.value ? dEl.value : today();
       const time = tEl2 && tEl2.value ? tEl2.value : "";
       if (addTop && openTasks().filter(x => x.top).length >= 3) { toast("Only three. Unstar one first."); return; }
-      S.tasks.push({ id: uid(), text, urgent: addUrgent, date, time, done: false, top: addTop });
-      addUrgent = false; addTop = false;
+      const t = { id: uid(), text, urgent: addUrgent, date, time, done: false, top: addTop };
+      if (addToCal) { t.inCal = true; S.tasks.push(t); save(); downloadICS(icsFor(t), "reminder.ics"); }
+      else S.tasks.push(t);
+      addUrgent = false; addTop = false; addToCal = false;
       save(); tab = "today"; render(); toast(time ? "Added — you will be reminded at " + fmtTime(time) : "Added");
       return;
     }
@@ -1671,6 +1815,19 @@ document.addEventListener("input", ev => {
 document.addEventListener("change", ev => {
   if (ev.target.id === "engStart") { englishState().start = ev.target.value || ENG_START_DEFAULT; save(); render(); return; }
   if (ev.target.id === "engTime") { englishState().time = ev.target.value || "19:00"; save(); render(); return; }
+  if (ev.target.id === "icsFile" && ev.target.files && ev.target.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const evs = parseICS(String(fr.result || ""));
+      if (!evs.length) { toast("No events in that file"); return; }
+      const cal = calState();
+      cal.events = evs;
+      cal.pulled = fmtShort(today()) + " " + fmtTime(nowHM());
+      save(); render(); toast(ar(evs.length) + " events pulled");
+    };
+    fr.readAsText(ev.target.files[0]);
+    return;
+  }
   if (ev.target.id === "jobsFile" && ev.target.files && ev.target.files[0]) {
     const fr = new FileReader();
     fr.onload = () => importJobs(String(fr.result || ""));
