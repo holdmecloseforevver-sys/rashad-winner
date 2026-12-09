@@ -1,0 +1,13 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preview B</title>
+<style>html,body{margin:0;padding:0;height:100%;background:#0F2A4A}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
+</head><body>
+<iframe id=f title="preview"></iframe>
+<script type="text/plain" id=css>.tab svg{stroke-width:2.1; fill:none}.tab.on svg{fill:#BFD9F5; stroke:#0F2A4A}.mico .hicon{stroke:var(--t,#0A66C2); fill:color-mix(in srgb,var(--t,#0A66C2) 22%,transparent); stroke-width:2.1}.mico{background:color-mix(in srgb,var(--t,#0A66C2) 14%,#fff)}.card.hero{--card:#fff; --ink:#0F2A4A; --accent:#0F2A4A; --muted:#5E6B7A; --line:#DDE4EC; background:#fff; border:4px solid #0F2A4A; color:#0F2A4A}.hero::before{content:""; position:absolute; top:0; right:0; width:48px; height:48px; background:#FF6B57; border-bottom-left-radius:48px}.ring{width:98px; height:98px}.ring b{font-size:31px; font-weight:900}.card.hero .t1{font-size:22px; font-weight:900}.card{background:#fff; border:1px solid #C9D2DD; margin:16px 0}.card-h h2{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#5E6B7A}.mico{--t:#0F2A4A}.card.hero .t1{font-size:19px!important;white-space:nowrap!important}.card.hero .ring{width:80px!important;height:80px!important}.card.hero .ring b{font-size:26px!important}.mico{background:color-mix(in srgb,var(--t,#0F2A4A) 15%,#fff)}.mico .hicon{stroke:#0F2A4A!important;fill:#DCE3EB!important}.mrow:nth-of-type(5n+2){--t:#7B4FD6}.mrow:nth-of-type(5n+3){--t:#1E9E6A}.mrow:nth-of-type(5n+4){--t:#D98A00}.mrow:nth-of-type(5n+5){--t:#0E9AA7}</script>
+<script>
+var f=document.getElementById('f'),css=document.getElementById('css').textContent;
+f.src='./index.html'+location.hash;
+function apply(){try{var d=f.contentDocument;if(!d||!d.head)return;if(d.getElementById('varcss'))return;var s=d.createElement('style');s.id='varcss';s.textContent=css;d.head.appendChild(s);}catch(e){}}
+f.addEventListener('load',apply);apply();setTimeout(apply,600);setTimeout(apply,1500);
+</script></body></html>
