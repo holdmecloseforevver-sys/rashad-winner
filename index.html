@@ -1804,6 +1804,44 @@ const NTFY_TOPIC = "rashad-e54075ad9e627ce9563d";
 const NTFY_BASE = "https://ntfy.sh";
 const NTFY_MAX_MS = 3 * 24 * 3600 * 1000;   /* ntfy's documented maximum delay */
 const ntfyLink = () => "ntfy://ntfy.sh/" + NTFY_TOPIC;
+/* the calendar copy: the app cannot see Google Calendar, so it hands each reminder to the bridge */
+const CAL_MARK = "rashad-winner-cal";
+async function calSync(t, action) {
+  if (!t || typeof BRIDGE_URL !== "string") return false;
+  t.calSeq = (t.calSeq || 0) + 1;
+  const body = new URLSearchParams();
+  body.set("app", CAL_MARK);
+  body.set("action", action);
+  body.set("id", String(t.id || ""));
+  body.set("seq", String(t.calSeq));
+  body.set("title", String(t.text || ""));
+  body.set("date", t.date || today());
+  body.set("time", t.time || "");
+  body.set("tz", "Africa/Cairo");
+  body.set("state", t.done ? "done" : "open");
+  body.set("_subject", "Calendar sync \u00b7 Rashad Winner");
+  body.set("_template", "basic");
+  body.set("_captcha", "false");
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(BRIDGE_URL, { method: "POST", body: body.toString(), signal: ctl.signal,
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" } });
+    const j = await r.json().catch(() => null);
+    const ok = !!(j && String(j.success) === "true");
+    t.calState = ok ? "sent" : "failed";
+    t.calSentAt = new Date().toISOString();
+    return ok;
+  } catch (e) {
+    t.calState = "failed";
+    return false;
+  } finally { clearTimeout(timer); }
+}
+function calBadge(t) {
+  if (t.calState === "sent") return '<span class="badge">Calendar sent</span>';
+  if (t.calState === "failed") return '<span class="badge" style="color:var(--warn)">Calendar not sent</span>';
+  return "";
+}
 function taskStart(t) {
   const d = t.date || today(), hm = t.time || "09:00";
   const q = d.split("-").map(Number), h = hm.split(":").map(Number);
@@ -2023,7 +2061,7 @@ function allRemindersHtml() {
     '<div class="grow"><div class="t">' + esc(t.text) + '</div><div class="m">' +
       (t.date ? '<span class="badge mute">' + esc(fmtShort(t.date)) + (t.time ? " · " + fmtTime(t.time) : "") + '</span>' : '<span class="badge mute">No date</span>') +
       (t.eventUid || t.inCal ? '<span class="badge gold">In calendar</span>' : '') +
-      ntfyBadge(t) +
+      ntfyBadge(t) + calBadge(t) +
       (mode === "done" ? '<span>Done</span>' : (t.date || k) < k ? '<span style="color:var(--warn); font-weight:700">Overdue</span>' : '') +
     '</div></div>' +
     (mode === "done" ? '<button class="chip tiny" data-act="taskBack" data-v="' + t.id + '">Put back</button>'
@@ -2052,7 +2090,8 @@ function viewAdd() {
   let h = card("Add a task", "", body);
 
   h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : "",
-    '<p class="hint" style="margin-top:0">The app cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and every reminder can go back to the phone as a calendar file.</p>' +
+    '<p class="hint" style="margin-top:0">Every reminder you save is also sent to your Google Calendar on its own, so it lands there without you doing anything. The app cannot look inside your calendar, so "Calendar sent" means the request went out, not that the event is there.</p>' +
+    '<p class="hint">The app also cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and the button below is the offline way to put reminders back.</p>' +
     '<div class="chips" style="margin-top:10px"><button class="btn" data-act="calDay">Put the next 24 hours in my calendar</button></div>' +
     '<p class="hint" style="margin-top:8px">One file with every reminder due in the next day, each with an alarm 10 minutes before. Open it once and your calendar takes them all, and it will alert you with the app closed.</p>' +
     '<p class="hint" style="margin-top:6px">The calendar copy is separate from the reminder. Deleting a reminder here does not delete it there, so take it out in the calendar too.</p>' +
@@ -2225,6 +2264,7 @@ document.addEventListener("click", ev => {
       save(); render();
       if (t.done) ntfyCancel(t).then(() => save());
       else ntfyPublish(t).then(() => { save(); render(); });
+      calSync(t, "upsert").then(() => { save(); render(); });
       return;
     }
     case "taskBack": {
@@ -2234,6 +2274,7 @@ document.addEventListener("click", ev => {
       if ((t.date || today()) < today()) t.date = today();
       save(); render(); toast("Back on today");
       ntfyPublish(t).then(() => { save(); render(); });
+      calSync(t, "upsert").then(() => { save(); render(); });
       return;
     }
     case "calAdd": {
@@ -2243,6 +2284,7 @@ document.addEventListener("click", ev => {
         S.tasks.push(nt);
         save(); render(); toast("Added from the calendar");
         ntfyPublish(nt).then(() => { save(); render(); });
+        calSync(nt, "upsert").then(() => { save(); render(); });
       }
       return;
     }
@@ -2281,6 +2323,7 @@ document.addEventListener("click", ev => {
       save(); tab = "today"; render();
       toast(time ? "Added \u2014 you will be reminded at " + fmtTime(time) : "Added");
       ntfyPublish(t).then(() => { save(); if (tab === "add" || tab === "today") render(); });
+      calSync(t, "upsert").then(() => { save(); if (tab === "add" || tab === "today") render(); });
       return;
     }
     case "saveWeight": {
@@ -2314,6 +2357,7 @@ document.addEventListener("click", ev => {
       S.tasks = S.tasks.filter(t => t.id !== v);
       save(); render();
       if (gone && gone.ntfyId) ntfyCancel(gone).then(() => save());
+      if (gone) calSync(gone, "delete").catch(function () {});
       if (gone && (gone.inCal || gone.eventUid)) toast("Deleted here. Take it out of your calendar too.");
       return;
     }
