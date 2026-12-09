@@ -389,9 +389,7 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 
 const APP_NAME = "Rashad Assistant";
 </script>
-<script id="app-script">
-"use strict";
-
+<script id="app-script">"use strict";
 const SKEY = "rashad-winner.v2";
 const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -452,7 +450,6 @@ flame: '<path d="M12 3.4c3.4 3.4 5.2 5.8 5.2 8.5a5.2 5.2 0 0 1-10.4 0c0-1.5.5-2.
 const WD_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const EX_TYPES = ["Gym", "Cardio", "Walk", "Home workout", "Rest"];
 const hicon = k => '<svg class="hicon" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || "") + '</svg>';
-
 const AR = "0123456789";
 const ar = v => String(v).replace(/[0-9]/g, d => AR[+d]);
 const pad = n => String(n).padStart(2, "0");
@@ -465,7 +462,6 @@ const DAY = 86400000;
 const diffDays = (a, b) => Math.round((parseKey(a) - parseKey(b)) / DAY);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
 function fmtDate(k, withYear) {
 const d = parseKey(k);
 return WEEKDAYS[d.getDay()] + " " + ar(d.getDate()) + " " + MONTHS[d.getMonth()] + (withYear ? " " + ar(d.getFullYear()) : "");
@@ -492,11 +488,9 @@ const p = t.split(":").map(Number);
 const h = p[0] % 12 === 0 ? 12 : p[0] % 12;
 return ar(h) + ":" + ar(pad(p[1])) + (p[0] < 12 ? " AM" : " PM");
 }
-
 let STORAGE_OK = true;
 const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], chat:[], prayer:{}, mood:{}, minutes:{}, wind:{ hour:"23:00" }, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
-
 function starter() {
 const b = blank(), k = today();
 b.tasks = [
@@ -555,7 +549,6 @@ catch (e) { STORAGE_OK = false; }
 const w = document.getElementById("storeWarn");
 if (!STORAGE_OK && w) w.style.display = "flex";
 }
-
 const RULES = [
 { re:/procrastinat|putting off|delay|lazy|can.t start|keep postponing|avoid/i,
 tips:["Pick the smallest first step, five minutes, and start it now",
@@ -634,7 +627,6 @@ function stepFor(w) {
 for (const r of WEAK_STEPS) if (r.re.test(w.name)) return r.step;
 return "Ten minutes on this, then write what happened";
 }
-
 const PLACE_TABS = ["today","cal","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
 function navKind() {
 try {
@@ -669,9 +661,6 @@ return (window.matchMedia && window.matchMedia("(display-mode: standalone)").mat
 window.addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); installPrompt = ev; render(); });
 window.addEventListener("appinstalled", () => { installPrompt = null; toast("The app is installed"); render(); });
 let solvedPick = "partly";
-
-
-
 const NAV_ICON = {
 today: '<path d="M3 10.4 12 3l9 7.4"/><path d="M5.5 9.6V21h13V9.6"/><path d="M10 21v-5h4v5"/>',
 follow: '<path d="M4 6.5h11"/><path d="M4 12h8"/><path d="M4 17.5h5"/><path d="M16.5 13.5l2.6 2.6-2.6 2.6"/><path d="M19.1 16.1H12"/>',
@@ -822,7 +811,6 @@ const t = document.getElementById("toast");
 t.textContent = msg; t.classList.add("show");
 clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400);
 }
-
 const openTasks = () => S.tasks.filter(t => !t.done);
 function isDue(t) {
 const k = today();
@@ -832,7 +820,6 @@ if ((t.date || k) === k && t.time && nowHM() >= t.time) return true;
 return false;
 }
 function dueTasks() { return openTasks().filter(isDue).sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99")); }
-
 function rowTask(t) {
 const due = isDue(t);
 const meta = [];
@@ -880,7 +867,6 @@ if (showRest) body += '<div style="margin-top:6px">' + rest.map(t => rowTop(t, !
 body += '<p class="hint" style="margin-top:10px">One step at a time. The rest are one tap away, and a starred reminder becomes this one.</p>';
 return card("Today’s next step", "", body);
 }
-
 function priceCard() {
 const missed = S.goals.filter(g => g.status === "missed" && !g.asked);
 if (missed.length) {
@@ -931,7 +917,6 @@ h += card("My commitments", active.length ? ar(active.length) + " active" : "",
 '<div class="opts"><input type="date" id="goalDate"><span class="hint">The date it has to be finished by</span></div>');
 return h;
 }
-
 function addReminderCard() {
 return card("Add a reminder", "",
 '<div class="addrow">' +
@@ -945,7 +930,6 @@ return card("Add a reminder", "",
 '</div>'
 );
 }
-
 function notifSupported() { return typeof window.Notification !== "undefined"; }
 function notifState() {
 if (!notifSupported()) return "unsupported";
@@ -976,26 +960,40 @@ o.start(t0); o.stop(t0 + 0.6);
 if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
 } catch (e) {}
 }
+const QUIET = [22, 7];
+function quietAt(hm) { const h = Number(String(hm).slice(0, 2)); return h >= QUIET[0] || h < QUIET[1]; }
+function shiftHM(hm, mins) { const p = String(hm).split(":").map(Number); let m = Math.max(0, Math.min(1439, p[0] * 60 + p[1] + mins)); return (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60); }
+function planFor(k) {
+const out = [];
+S.tasks.filter(t => (t.date || k) === k && !t.done).forEach(function (t) {
+if (t.time) out.push({ key: "t" + t.id, at: shiftHM(t.time, t.meeting ? -5 : -15), text: t.text, id: t.id });
+if (t.deadline) out.push({ key: "d" + t.id, at: "09:00", text: t.text + " \u00b7 deadline", id: t.id });
+});
+const noTime = S.tasks.filter(t => (t.date || k) === k && !t.done && !t.time);
+if (noTime.length) out.push({ key: "u" + k, at: "10:00", text: noTime.length === 1 ? noTime[0].text : ar(noTime.length) + " tasks untimed", id: noTime[0].id });
+if (isLearningDay(k)) out.push({ key: "l" + k, at: "19:00", text: "15 to 20 minutes of learning", id: "" });
+followState().forEach(function (f) { if (f.next && f.next <= k) out.push({ key: "f" + f.id, at: "11:00", text: f.note || "Follow-up", id: "" }); });
+return out.filter(x => !quietAt(x.at)).sort((a, b) => a.at.localeCompare(b.at)).slice(0, 5);
+}
 function checkDue() {
 const k = today();
 if (isRestDay(k)) return;
-const fresh = dueTasks().filter(t => t.notifiedOn !== k);
-if (!fresh.length) return;
-for (const t of fresh) t.notifiedOn = k;
+if (!S.fired) S.fired = {};
+if (!S.fired[k]) S.fired[k] = {};
+const fm = S.fired[k], now = nowHM();
+const due = planFor(k).filter(x => !fm[x.key] && x.at <= now);
+if (!due.length) return;
+due.forEach(x => { fm[x.key] = 1; });
 save();
+const f = due[0], t = S.tasks.find(y => y.id === f.id);
+const body = (t && t.postponed >= 2 ? "5 minutes on this: " : "") + f.text;
+if (notifState() === "granted") { try { new Notification(APP_NAME, { body: body, tag: "rw-" + k + "-" + f.key, dir: "rtl", lang: "ar" }); } catch (e) {} }
 chime();
-const first = fresh[0];
-const body = fresh.length > 1 ? first.text + " (+" + ar(fresh.length - 1) + " more)" : first.text;
-if (notifState() === "granted") {
-try { new Notification(APP_NAME, { body: body, tag: "rw-" + k, dir: "rtl", lang: "ar" }); } catch (e) {}
-}
-toast("Reminder: " + body);
+toast(body);
 if (tab === "today") render();
 }
-
 const BUFFER_MIN = 10;
 const DEFAULT_TRAVEL = 45;
-
 function syncGoals() {
 let changed = false;
 for (const g of S.goals) {
@@ -1025,7 +1023,6 @@ return pad(Math.floor(mins / 60)) + ":" + pad(mins % 60);
 }
 function nowMins() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 function hmMins(hm) { const p = hm.split(":").map(Number); return p[0] * 60 + p[1]; }
-
 function checkOf(k) { if (!S.checklist[k]) S.checklist[k] = {}; return S.checklist[k]; }
 function isLearningDay(k) {
 if ((S.learningOverride || {})[k]) return true;
@@ -1092,7 +1089,6 @@ if (n >= 0 && n <= limit) out.push({ e, k, n });
 }
 return out.sort((a, b) => a.k.localeCompare(b.k));
 }
-
 function heroCard(done) {
 if (isRestDay(today())) {
 const st = streak();
@@ -1117,7 +1113,6 @@ return '<section class="card hero">' +
 (st > 1 ? '<span class="streak"><svg class="hicon" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--gold)">' + EICON.flame + '</svg>' + ar(st) + ' day streak</span>' : '') +
 '</section>';
 }
-
 const PRAYERS = [["fajr","Fajr"],["dhuhr","Dhuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"]];
 function prayerDay(k) {
 if (!S.prayer || typeof S.prayer !== "object") S.prayer = {};
@@ -1193,7 +1188,6 @@ return card("Prayer", ar(d.length) + "/5",
 (st > 0 ? " " + ar(st) + (st === 1 ? " day" : " days") + " in a row with all five." : "") + '</p>' +
 '<p class="hint" style="margin-top:4px">When all five are in, the Prayer line in the daily check ticks itself.</p>');
 }
-
 function habitRow(x, c) {
 return '<button class="crow ' + (c[x.k] ? "on" : "") + '" data-act="habit" data-v="' + x.k + '">' +
 '<span class="ico">' + hicon(x.k) + '</span>' +
@@ -1227,7 +1221,6 @@ const body = '<div class="check">' + inner + '</div>' +
 '</div></div>';
 return card("Daily check", ar(done) + "/" + ar(sched.length), body);
 }
-
 const DIET = [
 { k:"breakfast", label:"Breakfast", hint:"3 eggs, cottage cheese, cucumber and tomato, half a baladi bread" },
 { k:"lunch",     label:"Lunch",     hint:"200 g chicken or fish, a big salad, 4 spoons of rice" },
@@ -1269,7 +1262,6 @@ return card("Diet today", ar(done) + "/" + ar(keys.length),
 '<p class="hint" style="margin-top:10px">1900 to 2000 calories and 170 to 180 g of protein a day. Half the bread, rice and pasta, not none of it. No sugar, no soft drinks, no juice, nothing fried. Friday is the full rest day.</p>' +
 eod);
 }
-
 function pushLines() {
 const out = [];
 const ARRE = /[\u0600-\u06FF]/;
@@ -1315,7 +1307,6 @@ const lines = pushLines();
 const l = lines[dayOfYear(today()) % lines.length];
 return '<div class="push"' + (l.rtl ? ' dir="rtl" lang="ar"' : '') + '><span class="pushic">\u2192</span><span>' + l.text + '</span></div>';
 }
-
 function remindList() {
 const k = today();
 return S.tasks.filter(function (t) {
@@ -1337,11 +1328,12 @@ const snoozed = t.snoozeUntil && t.snoozeUntil > Date.now();
 return '<div class="block">' +
 '<div class="row" style="border-top:0;padding-top:0">' +
 '<div class="grow"><div style="font-weight:700;font-size:15px;color:var(--ink)">' + esc(t.text) + '</div>' +
-'<div style="font-size:12.5px;color:var(--muted);margin-top:2px">' + esc(fmtTime(t.time)) + (t.deadline ? ' \u00b7 deadline ' + esc(t.deadline) : '') + (snoozed ? ' \u00b7 snoozed' : '') + '</div></div>' +
+'<div style="font-size:12.5px;color:var(--muted);margin-top:2px">' + esc(fmtTime(t.time)) + (t.deadline ? ' \u00b7 deadline ' + esc(t.deadline) : '') + (snoozed ? ' \u00b7 snoozed' : '') + '</div>' +
+'</div>' +
 '<button class="chip tiny" data-act="remindDone" data-v="' + t.id + '">Done</button></div>' +
 '<div class="chips" style="margin-top:8px">' +
-'<button class="chip tiny" data-act="remindSnooze" data-v="' + t.id + ':2h">Snooze 2h</button>' +
 '<button class="chip tiny" data-act="remindSnooze" data-v="' + t.id + ':tmr">Tomorrow</button>' +
+'<button class="chip tiny" data-act="remindSnooze" data-v="' + t.id + ':d2">In 2 days</button>' +
 '</div>' +
 '<div class="chips" style="margin-top:6px">' +
 ['pressure', 'reply', 'info'].map(function (r) {
@@ -1393,41 +1385,31 @@ const normal = openTasks().filter(t => !t.urgent && !isDue(t));
 const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
 let h = "";
-
 h += heroCard(done);
 h += trendCard();
 if (!isRestDay(k)) h += remindersCard();
 if (!isRestDay(k)) h += pushCard();
-
 const rest = isRestDay(k);
 if (installPrompt && !isStandalone()) {
 h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 4v10"/><path d="M8 10.5 12 14.5l4-4"/><path d="M5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-1.5"/></svg></span>' +
 '<span style="flex:1">Install the app and it opens full screen with no browser bar.</span>' +
 '<button class="btn small" data-act="install">Install</button></div>';
 }
-
 if (notifState() === "default" && !rest) {
 h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px">' + EICON.bell + '</svg></span><span style="flex:1">Turn on notifications so the app alerts you when reminders are due.</span>' +
 '<button class="btn small" data-act="askNotif">Turn on</button></div>';
 }
-
 if (!rest) h += pinnedFollowCard();
-
 if (!rest) h += top3Card();
-
 if (!rest) h += checklistCard(done, c);
 if (!rest) h += prayerCard();
 if (!rest) h += dietCard();
 h += weightCard();
-
 h += priceCard();
-
 h += addReminderCard();
-
 h += goalsCard();
 if (!isRestDay(k)) h += weeklyReviewCard();
 if (!isRestDay(k)) h += eveningReviewCard();
-
 if (due.length && !rest) {
 h += card("Due now", ar(due.length), due.map(rowTask).join(""), "due");
 }
@@ -1435,23 +1417,19 @@ h += card("Urgent today", urgent.length ? ar(urgent.length) : "",
 urgent.length ? urgent.map(rowTask).join("") : emptyState("check", "Nothing urgent. Good."));
 h += card("Today’s reminders", normal.length ? ar(normal.length) : "",
 normal.length ? normal.map(rowTask).join("") : emptyState("note", "No reminders for today. Add the first one above."));
-
 h += timeCard();
 h += moodCard();
 h += windCard();
-
 const freshJobs = rest ? [] : S.jobs.filter(j => !j.applied && diffDays(today(), j.arrived) <= 7);
 if (freshJobs.length) {
 h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px"><rect x="3" y="7.4" width="18" height="12.6" rx="2.6"/><path d="M8.6 7.4V5.9A1.5 1.5 0 0 1 10.1 4.4h3.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M3 13h18"/></svg></span>' +
 '<span style="flex:1">You have ' + ar(freshJobs.length) + ' jobs you have not applied to yet.</span>' +
 '<button class="btn small" data-act="tab" data-v="jobs">See them</button></div>';
 }
-
 const needDue = S.needs.filter(n => !n.done && n.date && n.date <= today());
 if (needDue.length) {
 h += card("Needs to get", ar(needDue.length), needDue.map(needRow).join(""));
 }
-
 const todayEvents = evs.filter(o => o.n === 0 && o.e.kind !== "birthday");
 if (todayEvents.length) {
 h += card("Today’s appointments", ar(todayEvents.length), todayEvents.map(o => {
@@ -1465,7 +1443,6 @@ return '<div class="row"><div class="grow"><div class="t">' + esc(o.e.title) + '
 '</div>';
 }).join(""));
 }
-
 h += card("Appointments and birthdays", evs.length ? ar(evs.length) + " coming up" : "",
 (evs.length ? evs.map(o => {
 const lv = o.e.kind === "birthday" ? "" : leaveHM(o.e);
@@ -1487,7 +1464,6 @@ return '<div class="row"><div class="grow"><div class="t">' +
 '<span class="hint">If left empty: ' + ar(DEFAULT_TRAVEL) + ' min + ' + ar(BUFFER_MIN) + ' buffer</span></div>' +
 '</div>'
 );
-
 h += card("End of day", fbToday ? "Logged" : "",
 fbToday
 ? '<p class="hint">Logged today: «' + esc(fbToday.problem) + '» — ' +
@@ -1507,7 +1483,6 @@ fbToday
 );
 return h;
 }
-
 function courseRow(c) {
 return '<a class="course" href="' + c.url + '" target="_blank" rel="noopener noreferrer">' +
 '<span class="grow"><span class="t">' + esc(c.t) + '</span>' +
@@ -1515,7 +1490,6 @@ return '<a class="course" href="' + c.url + '" target="_blank" rel="noopener nor
 '<span class="cv">' + esc(c.covers) + '</span></span>' +
 '<span class="go">Open</span></a>';
 }
-
 let courseOpen = null;
 function courseState() {
 if (!Array.isArray(S.courses)) S.courses = [];
@@ -1762,7 +1736,6 @@ h += card("Add a course", "",
 '<div class="chips"><button class="btn small" data-act="addCourse">Add it</button></div>');
 return h;
 }
-
 document.addEventListener("change", ev => {
 const cph = ev.target.closest("[data-coursephoto]");
 if (cph && cph.files && cph.files[0]) {
@@ -1797,19 +1770,16 @@ h += card("Half an hour a day", on ? (c.english ? "Done" : "Today") : "",
 '<p class="hint" style="margin-top:10px">' + (on
 ? "Tick it when the half hour is done. The tick lands on today\u2019s checklist."
 : "Nothing to do until " + esc(fmtShort(e.start)) + ". No reminders before that day.") + '</p>');
-
 h += card("The daily slot", "",
 '<div class="opts"><label>Start date</label><input type="date" id="engStart" value="' + esc(e.start) + '">' +
 '<span class="hint">Nothing nags before this date</span></div>' +
 '<div class="opts"><label>Start time</label><input type="time" id="engTime" value="' + esc(e.time) + '">' +
 '<span class="hint">When the half hour begins</span></div>');
-
 h += card("Courses", ar(COURSES.length) + " checked",
 COURSES.map(courseRow).join("") +
 '<p class="hint" style="margin-top:10px">Every link was opened and checked. They open in the browser or the app that owns them.</p>');
 return h;
 }
-
 function viewProblems() {
 const items = S.problems.slice().sort((a, b) =>
 a.status === b.status ? String(b.date).localeCompare(String(a.date)) : a.status === "open" ? -1 : 1);
@@ -1818,7 +1788,6 @@ let h = card("Log a problem", "",
 '<div class="field" style="margin-top:0">' +
 '<textarea id="prText" data-draft="problem" placeholder="What happened, and what did you do?">' + esc(drafts.problem) + '</textarea></div>' +
 '<div class="chips"><button class="btn" data-act="addProblem">Add and get fixes</button></div>');
-
 h += card("Problems", ar(open) + " open · " + ar(S.problems.length - open) + " solved",
 items.length ? items.map(p => {
 const sugs = suggestionsFor(p);
@@ -1843,7 +1812,6 @@ return '<div class="block">' +
 }).join("") : emptyState("target", "No problems logged. Anything you write here stays saved with its status and fixes."));
 return h;
 }
-
 function viewWeak() {
 const list = S.weaknesses.slice().sort((a, b) => {
 const rank = { working:0, new:1, fixed:2 };
@@ -1858,13 +1826,11 @@ const n = week.filter(d => (w.days || []).includes(d)).length;
 if (w.status === "fixed" || n >= 3) improved.push(w);
 else if (n === 0) stuck.push(w);
 }
-
 let h = card("Log a weakness", "",
 '<div class="inline"><input type="text" id="wkText" data-draft="weak" placeholder="e.g. I procrastinate on job applications" value="' + esc(drafts.weak) + '">' +
 '<button class="btn small" data-act="addWeak">Add</button></div>' +
 '<div class="chips">' + ["Procrastinating on applications","Staying up late","Random eating","Stress and anxiety","Phone before bed"].map(s =>
 '<button class="chip" data-act="quickWeak" data-v="' + s + '">+ ' + s + '</button>').join("") + '</div>');
-
 const moved = list.map(w => ({ w: w, n: week.filter(d => (w.days || []).includes(d)).length }))
 .filter(x => x.n > 0 && x.w.status !== "fixed");
 h += card("This week", "Last 7 days", improved.length
@@ -1879,7 +1845,6 @@ h += card("This week", "Last 7 days", improved.length
 ? '<p class="hint" style="margin-top:9px">What has moved: ' + moved.map(x => esc(x.w.name) + ' · ' + ar(x.n) + (x.n === 1 ? ' day' : ' days')).join(' · ') + '</p>'
 : '<p class="hint" style="margin-top:9px">No days logged on any of them yet this week. One tap on “Work on it today” starts the count.</p>') +
 (stuck.length ? '<p class="hint" style="margin-top:6px">Still waiting on ' + ar(stuck.length) + ' of them. Start with the one that costs you most.</p>' : ''));
-
 h += card("Weaknesses", ar(list.length) + " total",
 list.length ? list.map(w => {
 const worked = (w.days || []).includes(k);
@@ -1902,7 +1867,6 @@ return '<div class="block">' +
 }).join("") : emptyState("target", "No weaknesses logged yet. Start with one, the one that bothers you most."));
 return h;
 }
-
 const NEED_KIND = { buy:"To buy", get:"To get" };
 let newKind = "buy";
 function needRow(n) {
@@ -1930,7 +1894,6 @@ Object.keys(NEED_KIND).map(k => '<button class="chip ' + (newKind === k ? "sel" 
 '<div class="chips">' + ["Gym membership", "Filming gear", "Something for the diet", "Interview clothes"].map(t =>
 '<button class="chip" data-act="quickNeed" data-v="' + t + '">+ ' + t + '</button>').join("") + '</div>' +
 '<p class="hint" style="margin-top:9px">If you set a date, the item shows on Today until you finish it.</p>');
-
 h += card("Needs", ar(open.length) + " open",
 open.length ? open.map(needRow).join("") : emptyState("note", "Nothing on the list. Anything you need to buy or get goes here."));
 if (done.length) {
@@ -1938,10 +1901,8 @@ h += card("Done", ar(done.length), done.map(needRow).join(""));
 }
 return h;
 }
-
 let showRest = false;
 let jobFilter = "all";
-
 function normDate(v) {
 const m = String(v || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
 if (m) return m[1] + "-" + pad(+m[2]) + "-" + pad(+m[3]);
@@ -2069,7 +2030,6 @@ return '<div class="block">' +
 '</div>';
 }
 const WA_NUMBER = "16508702892";
-
 const BRIDGE_URL = "https://formsubmit.co/ajax/6337e4e56fee1c447240952fe5a0db3f";
 const BRIDGE_MARK = "rashad-winner-work";
 const WORK_KINDS = [
@@ -2081,7 +2041,6 @@ tail: "Write it as an email for me." },
 tail: "Write it for LinkedIn, keep it short." }
 ];
 let workKindSel = "reply", workShot = null;
-
 function workItems() { if (!Array.isArray(S.work)) S.work = []; return S.work; }
 function workKind(id) { return WORK_KINDS.filter(k => k.id === id)[0] || WORK_KINDS[0]; }
 function waUrl(text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); }
@@ -2220,7 +2179,6 @@ return '<div class="wr-item"><div class="wr-top"><b>' + k.title + '</b>' + st + 
 (it.shot ? '<button class="chip tiny" data-act="workShotView" data-v="' + it.id + '">Screenshot</button>' : '') +
 '</div></div>';
 }
-
 let workTab = "work";
 try { workTab = localStorage.getItem("rashad.workTab") || "work"; } catch (e) {}
 let planMeetingNew = false;
@@ -2291,7 +2249,6 @@ workStatus() +
 ? "The text goes straight to me. The picture has to go through WhatsApp, so you tap send there once."
 : "One tap and it is with me. I answer you on WhatsApp.") + '</p>' +
 '<p class="ar-hint" style="margin-top:6px">\u0627\u0644\u0637\u0644\u0628 \u062f\u0647 \u0643\u062a\u0627\u0628\u0629 \u0628\u0633 \u2014 \u0645\u0634 \u0623\u0645\u0631 \u0625\u0646\u064a \u0623\u0628\u0639\u062a \u0623\u0648 \u0623\u062d\u062c\u0632 \u0623\u0648 \u0623\u062f\u0641\u0639.</p>');
-
 h += card("What you asked before", items.length ? ar(items.length) : "",
 items.length ? items.slice(0, 10).map(workRow).join("")
 : '<p class="hint" style="margin-top:0">Nothing yet. Anything you send shows up here.</p>');
@@ -2303,8 +2260,6 @@ shrinkImage(ev.target.files[0], 1400, 0.72).then(d => { workShot = d; render(); 
 .catch(() => toast("That image did not load"));
 }
 });
-
-
 const DOC_META = {
 cv: { title: "My CV", seed: ["./cv.pdf.b64"], name: "Rashad Atef CV.pdf" },
 portfolio: { title: "Portfolio of Impact", seed: ["./portfolio-1.b64", "./portfolio-2.b64"], name: "Rashad Atef - Portfolio of Impact.pdf" }
@@ -2312,7 +2267,6 @@ portfolio: { title: "Portfolio of Impact", seed: ["./portfolio-1.b64", "./portfo
 let DOCS = { cv: null, portfolio: null };
 let docsReady = false, docPending = null;
 const DOC_DB = "rashad-docs", DOC_STORE = "docs";
-
 function docDb() {
 return new Promise((res, rej) => {
 const r = indexedDB.open(DOC_DB, 1);
@@ -2332,7 +2286,6 @@ req.onerror = () => rej(req.error);
 const idbGet = k => idbDo("readonly", st => st.get(k));
 const idbPut = (k, v) => idbDo("readwrite", st => st.put(v, k));
 const idbDel = k => idbDo("readwrite", st => st.delete(k));
-
 function b64ToBlob(b64, type) {
 const bin = atob(String(b64).replace(/\s+/g, ""));
 const bytes = new Uint8Array(bin.length);
@@ -2486,7 +2439,6 @@ const text = JSON.stringify(out, null, 2);
 downloadText(text, "rashad-assistant-" + today() + ".json", "application/json");
 toast("Copy saved · " + Math.round(text.length / 1024) + " KB");
 }
-
 function followState() {
 if (!Array.isArray(S.follow)) S.follow = [];
 return S.follow;
@@ -2563,7 +2515,6 @@ function viewJobs() {
 const all = S.jobs.slice().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
 const applied = all.filter(j => j.applied);
 const list = jobFilter === "open" ? all.filter(j => !j.applied) : jobFilter === "applied" ? applied : all;
-
 let h = docsCard();
 const waiting = interviewWaiting();
 if (waiting.length) {
@@ -2587,7 +2538,6 @@ jobsMetaLine() +
 '</div>' +
 (list.length ? '<div style="margin-top:6px">' + list.map(jobRow).join("") + '</div>'
 : emptyState("note", all.length ? "No jobs in this filter." : "No jobs yet. Import a batch below.")));
-
 h += card("Import jobs", "From Instinct",
 '<p class="hint">Paste the batch from the chat here, or import a JSON file. Jobs are stored on the phone and work offline.</p>' +
 '<div class="field"><textarea id="jobsJson" dir="ltr" style="text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:13px" placeholder=\'[{"company":"...","role":"...","url":"https://...","date":"2026-12-09"}]\'></textarea></div>' +
@@ -2596,8 +2546,6 @@ h += card("Import jobs", "From Instinct",
 '<p class="hint" style="margin-top:9px">It also reads plain lines as: company | role | link | date</p>');
 return h;
 }
-
-
 const DRILL_ANSWERS = [
 { label: "Tell me about yourself, and why you fit this role",
 text: "Senior sales and partnerships professional with 8+ years in consumer finance and fintech. I built merchant acquisition from zero, closing large merchants through my network. That's exactly this role." },
@@ -2723,7 +2671,6 @@ return card("Corporate and partnerships answers", ar(list.length) + " saved",
 '<div class="field"><textarea id="corpText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
 '<div class="chips"><button class="btn small" data-act="addAnswer" data-v="corp">Add it</button></div>');
 }
-
 function chatEntries() { if (!Array.isArray(S.chat)) S.chat = []; return S.chat; }
 function firstClause(txt, max) {
 let t = String(txt || "").replace(/\s+/g, " ").trim();
@@ -2785,7 +2732,6 @@ e.opts.map(o => '<div class="field"><textarea rows="2" dir="auto">' + esc(o) + '
 }
 return h;
 }
-
 let rec = { mr:null, stream:null, chunks:[], blob:null, url:"", started:0, timer:null, secs:0, err:"", stage:"", detail:"" };
 function recMime() {
 const c = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
@@ -2933,27 +2879,23 @@ return card("Interview prep", list.length ? ar(list.length) : "",
 : emptyState("note", "No interview set up yet.")) +
 '<div class="inline"><input type="text" id="prepCo" placeholder="Company"><button class="btn small" data-act="addPrep">Add an interview</button></div>');
 }
-
 function winsState() { if (!Array.isArray(S.wins)) S.wins = []; return S.wins; }
 function viewWins() {
 const k = today(), w = winsState();
 const todayWins = w.filter(x => x.date === k);
 const week = []; for (let i = 6; i >= 0; i--) week.push(dkey(addDays(new Date(), -i)));
 const last7 = w.filter(x => week.includes(x.date));
-
 let h = card("Log something you did", todayWins.length ? ar(todayWins.length) + " today" : "",
 '<div class="inline"><input type="text" id="winText" data-draft="win" placeholder="e.g. sent one application" value="' + esc(drafts.win) + '">' +
 '<button class="btn small" data-act="addWin">Add</button></div>' +
 '<div class="chips">' + ["Sent an application","Answered a hard message","Asked for help","Prayed on time","Went to the gym","Studied 20 minutes","Got up early"].map(s =>
 '<button class="chip" data-act="quickWin" data-v="' + s + '">+ ' + s + '</button>').join("") + '</div>' +
 '<p class="hint" style="margin-top:9px">Small counts. Nothing here is graded.</p>');
-
 h += card("Today", todayWins.length ? ar(todayWins.length) : "",
 todayWins.length ? todayWins.map(x =>
 '<div class="row"><div class="grow"><div class="t">' + esc(x.text) + '</div></div>' +
 '<button class="del" data-act="delWin" data-v="' + x.id + '" aria-label="Delete">✕</button></div>').join("")
 : emptyState("check", "Nothing logged yet today. One line is enough."));
-
 h += card("Last 7 days", ar(last7.length) + " logged",
 last7.length ? week.slice().reverse().map(d => {
 const xs = last7.filter(x => x.date === d);
@@ -2961,11 +2903,9 @@ return xs.length ? '<div class="block"><div class="m"><span class="badge mute">'
 xs.map(x => '<div class="t" style="font-size:14px; margin-top:5px">' + esc(x.text) + '</div>').join("") + '</div>' : "";
 }).join("")
 : emptyState("target", "Nothing in the last seven days yet. Add the first one above."));
-
 h += '<p class="hint" style="margin:2px 6px 0">On a hard day, open this tab and read it. It is the record of what you actually did.</p>';
 return h;
 }
-
 const INTERVIEW_WAIT = 7;
 function interviewWaiting() {
 return (S.jobs || []).filter(j => j.interview && !j.replied && diffDays(today(), j.interview) >= INTERVIEW_WAIT);
@@ -2984,7 +2924,6 @@ made++;
 if (made) save();
 return made;
 }
-
 /* A real PDF file: pages drawn on a canvas, each page embedded as a JPEG, assembled
 into a PDF by hand. No library, no network, no server. */
 function pdfPage() {
@@ -3070,7 +3009,6 @@ pg.x.fillStyle = "#33463F"; pdfFont(pg.x, 10.5, true);
 pg.x.fillText(String(b || ""), pg.W - M - bw, y - 12);
 y += 6;
 };
-
 const k = today();
 const last7 = []; for (let i = 6; i >= 0; i--) last7.push(dkey(addDays(new Date(), -i)));
 const set7 = new Set(last7);
@@ -3086,16 +3024,13 @@ const openT = openTasks();
 const needsDue = S.needs.filter(n => !n.done);
 const todayDone = habitsDone(k), todayTotal = scheduledKeys(k).length || 1;
 const pd = prayerDay(k);
-
 text(APP_NAME + " - report", 20, true, "#101E19");
 text(fmtDate(k, true) + "  ·  built on the phone, offline", 10.5, false, "#6C7F77", 6);
-
 head("Today");
 row("Checklist", todayDone + " of " + todayTotal + " today, " + (todayTotal - todayDone) + " to go");
 row("Prayer", pd.length + " of 5");
 row("Wins logged today", String(winsState().filter(w => w.date === k).length));
 row("Open reminders", String(openT.length));
-
 head("Last 7 days");
 row("Days logged", st7.logged + " of 7");
 row("Problems logged", st7.probs + " (solved " + st7.solved + ")");
@@ -3108,11 +3043,9 @@ DAILY.forEach(function (key) {
 const h = HABITS.find(function (z) { return z.k === key; });
 row(h.label, st7.habits[key] + " of 7 days");
 });
-
 head("Wins in the last 7 days");
 if (wins7.length) wins7.forEach(function (w) { text(relDay(w.date) + " - " + w.text, 10.5, false, "#101E19"); y += 6; });
 else text("Nothing logged in the last seven days.", 10.5, false, "#6C7F77");
-
 head("Applications and interviews");
 if (jobs.length) {
 jobs.forEach(function (j) {
@@ -3125,7 +3058,6 @@ text("- " + bits.join(" · "), 10.5, false, "#101E19");
 y += 6;
 });
 } else text("No jobs saved yet.", 10.5, false, "#6C7F77");
-
 head("Follow-ups");
 if (follow.length) {
 follow.forEach(function (f) {
@@ -3134,7 +3066,6 @@ text("- " + (f.company || "Follow-up") + (f.next ? " · next " + fmtShort(f.next
 y += 6;
 });
 } else text("No follow-ups saved.", 10.5, false, "#6C7F77");
-
 head("Still outstanding");
 if (openT.length) openT.forEach(function (t) { text("- " + t.text, 10.5, false, "#101E19"); y += 6; });
 else text("No open reminders.", 10.5, false, "#6C7F77");
@@ -3152,7 +3083,6 @@ text("- To get: " + n.text, 10.5, false, "#33463F"); y += 6;
 if (!openT.length && !waiting.length && !followDue.length && !needsDue.length) {
 text("Nothing outstanding.", 10.5, false, "#6C7F77");
 }
-
 rule();
 text("Everything in this file came from the app on this phone. Nothing was sent anywhere.", 9.5, false, "#6C7F77");
 pages.push(pg);
@@ -3165,7 +3095,6 @@ a.href = url; a.download = name; a.rel = "noopener";
 document.body.appendChild(a); a.click();
 setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 5000);
 }
-
 function windowStats(days) {
 const set = new Set(days);
 const habits = {}; DAILY.forEach(k => habits[k] = 0);
@@ -3206,14 +3135,12 @@ const last7 = []; for (let i = 6; i >= 0; i--) last7.push(dkey(addDays(new Date(
 const now = new Date();
 const monthDays = [];
 for (let d = 1; d <= now.getDate(); d++) monthDays.push(dkey(new Date(now.getFullYear(), now.getMonth(), d)));
-
 let h = trendCard();
 h += card("Download a PDF report", "On the phone",
 '<p class="hint">A real PDF file built from what is already saved here: today, the last 7 days, wins, applications, interviews, follow-ups and what is still outstanding. It opens offline and nothing is sent anywhere.</p>' +
 '<div class="chips"><button class="btn" data-act="pdfReport">Download the report</button></div>');
 h += card("Weekly report", "Last 7 days", statBlock(last7));
 h += card("Monthly report", MONTHS[now.getMonth()] + " " + ar(now.getFullYear()), statBlock(monthDays));
-
 const mrows = last7.map(d => {
 const md = (S.mood || {})[d] || {}, mn = (S.minutes || {})[d] || {}, c = S.checklist[d] || {};
 return { d: d, done: scheduledKeys(d).filter(x => c[x]).length, total: scheduledKeys(d).length, mood: md.mood || null, energy: md.energy || null, ex: mn.exercise || 0, st: mn.study || 0 };
@@ -3237,7 +3164,6 @@ h += card("Mood, energy and time", "Last 7 days",
 (r.st ? '<span>' + ar(r.st) + ' min study</span>' : '') +
 '</div></div></div>').join("") + '</div>' +
 '<p class="hint" style="margin-top:9px">Each day sits next to what you got done, so you can see the two together.</p>');
-
 const moved = S.weaknesses.map(w => ({ w, n: last7.filter(d => (w.days || []).includes(d)).length }))
 .sort((a, b) => b.n - a.n);
 h += card("Weaknesses this week", "",
@@ -3247,7 +3173,6 @@ moved.length ? moved.map(m =>
 '<span class="badge ' + (m.n >= 3 ? "" : m.n === 0 ? "warn" : "mute") + '">' +
 (m.n >= 3 ? "Improving" : m.n === 0 ? "Stuck" : "Mixed") + '</span></div>').join("")
 : emptyState("🎯", "Add weaknesses first from the Weak tab."));
-
 h += card("The app on your phone", isStandalone() ? "Installed" : "",
 isStandalone()
 ? '<p class="hint">The app is installed and works offline.</p>'
@@ -3255,15 +3180,12 @@ isStandalone()
 ? '<p class="hint">Install it to your home screen and it opens full screen with no browser bar.</p>' +
 '<div class="chips"><button class="btn" data-act="install">Install the app</button></div>'
 : '<p class="hint">From the Chrome menu (⋮) choose Install app, or Add to Home screen.</p>'));
-
 h += card("Backup", "",
 '<p class="hint">Your data lives only on the phone. Download a copy now and then, and import it if you change phones.</p>' +
 '<div class="chips"><button class="chip" data-act="export">Download a JSON copy</button>' +
 '<label class="chip" style="cursor:pointer">Import a copy<input type="file" id="impFile" accept=".json,application/json" style="display:none"></label></div>');
 return h;
 }
-
-
 function weightState() {
 if (!S.weight || typeof S.weight !== "object") S.weight = { goal:85, start:null, log:[] };
 if (!Array.isArray(S.weight.log)) S.weight.log = [];
@@ -3291,10 +3213,8 @@ return card("Weight · goal " + ar(goal) + " kg", cur == null ? "" : ar(cur) + "
 (hist ? '<div class="chips" style="margin-top:9px">' + hist + '</div>' : '') +
 '<p class="hint" style="margin-top:8px">The diet line above counts the days you stick to your meals. This counts the kilos.</p>');
 }
-
 let addUrgent = false, addTop = false, addToCal = false;
 let pendingRestore = null;
-
 const NTFY_TOPIC = "rashad-e54075ad9e627ce9563d";
 const NTFY_BASE = "https://ntfy.sh";
 const NTFY_MAX_MS = 3 * 24 * 3600 * 1000;   /* ntfy's documented maximum delay */
@@ -3378,7 +3298,6 @@ t.ntfyState = r.ok ? "none" : t.ntfyState;
 return r.ok;
 } catch (e) { return false; }
 }
-
 const EOD_TIME = "21:00";
 const EOD_ID = "rweod";
 function eodAt() {
@@ -3466,7 +3385,6 @@ return card("Notifications", set ? ar(set) + " set" : "",
 '<p class="hint" style="margin-top:10px">' + status + '</p>' +
 '<p class="hint">What it cannot do: a reminder more than three days away is set when you next open the app, and one saved with no connection is not set until you open the app again with one.</p>');
 }
-
 function calState() {
 if (!S.cal || typeof S.cal !== "object") S.cal = {};
 if (!Array.isArray(S.cal.events)) S.cal.events = [];
@@ -3626,7 +3544,6 @@ const sec = (title, list, mode) => list.length
 return (sec("Overdue", over, "open") + sec("Today", now, "open") + sec("Later", later, "open") + sec("Done", done, "done")) ||
 emptyState("note", "No reminders yet.");
 }
-
 function viewAdd() {
 const cal = calState();
 const body =
@@ -3640,9 +3557,7 @@ const body =
 '</div>' +
 '<div class="chips" style="margin-top:14px"><button class="btn" data-act="qSave">Save the task</button></div>' +
 '<p class="hint" style="margin-top:10px">Date and time are optional. Starred tasks are your top three for the day. "Also in my calendar" saves a calendar file your phone opens in the Calendar app.</p>';
-
 let h = card("Add a task", "", body);
-
 h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : "",
 '<p class="hint" style="margin-top:0">Every reminder you save is also sent to your Google Calendar on its own, so it lands there without you doing anything. The app cannot look inside your calendar, so "Calendar sent" means the request went out, not that the event is there.</p>' +
 '<p class="hint">The app also cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and the button below is the offline way to put reminders back.</p>' +
@@ -3658,22 +3573,17 @@ h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : ""
 '</div>' +
 (cal.pulled ? '<p class="hint" style="margin-top:8px">Last pull: ' + esc(cal.pulled) + '</p>' : '') +
 '<div class="gh">Today from the calendar</div>' + calTodayHtml());
-
 h += ntfyCard();
-
 h += card("Safety copy", pendingRestore ? "Ready to restore" : "",
 '<p class="hint" style="margin-top:0">Everything you saved lives on this phone, not inside the app, so a new version of the app never touches it. This is a spare copy you keep in Files or Drive, and you can put it back any time.</p>' +
 (pendingRestore ? restorePreview() :
 '<div class="chips" style="margin-top:10px"><button class="chip" data-act="backup">Save a copy</button>' +
 '<label class="chip" for="restoreFile">Restore from a copy</label>' +
 '<input type="file" id="restoreFile" accept=".json,application/json" style="display:none"></div>'));
-
 h += card("All reminders", ar(S.tasks.length) + " kept", allRemindersHtml() +
 '<p class="hint" style="margin-top:10px">Nothing is lost. Done items stay here, and "Put back" returns one to today.</p>');
-
 return h;
 }
-
 function dayReport(k) {
 const c = S.checklist[k] || {};
 const sched = scheduledKeys(k);
@@ -3701,7 +3611,6 @@ return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
 '<h2>End of day</h2><p class="fb">' + (fb ? esc(fb.problem) + ' — ' + (fb.solved === "yes" ? "solved" : fb.solved === "no" ? "not solved" : "partly solved") : "No feedback logged.") + '</p>' +
 '<p class="sub">Generated on the phone, offline.</p></div>';
 }
-
 function render() {
 const el = document.getElementById("view");
 el.innerHTML = tab === "today" ? viewToday()
@@ -3728,7 +3637,6 @@ document.getElementById("mark").textContent = (APP_NAME.trim().charAt(0) || "R")
 document.title = APP_NAME;
 paintDay();
 }
-
 function paintDay() {
 const k = today(), rest = isRestDay(k);
 const total = scheduledKeys(k).length || 1;
@@ -3744,16 +3652,13 @@ if (i) i.style.width = pct + "%";
 hz.style.opacity = rest ? ".35" : "1";
 }
 }
-
 const findTask = id => S.tasks.find(t => t.id === id);
 const findProblem = id => S.problems.find(p => p.id === id);
 const findWeak = id => S.weaknesses.find(w => w.id === id);
-
 document.addEventListener("click", ev => {
 const el = ev.target.closest("[data-act]");
 if (!el) return;
 const act = el.dataset.act, v = el.dataset.v;
-
 switch (act) {
     case "remindDone": {
 const t = findTask(v);
@@ -3763,9 +3668,9 @@ return;
     case "remindSnooze": {
 const parts = String(v).split(":"), t = findTask(parts[0]);
 if (t) {
-if (parts[1] === "tmr") { const d2 = new Date(); d2.setDate(d2.getDate() + 1); t.date = d2.toISOString().slice(0, 10); t.snoozeUntil = 0; }
-else { t.snoozeUntil = Date.now() + 2 * 3600000; }
-save(); render(); toast(parts[1] === "tmr" ? "Moved to tomorrow" : "Back in 2 hours");
+const d2 = new Date(); d2.setDate(d2.getDate() + (parts[1] === "d2" ? 2 : 1));
+t.date = d2.toISOString().slice(0, 10); t.snoozeUntil = 0; t.postponed = (t.postponed || 0) + 1;
+save(); render(); toast(parts[1] === "d2" ? "Back in 2 days" : "Moved to tomorrow");
 }
 return;
 }
@@ -4395,7 +4300,6 @@ return;
 }
 }
 });
-
 document.addEventListener("input", ev => {
 const el = ev.target.closest("[data-draft]");
 if (el) { const k = el.dataset.draft; if (k in drafts) drafts[k] = el.value; return; }
@@ -4443,7 +4347,6 @@ if (x) { x[parts[1]] = p.value; save(); }
 return;
 }
 });
-
 document.addEventListener("change", ev => {
 if (ev.target.id === "engStart") { englishState().start = ev.target.value || ENG_START_DEFAULT; save(); render(); return; }
 if (ev.target.id === "engTime") { englishState().time = ev.target.value || "19:00"; save(); render(); return; }
@@ -4492,7 +4395,6 @@ S = Object.assign(blank(), o); save(); render(); toast("Imported");
 fr.readAsText(ev.target.files[0]);
 }
 });
-
 function startVoice() {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) { toast("This browser does not support voice input. Use the keyboard mic."); return; }
@@ -4512,7 +4414,6 @@ r.onend = () => { if (drafts.fb) toast("Written. Review and edit it."); };
 r.start();
 } catch (e) { toast("I cannot open the mic"); }
 }
-
 load();
 syncGoals();
 syncInterviewReminders();
@@ -4523,7 +4424,6 @@ if (tab === "courses" && placeCourse && (S.courses || []).some(function (c) { re
 }
 } catch (e) {}
 render();
-
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 let skipFirstClaim = !navigator.serviceWorker.controller;
 let reloading = false;
@@ -4568,7 +4468,6 @@ el.classList.add("gone");
 setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 480);
 }, 1500);
 })();
-
 document.addEventListener("change", ev => {
 const el = ev.target.closest("[data-plan]");
 if (!el) return;
@@ -4578,7 +4477,6 @@ if (!t) return;
 t[parts[1]] = el.value || "";
 save(); render();
 });
-
 const APP_ICON = (function () {
 try { const l = document.querySelector('link[rel="apple-touch-icon"]'); return l ? l.href : ""; } catch (e) { return ""; }
 })();
@@ -4602,10 +4500,7 @@ for (let k = 0; k < imgs.length; k++) imgs[k].style.opacity = k === i ? "1" : ".
 document.addEventListener("scroll", upd, true);
 setInterval(upd, 800);
 })();
-
-docLoad();
-
-</script>
+docLoad();</script>
 <div id="printSheet"></div>
 </body>
-</html>
+    </html>
