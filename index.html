@@ -414,6 +414,17 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 const APP_NAME = "Rashad Assistant";
 </script>
 <script id="app-script">"use strict";
+(function splashSafety(){
+var hide = function(){
+var el = document.getElementById("splash");
+if (!el) return;
+try { el.classList.add("gone"); } catch (e) {}
+setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 480);
+};
+window.__hideSplash = hide;
+try { window.addEventListener("error", hide); } catch (e) {}
+setTimeout(hide, 2200);
+})();
 const SKEY = "rashad-winner.v2";
 const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -2781,6 +2792,23 @@ const fu2 = document.getElementById("faithUser2");
 if (fu2) fu2.textContent = S.bgAyahs.trim();
 toast("اتحفظت");
 };
+const WISH_ST = ["مؤجل","جاري","اتعمل"];
+function wishList(){
+if (!Array.isArray(S.wish)) S.wish = [];
+return S.wish;
+}
+function wishSeed(){
+if (Array.isArray(S.wish) && S.wish.length) return S.wish;
+S.wish = [
+{ id:"w1", name:"أصلّح العربية اللي معايا", status:"مؤجل", note:"مش أغيرها دلوقتي", target:0 },
+{ id:"w2", name:"أغير العربية", status:"مؤجل", note:"مؤجل لحد ما يخلص الالتزامات", target:0 },
+{ id:"w3", name:"أحجز شقة الإسكان", status:"مؤجل", note:"", target:0 },
+{ id:"w4", name:"أثبت في شغلي", status:"جاري", note:"هدف", target:0 },
+{ id:"w5", name:"عمرة العربية", status:"مؤجل", note:"مشروط إنه يبقى فيه فلوس موفّرة", target:0, goal:true }
+];
+save();
+return S.wish;
+}
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const INST_SEED = [["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
 let mrevMonth = "";
@@ -4078,6 +4106,7 @@ return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
 }
 function render() {
 const el = document.getElementById("view");
+try {
 el.innerHTML = tab === "today" ? viewToday()
 : tab === "cal" ? viewCal()
 : tab === "courses" ? viewCourses()
@@ -4094,6 +4123,10 @@ el.innerHTML = tab === "today" ? viewToday()
 : tab === "chat" ? viewChat()
 : tab === "more" ? viewMore()
 : viewReports();
+} catch (err) {
+el.innerHTML = '<section class="card"><div class="card-h"><h2>الشاشة دي ما فتحتش</h2></div>' +
+'<p class="hint">افتح تاب تاني من تحت، وبياناتك زي ما هي. لو فضلت كده اقفل التطبيق وافتحه تاني.</p></section>';
+}
 const tabsEl = document.getElementById("tabs");
 tabsEl.className = "tabs";
 const nb = navBar(); if (tabsEl._h !== nb) { tabsEl.innerHTML = nb; tabsEl._h = nb; }
