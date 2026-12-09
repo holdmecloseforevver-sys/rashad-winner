@@ -2008,6 +2008,7 @@ function viewJobs() {
       '<p class="hint" style="margin-top:9px">Seven days after an interview with no reply, the app puts a follow-up reminder in your list. It never sends anything by itself.</p>');
   }
   h += answersCard();
+  h += corpCard();
   h += prepCard();
   h += card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
     jobsMetaLine() +
@@ -2051,6 +2052,31 @@ const DRILL_ANSWERS = [
   { label: "Are you still at Klivvr, or have you left?",
     text: "I've left. It was a short stint and not the right fit for what I do best, which is merchant acquisition and partnerships." }
 ];
+const CORP_ANSWERS = [
+  { label: "Walk me through your corporate sales experience",
+    text: "Eight years in corporate and B2B sales in Egyptian fintech and consumer finance. I started at NBE selling to large companies, then Premium Card, where I managed a portfolio of more than 350 corporate accounts. After that Endorse, then Souhoola, where I founded the corporate acquisition department and signed 50+ large and enterprise deals, lifting new corporate acquisition by 30%. Then X-Pay on corporate payments, Waseela for two years on mega partnerships, and Klivvr most recently on corporate activation." },
+  { label: "Tell me about a mega corporate partnership you signed",
+    text: "At Waseela I secured and managed large corporate partnerships including Orascom, Atlantic Group, Link Development and Wadi Group. I structured the terms around company policy and profitability, and every agreement had to meet regulatory standards." },
+  { label: "How did you build a corporate department from scratch?",
+    text: "At Souhoola I stood up the corporate acquisition department around the target segmentation, built the team from scratch and coached four relationship managers. We signed 50+ large and enterprise deals and lifted new corporate and partnership acquisition by 30%." },
+  { label: "A signed corporate contract is worth nothing until the employees are active. What did you do about that?",
+    text: "At Klivvr I authored the BRD, the launch brief, the activation policy and the risk-approval process with Product, Risk, AML/KYC and Operations. That cut the application SLA from 30 to 15 minutes. The channel went live across corporate accounts, we reached 183% of target at the first flagship partner, and in three months we had 13 corporate accounts and 350 active users." },
+  { label: "How do you run a corporate activation day?",
+    text: "Everything is locked before the visit: approvals, account coding, materials and agent coverage, with Risk, Operations and the client's HR. On the day we run live product demos and on-site KYC. I ran full-day campaigns for Travco, MCV, Geidea and Talaat Moustafa Group, and we onboarded large numbers of employees in far less time than planned." },
+  { label: "How do you handle the negotiation with a corporate client?",
+    text: "I lead the negotiation to terms that work for both sides, inside the company's policy and its profitability, and every agreement has to meet regulatory standards. At Waseela I led the corporate negotiations myself; at Souhoola the deal strategy and the presentations were mine." },
+  { label: "How do you grow an account beyond the first branch or the first deal?",
+    text: "I work group-level first, like Elaraby Group, then expand across its branches. At Klivvr we operated several corporates in a single day, and I built revisit and follow-up plans that turned registered-but-inactive employees into active users, lifting conversion at repeat accounts by 25% to 108%." },
+  { label: "How do you work with a corporate client's HR?",
+    text: "HR is the account. I audit the eligible headcount with them, run per-client trackers and weekly plans, and keep them briefed on the numbers. On one account the audit corrected the planning base by 49%, and the HR team wrote to thank me for it." },
+  { label: "How do you build a corporate pipeline from zero?",
+    text: "I start from the segmentation: which corporates, merchants and payment facilitators actually fit what we sell. I identify and evaluate those targets, qualify them into a pipeline, and keep the forecast honest with per-client trackers and weekly reviews." },
+  { label: "What partnerships have you built beyond corporates?",
+    text: "Payment facilitators and merchants through corporate agreements at Waseela, and exclusive repeat merchant deals like Dream 2000, Dubai Phone and Tradeline. At X-Pay I structured payment solutions for corporate supply chain flows across suppliers, distributors and intercompany transactions." },
+  { label: "Why corporate sales, and why now? - needs your line", text: "" },
+  { label: "Tell me about a corporate deal you lost, and what you did next - needs your line", text: "" },
+  { label: "What will you deliver in your first 90 days on the corporate side? - needs your line", text: "" }
+];
 const SEED_ANSWERS = [
   { label: "My title line - draft, put it in your own words", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth." },
   { label: "Why I left Klivvr - draft, put it in your own words", text: "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day." }
@@ -2084,6 +2110,11 @@ function answersState() {
     S.drillSeeded = true;
     save();
   }
+  if (!S.corpSeeded) {
+    S.answers = S.answers.concat(CORP_ANSWERS.map(function (a) { return { id: uid(), label: a.label, text: a.text, group: "corp" }; }));
+    S.corpSeeded = true;
+    save();
+  }
   if (!S.answersSeeded) {
     S.answers = S.answers.concat(SEED_ANSWERS.map(a => ({ id: uid(), label: a.label, text: a.text })));
     S.answersSeeded = true;
@@ -2093,7 +2124,7 @@ function answersState() {
 }
 function prepState() { if (!Array.isArray(S.prep)) S.prep = []; return S.prep; }
 function answersCard() {
-  const list = answersState();
+  const list = answersState().filter(a => a.group !== "corp");
   return card("Interview answers", ar(list.length) + " saved",
     '<p class="hint">Your ready lines. Read them before any interview, and change any line so it sounds like you.</p>' +
     (list.length ? list.map(a =>
@@ -2108,6 +2139,23 @@ function answersCard() {
     '<div class="field"><label>Add a line</label><input type="text" id="ansLabel" placeholder="e.g. My strongest result"></div>' +
     '<div class="field"><textarea id="ansText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
     '<div class="chips"><button class="btn small" data-act="addAnswer">Add it</button></div>');
+}
+function corpCard() {
+  const list = answersState().filter(a => a.group === "corp");
+  return card("Corporate and partnerships answers", ar(list.length) + " saved",
+    '<p class="hint">Your ready lines for corporate and partnership roles, built from your CV, your portfolio and what you have told me. The cards marked "needs your line" are questions from this side you have not answered yet.</p>' +
+    (list.length ? list.map(a =>
+      '<div class="block">' +
+        '<div class="row" style="border-top:0; padding-top:0">' +
+          '<div class="grow"><input type="text" data-ans="' + a.id + ':label" value="' + esc(a.label) + '" style="font-weight:700"></div>' +
+          '<button class="del" data-act="delAnswer" data-v="' + a.id + '" aria-label="Delete">✕</button>' +
+        '</div>' +
+        '<div class="field" style="margin-top:6px"><textarea data-ans="' + a.id + ':text" rows="3" placeholder="Write your line here">' + esc(a.text) + '</textarea></div>' +
+      '</div>').join("")
+      : emptyState("note", "No corporate lines saved yet.")) +
+    '<div class="field"><label>Add a corporate line</label><input type="text" id="corpLabel" placeholder="e.g. Tell me about your biggest corporate account"></div>' +
+    '<div class="field"><textarea id="corpText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
+    '<div class="chips"><button class="btn small" data-act="addAnswer" data-v="corp">Add it</button></div>');
 }
 function prepCard() {
   const list = prepState(), ans = answersState();
@@ -3355,10 +3403,11 @@ document.addEventListener("click", ev => {
       save(); render(); return;
     }
     case "addAnswer": {
-      const lab = document.getElementById("ansLabel"), tx = document.getElementById("ansText");
+      const corp = v === "corp";
+      const lab = document.getElementById(corp ? "corpLabel" : "ansLabel"), tx = document.getElementById(corp ? "corpText" : "ansText");
       const label = ((lab && lab.value) || "").trim(), text = ((tx && tx.value) || "").trim();
       if (!label && !text) { if (lab) lab.focus(); toast("Write the line first"); return; }
-      answersState().push({ id: uid(), label: label || "A line", text: text });
+      answersState().push({ id: uid(), label: label || "A line", text: text, group: corp ? "corp" : undefined });
       save(); render(); toast("Saved"); return;
     }
     case "delAnswer": S.answers = answersState().filter(x => x.id !== v); save(); render(); return;
@@ -3584,4 +3633,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-                        </html>
+  </html>
