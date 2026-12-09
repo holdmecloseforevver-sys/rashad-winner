@@ -1,0 +1,13 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preview E</title>
+<style>html,body{margin:0;padding:0;height:100%;background:#0F2A4A}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
+</head><body>
+<iframe id=f title="preview"></iframe>
+<script type="text/plain" id=css>:root{--bg:#FFFFFF;--bg2:#FFFFFF;--card:#FFFFFF;--ink:#0A0A0A;--ink2:#2B2B2B;--muted:#6E6E6E;--hint:#8C8C8C;--line:#E6E6E6;--line2:#111111;--soft:#F5F5F5;--accent:#0A0A0A;--accent-ink:#FFFFFF;--accent-soft:#F2F2F2;--career:#0A0A0A;--career-soft:#F2F2F2;--gold:#0A0A0A;--gold-soft:#F2F2F2;--due:#0A0A0A;--due-soft:#F2F2F2;--warn:#0A0A0A;--warn-soft:#F2F2F2;--shadow:none;--shadow-sm:none;--r:0px;--r-ctl:0px}body{background:#FFFFFF!important}.card{background:#FFFFFF!important;border:0!important;border-top:1px solid #111111!important;border-radius:0!important;padding:16px 0!important;margin:0!important;box-shadow:none!important}.card.hero{--ink:#0A0A0A;--muted:#6E6E6E;--line:#E6E6E6;--accent:#0A0A0A;--card:#FFFFFF;background:#FFFFFF!important;color:#0A0A0A!important;border-bottom:3px solid #111111!important;padding-bottom:18px!important}.ring{width:112px;height:112px;background:conic-gradient(#0A0A0A calc(var(--p)*1%),#E6E6E6 0)}.ring::after{inset:10px;background:#FFFFFF}.ring b{font-size:34px;font-weight:900;letter-spacing:-1.5px}.card.hero .t1{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}.card.hero .t2{font-size:15px;color:#6E6E6E}.card-h h2{font-size:12px!important;letter-spacing:.18em;text-transform:uppercase;font-weight:800!important;color:#0A0A0A!important}.chip,.badge{border-radius:0!important;border:1px solid #111111!important;background:#FFFFFF!important;color:#111111!important;font-weight:700!important}.chip.sel,.chip.on{background:#111111!important;color:#FFFFFF!important}.tabs{background:#FFFFFF!important;border-top:2px solid #111111!important}.tab{color:#8C8C8C}.tab.on{color:#0A0A0A}.tab.on svg{stroke:#0A0A0A;fill:none}#view .card [style*="border-radius:999px"]{background:#FFFFFF!important;border:1px solid #111111!important;color:#111111!important;border-radius:0!important}</script>
+<script>
+var f=document.getElementById('f'),css=document.getElementById('css').textContent;
+f.src='./index.html'+location.hash;
+function apply(){try{var d=f.contentDocument;if(!d||!d.head)return;if(d.getElementById('varcss'))return;var s=d.createElement('style');s.id='varcss';s.textContent=css;d.head.appendChild(s);}catch(e){}}
+f.addEventListener('load',apply);apply();setTimeout(apply,600);setTimeout(apply,1500);
+</script></body></html>
