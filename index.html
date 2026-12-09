@@ -446,6 +446,7 @@ const SKEY = "rashad-winner.v2";
 const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const ICON = {
+qiyam: '<path d="M20.3 14.4A8.6 8.6 0 0 1 9.6 3.7a8.6 8.6 0 1 0 10.7 10.7Z"/><path d="M17.4 4.2v3M15.9 5.7h3"/>',
 prayer: '<path d="M12 3.2c1.7 1.8 2.5 3.2 2.5 4.5 0 1.4-1.1 2.4-2.5 2.4s-2.5-1-2.5-2.4c0-1.3.8-2.7 2.5-4.5Z"/><path d="M4 21v-6.6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3V21"/><path d="M2.6 21h18.8"/><path d="M10 21v-3.6a2 2 0 0 1 4 0V21"/>',
 exercise: '<path d="M4.5 9.5v5"/><path d="M7.5 7v10"/><path d="M16.5 7v10"/><path d="M19.5 9.5v5"/><path d="M7.5 12h9"/>',
 work: '<rect x="3" y="7.4" width="18" height="12.6" rx="2.6"/><path d="M8.6 7.4V5.9A1.5 1.5 0 0 1 10.1 4.4h3.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M3 13h18"/>',
@@ -453,13 +454,14 @@ learning: '<path d="M12 6.6C10.6 5.1 8.3 4.4 4 4.6v13.1c4.3-.2 6.6.5 8 2 1.4-1.5
 diet: '<path d="M12 20c-3.6 0-6-2.6-6-6.2 0-3 2-5.2 4.4-5.2 1 0 1.6.3 1.6.3s.6-.3 1.6-.3C16 8.6 18 10.8 18 13.8 18 17.4 15.6 20 12 20Z"/><path d="M12 8.6c0-2 1-3.4 3-4.1"/>',
 english: '<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4c2.7 2.7 2.7 14.5 0 17.2"/><path d="M12 3.4c-2.7 2.7-2.7 14.5 0 17.2"/>'
 };
-const DAILY = ["prayer", "exercise", "work", "diet"];
+const DAILY = ["prayer", "exercise", "work", "diet", "qiyam"];
 const REST_DAY = 5;
 const HABITS = [
 { k:"prayer",   label:"Prayer",  hint:"I prayed today" },
 { k:"exercise", label:"Exercise", hint:"I worked out today" },
 { k:"work",     label:"Work",   hint:"I did my work today" },
 { k:"diet",     label:"Diet",     hint:"I stuck to my meals today" },
+{ k:"qiyam",    label:"قيام الليل", hint:"قمت الليل النهاردة" },
 { k:"learning", label:"Learning",  hint:"I studied something new" },
 { k:"english",  label:"Business English", hint:"Half an hour of business English" }
 ];
