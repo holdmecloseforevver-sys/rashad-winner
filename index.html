@@ -638,7 +638,7 @@ function stepFor(w) {
 for (const r of WEAK_STEPS) if (r.re.test(w.name)) return r.step;
 return "Ten minutes on this, then write what happened";
 }
-const PLACE_TABS = ["today","cal","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
+const PLACE_TABS = ["inst","today","cal","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
 function navKind() {
 try {
 const e = performance.getEntriesByType("navigation")[0];
@@ -678,9 +678,11 @@ follow: '<path d="M4 6.5h11"/><path d="M4 12h8"/><path d="M4 17.5h5"/><path d="M
 add: '<path d="M12 5v14"/><path d="M5 12h14"/>',
 work: '<path d="M4 7.5h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11Z"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/>',
 growth: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M8.5 7.5h7"/>',
-more: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'
+more: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>',
+inst: '<rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h4"/>'
 };
 const NAV_ITEMS = [
+{ id: "inst",   label: "الأقساط" },
 { id: "today",  label: "Today" },
 { id: "follow", label: "Follow" },
 { id: "jobs",   label: "Jobs" },
@@ -689,6 +691,7 @@ const NAV_ITEMS = [
 ];
 const TROPHY = '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5A3.5 3.5 0 0 1 15.5 11"/><path d="M10 17h4"/><path d="M12 13v4"/>';
 function navGroup() {
+if (tab === "inst") return "inst";
 if (tab === "today" || tab === "cal") return "today";
 if (tab === "follow") return "follow";
 if (tab === "jobs") return "jobs";
@@ -803,7 +806,7 @@ return '<button class="mrow" data-act="' + (r[0].indexOf("goto:") === 0 ? "goto"
 '<span class="mtxt">' + r[1] + '</span></button>';
 }).join(""));
 }
-const NAV_TARGET = { today: "today", follow: "follow", jobs: "jobs", wins: "wins", add: "add", work: "work", growth: "courses", more: "more" };
+const NAV_TARGET = { inst: "inst", today: "today", follow: "follow", jobs: "jobs", wins: "wins", add: "add", work: "work", growth: "courses", more: "more" };
 function card(title, count, body, cls) {
 return '<section class="card ' + (cls || "") + '">' +
 (title ? '<div class="card-h"><h2>' + title + '</h2>' + (count ? '<span class="count">' + count + '</span>' : '') + '</div>' : '') +
@@ -2512,6 +2515,66 @@ h += card("Add a follow-up", "",
 '<p class="hint" style="margin-top:9px">Nothing here is sent anywhere. It is a list to look at, not a machine that mails people.</p>');
 return h;
 }
+
+function instList(){ if(!Array.isArray(S.inst)) S.inst=[]; return S.inst; }
+function instMoney(n){ return ar(Math.round(Number(n)||0).toLocaleString("en-US")); }
+function instTotals(){
+const L=instList(), m0=today().slice(0,7); let rem=0,paid=0,saved=0,month=0;
+L.forEach(function(it){
+const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
+const monthly=Number(it.monthly)||(amount/months);
+paid+=p*monthly; rem+=Math.max(0,amount-p*monthly);
+if(p<months && String(it.nextDue||"").slice(0,7)===m0) month+=monthly;
+});
+(Array.isArray(S.savings)?S.savings:[]).forEach(function(x){saved+=Number(x.v)||0;});
+return {rem:rem,paid:paid,saved:saved,month:month};
+}
+window.instPay=function(id){
+const L=instList(), it=L.filter(function(x){return x.id===id})[0]; if(!it) return;
+const months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
+if(p>=months) return;
+it.paid=p+1;
+const d=it.nextDue?new Date(it.nextDue+"T00:00:00"):new Date();
+d.setMonth(d.getMonth()+1); it.nextDue=d.toISOString().slice(0,10);
+save(); render();
+};
+function viewInst(){
+const SEED=[["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
+const L0=instList(), t=instTotals();
+const L=L0.length?L0:SEED.map(function(x){return {id:x[0],name:x[1],amount:0,months:0,paid:0,monthly:0,nextDue:""};});
+let h=card("الأقساط","",'<div style="display:flex;gap:8px;text-align:center">'+
+'<div style="flex:1"><div style="font-size:21px;font-weight:900;color:var(--ink)">'+instMoney(t.rem)+'</div><div class="hint">فاضل عليه</div></div>'+
+'<div style="flex:1"><div style="font-size:21px;font-weight:900;color:var(--ink)">'+instMoney(t.paid)+'</div><div class="hint">اتدفع</div></div>'+
+'<div style="flex:1"><div style="font-size:21px;font-weight:900;color:var(--ink)">'+instMoney(t.saved)+'</div><div class="hint">التوفير</div></div>'+
+'</div><div class="hint" style="margin-top:10px;text-align:center">الشهر ده: <b>'+instMoney(t.month)+'</b></div>');
+const m0=today().slice(0,7), srow=(Array.isArray(S.savings)?S.savings:[]).filter(function(x){return x.m===m0})[0];
+h+=card("سايفينج الشهر","",'<p class="hint" style="margin-top:0">وفّرت الشهر ده كام؟ رقم على جنب، مش بيتخصم من الأقساط.</p>'+
+'<div class="field"><input type="number" id="savAmt" inputmode="numeric" placeholder="مثلاً 1000"></div>'+
+'<div class="chips"><button class="chip tiny" onclick="instSave()">سجّل السايفينج</button></div>'+
+(srow?'<p class="hint">سجلت الشهر ده: <b>'+instMoney(srow.v)+'</b></p>':''));
+window.instSave=function(){
+const el=document.getElementById("savAmt"); const v=Number(el&&el.value);
+if(!v||v<0) return;
+const m=today().slice(0,7);
+if(!Array.isArray(S.savings)) S.savings=[];
+const row=S.savings.filter(function(x){return x.m===m})[0];
+if(row) row.v=Number(row.v)+v; else S.savings.push({m:m,v:v});
+save(); render();
+};
+if(!L.length) return h+card("مفيش أقساط لسه","",'<p class="hint">لما تبعتلي الأقساط هتظهر هنا: كل قسط باسمه ومبلغه وشهوره وشريط تقدم وزر «دفعت».</p>');
+return h+card("أقساطك", ar(L.length), L.map(function(it){
+const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
+const monthly=Number(it.monthly)||(amount/months), rem=Math.max(0,amount-p*monthly);
+const pct=months?Math.round(p/months*100):0; const blank=!(Number(it.amount)>0);
+return '<div class="block">'+
+'<div class="row" style="border-top:0;padding-top:0"><div class="grow"><div class="t">'+esc(it.name||"")+'</div>'+
+(blank?'<div class="m"><span>لسه محتاج المبلغ والشهور</span></div>':'<div class="m"><span>'+instMoney(monthly)+' في الشهر</span><span>'+ar(months)+' شهر</span><span>دفعت '+ar(p)+'</span><span>فاضل '+ar(months-p)+'</span>'+(it.nextDue?'<span>استحقاق '+esc(fmtShort(it.nextDue))+'</span>':'')+'</div>')+'</div></div>'+
+'<div style="height:8px;background:var(--line);border-radius:99px;margin:9px 0 6px"><div style="height:8px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
+'<div class="m" style="display:flex;justify-content:space-between"><span>فاضل '+instMoney(rem)+'</span><span>'+ar(pct)+'٪</span></div>'+
+(p<months?'<div class="chips" style="margin-top:8px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">دفعت القسط</button></div>':'<span class="badge" style="margin-top:8px">خلص</span>')+
+'</div>';
+}).join(""));
+}
 function viewJobs() {
 const all = S.jobs.slice().reverse().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
 const applied = all.filter(j => j.applied);
@@ -3622,6 +3685,7 @@ el.innerHTML = tab === "today" ? viewToday()
 : tab === "wins" ? viewWins()
 : tab === "needs" ? viewNeeds()
 : tab === "work" ? viewWork()
+: tab === "inst" ? viewInst()
 : tab === "jobs" ? viewJobs()
 : tab === "follow" ? viewFollow()
 : tab === "add" ? viewAdd()
