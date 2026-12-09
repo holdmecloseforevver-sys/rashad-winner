@@ -1441,7 +1441,7 @@ function certsCard() {
         '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Certificate link"></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(linkBoxValue(c)) + '" placeholder="' + linkBoxHint(c) + '"></div>' +
-        (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin:6px 0">' : '') +
+        (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; max-height:170px; object-fit:contain; background:#fff; border-radius:12px; margin:6px 0">' : '') +
         '<div class="chips" style="margin-top:0">' +
           '<button class="chip tiny" data-act="copyCert" data-v="' + c.id + '">Copy the line</button>' +
           (mediaSrc(c) ? '<button class="chip tiny" data-act="showCert" data-v="' + c.id + '">See the photo</button>' : '') +
@@ -1461,7 +1461,7 @@ function courseSpace(c) {
     '<div class="field"><label>Who teaches it</label><input type="text" data-course="' + c.id + ':teacher" value="' + esc(c.teacher || "") + '" placeholder="Instructor"></div>' +
     '<div class="field"><label>Link to the course</label><input type="text" data-course="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Paste the course link if you want it here"></div>' +
     '<div class="field"><label>Photo</label>' +
-      (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin-bottom:8px">' : '') +
+      (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; max-height:170px; object-fit:contain; background:#fff; border-radius:12px; margin-bottom:8px">' : '') +
       '<div class="chips" style="margin-top:0">' +
         '<label class="chip tiny" style="cursor:pointer">' + (mediaSrc(c) ? "Replace the photo" : "Upload a photo") +
           '<input type="file" accept="image/*" data-coursephoto="' + c.id + '" style="display:none"></label>' +
@@ -4209,4 +4209,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+                                          </html>
