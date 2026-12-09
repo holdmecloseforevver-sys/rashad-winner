@@ -1840,7 +1840,7 @@ function parseICS(text) {
   return out;
 }
 /* write a real calendar entry the phone's calendar app can open */
-function icsFor(t) {
+function icsEvent(t, seq) {
   const d = t.date || today();
   const p = d.split("-");
   const addMin = (hm, mins) => {
@@ -1848,17 +1848,39 @@ function icsFor(t) {
     const dt = new Date(2000, 0, 1, q[0], q[1] + mins);
     return pad(dt.getHours()) + pad(dt.getMinutes());
   };
-  const hasTime = !!t.time;
-  const dtStart = hasTime ? p[0] + p[1] + p[2] + "T" + t.time.replace(":", "") + "00" : p[0] + p[1] + p[2];
-  const dtEnd = hasTime ? p[0] + p[1] + p[2] + "T" + addMin(t.time, 30) + "00" : "";
+  /* a reminder with no time goes in at 9:00, so the alarm has something to fire before */
+  const hm = t.time || "09:00";
+  const dtStart = p[0] + p[1] + p[2] + "T" + hm.replace(":", "") + "00";
+  const dtEnd = p[0] + p[1] + p[2] + "T" + addMin(hm, 30) + "00";
   const e = v => String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rashad Assistant//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-    "UID:" + (t.id || uid()) + "@rashad-assistant", "DTSTAMP:" + stamp, "SUMMARY:" + e(t.text),
-    "DTSTART" + (hasTime ? "" : ";VALUE=DATE") + ":" + dtStart]
-    .concat(hasTime ? ["DTEND:" + dtEnd] : [])
-    .concat(["BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + e(t.text), "END:VALARM", "END:VEVENT", "END:VCALENDAR"])
-    .join("\r\n");
+  return ["BEGIN:VEVENT",
+    "UID:" + (t.id || uid()) + "@rashad-assistant",
+    "SEQUENCE:" + (seq || 0),
+    "DTSTAMP:" + stamp,
+    "SUMMARY:" + e(t.text),
+    "DTSTART:" + dtStart,
+    "DTEND:" + dtEnd,
+    "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + e(t.text), "END:VALARM",
+    "END:VEVENT"];
+}
+function icsFor(t) { return icsForMany([t]); }
+function icsForMany(list) {
+  const head = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rashad Assistant//EN", "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH", "X-WR-CALNAME:Rashad Assistant"];
+  let body = [];
+  (list || []).forEach(t => { body = body.concat(icsEvent(t, t.calSeq || 0)); });
+  return head.concat(body).concat(["END:VCALENDAR"]).join("\r\n");
+}
+/* everything not done that starts in the next 24 hours */
+function next24() {
+  const now = new Date(), from = new Date(now.getTime()), to = new Date(now.getTime() + 24 * 3600 * 1000);
+  const startOf = t => {
+    const d = t.date || today(), hm = t.time || "09:00";
+    const q = d.split("-").map(Number), h = hm.split(":").map(Number);
+    return new Date(q[0], q[1] - 1, q[2], h[0], h[1], 0);
+  };
+  return S.tasks.filter(t => !t.done).filter(t => { const x = startOf(t); return x >= from && x <= to; });
 }
 function downloadText(text, name, type) {
   try {
@@ -1931,7 +1953,7 @@ function allRemindersHtml() {
       (mode === "done" ? '<span>Done</span>' : (t.date || k) < k ? '<span style="color:var(--warn); font-weight:700">Overdue</span>' : '') +
     '</div></div>' +
     (mode === "done" ? '<button class="chip tiny" data-act="taskBack" data-v="' + t.id + '">Put back</button>'
-                     : '<button class="chip tiny" data-act="calExport" data-v="' + t.id + '">+ Calendar</button>') +
+                     : '<button class="chip tiny" data-act="calExport" data-v="' + t.id + '">' + (t.inCal ? "Update calendar" : "Put in calendar") + '</button>') +
     '<button class="del" data-act="delTask" data-v="' + t.id + '" aria-label="Delete">\u2715</button></div>';
   const sec = (title, list, mode) => list.length
     ? '<div class="gh">' + title + ' · ' + ar(list.length) + '</div>' + list.map(t => rowOf(t, mode)).join("") : "";
@@ -1957,6 +1979,9 @@ function viewAdd() {
 
   h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : "",
     '<p class="hint" style="margin-top:0">The app cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and every reminder can go back to the phone as a calendar file.</p>' +
+    '<div class="chips" style="margin-top:10px"><button class="btn" data-act="calDay">Put the next 24 hours in my calendar</button></div>' +
+    '<p class="hint" style="margin-top:8px">One file with every reminder due in the next day, each with an alarm 10 minutes before. Open it once and your calendar takes them all, and it will alert you with the app closed.</p>' +
+    '<p class="hint" style="margin-top:6px">The calendar copy is separate from the reminder. Deleting a reminder here does not delete it there, so take it out in the calendar too.</p>' +
     '<div class="chips" style="margin-top:10px">' +
       '<label class="chip" for="icsFile">Pull my calendar (.ics)</label>' +
       '<input type="file" id="icsFile" accept=".ics,text/calendar" style="display:none">' +
@@ -2127,7 +2152,22 @@ document.addEventListener("click", ev => {
       }
       return;
     }
-    case "calExport": { const t = findTask(v); if (t) { t.inCal = true; save(); downloadICS(icsFor(t), "reminder.ics"); toast("Calendar file ready"); } return; }
+    case "calExport": {
+      const t = findTask(v);
+      if (!t) return;
+      t.inCal = true; t.calSeq = (t.calSeq || 0) + 1;
+      save(); downloadICS(icsFor(t), "reminder.ics"); render();
+      toast("Calendar file ready \u2014 open it to put it in your calendar");
+      return;
+    }
+    case "calDay": {
+      const list = next24();
+      if (!list.length) { toast("Nothing due in the next 24 hours"); return; }
+      list.forEach(t => { t.inCal = true; t.calSeq = (t.calSeq || 0) + 1; });
+      save(); downloadICS(icsForMany(list), "reminders-next-24h.ics"); render();
+      toast(ar(list.length) + (list.length === 1 ? " reminder" : " reminders") + " ready \u2014 open the file to add them all");
+      return;
+    }
     case "calClear": { S.cal = { pulled: null, events: [] }; save(); render(); return; }
     case "qTop": { addTop = !addTop; render(); return; }
     case "qSave": {
@@ -2171,7 +2211,13 @@ document.addEventListener("click", ev => {
       return;
     }
     case "task": { const t = findTask(v); if (t) { t.done = !t.done; save(); render(); } return; }
-    case "delTask": S.tasks = S.tasks.filter(t => t.id !== v); save(); render(); return;
+    case "delTask": {
+      const gone = findTask(v);
+      S.tasks = S.tasks.filter(t => t.id !== v);
+      save(); render();
+      if (gone && (gone.inCal || gone.eventUid)) toast("Deleted here. Take it out of your calendar too.");
+      return;
+    }
     case "addEvent": {
       const tEl = document.getElementById("evTitle");
       const title = ((tEl && tEl.value) || drafts.ev || "").trim();
@@ -2440,4 +2486,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+                                                            </html>
