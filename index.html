@@ -740,21 +740,35 @@ return '<div class="calrow">' +
 (x.kind === "task" ? '<button class="tick ' + (x.done ? "on" : "") + '" data-act="task" data-v="' + x.id + '" aria-label="Done">\u2713</button>' : '') +
 '</div>';
 }
+function catCounts(k) {
+const c = S.checklist[k] || {};
+const done = S.tasks.filter(t => t.done && (t.date || k) === k);
+const n = cat => done.filter(t => catOf(t) === cat).length;
+return { "Work": n("Work"), "Learning": n("Learning") + (c.learning ? 1 : 0), "Health & Fitness": (c.exercise ? 1 : 0) + (c.diet ? 1 : 0), "Habits": (c.prayer ? 1 : 0) + n("Personal") };
+}
+function spark(vals) {
+const mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals), sp = mx - mn;
+const pts = vals.map((v, i) => (i * 100 / (vals.length - 1)).toFixed(0) + "," + (sp < 1 ? 9 : 16 - (v - mn) / sp * 14).toFixed(0)).join(" ");
+return '<svg viewBox="0 0 100 18" preserveAspectRatio="none" style="width:58px; height:18px; flex:0 0 auto"><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="' + pts + '"/></svg>';
+}
 function trendCard() {
-const d = [];
-for (let i = 6; i >= 0; i--) { const v = dailyScore(dkey(addDays(new Date(), -i))); d.push(v == null ? 0 : v); }
-const half = Math.ceil(d.length / 2);
-const a = d.slice(0, half).reduce((x, y) => x + y, 0) / half;
-const b = d.slice(half).reduce((x, y) => x + y, 0) / (d.length - half);
-const diff = Math.round(b - a), up = diff >= 3, down = diff <= -3;
-const col = up ? "var(--accent)" : down ? "var(--warn)" : "var(--muted)";
-const mn = Math.min.apply(null, d), mx = Math.max.apply(null, d), span = mx - mn;
-const pts = d.map((v, i) => (i * 100 / (d.length - 1)).toFixed(1) + "," + (span < 1 || (!up && !down) ? 15 : 26 - (v - mn) / span * 22).toFixed(1)).join(" ");
-return card("Progress", up ? "Going up" : down ? "Going down" : "Steady",
-'<div style="display:flex; align-items:baseline; gap:8px"><span style="color:' + col + '; font-weight:800; font-size:15px">' + (up ? "\u25b2" : down ? "\u25bc" : "\u25a0") + '</span>' +
-'<span style="color:var(--muted); font-size:12px">' + (up ? "higher than the start of the week" : down ? "lower than the start of the week" : "no change since the start of the week") + '</span></div>' +
-'<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%; height:46px; display:block; margin-top:6px"><polyline fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="' + pts + '"/></svg>' +
-'<p class="hint" style="margin:2px 0 0">Last 7 days, from what is saved on the phone.</p>');
+const days = [];
+for (let i = 6; i >= 0; i--) days.push(dkey(addDays(new Date(), -i)));
+const rows = ["Work", "Learning", "Health & Fitness", "Habits"].map(function (c) {
+const vals = days.map(k => catCounts(k)[c]);
+const tot = vals.reduce((a, b) => a + b, 0);
+const half = Math.ceil(vals.length / 2);
+const a = vals.slice(0, half).reduce((x, y) => x + y, 0), b = vals.slice(half).reduce((x, y) => x + y, 0);
+const up = b > a, down = b < a;
+const word = tot === 0 ? "\u0644\u0633\u0647" : up ? "\u0635\u0627\u0639\u062f" : down ? "\u0646\u0627\u0632\u0644" : "\u062b\u0627\u0628\u062a";
+const col = tot === 0 ? "var(--hint)" : up ? "var(--accent)" : down ? "var(--warn)" : "var(--muted)";
+return '<div style="display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--line); opacity:' + (tot ? 1 : .55) + '">' +
+'<span style="flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--ink)">' + c + '</span>' +
+'<span style="color:' + col + '">' + spark(vals) + '</span>' +
+'<span style="min-width:44px; text-align:right; font-size:11.5px; font-weight:800; color:' + col + '">' + (tot === 0 ? "" : up ? "\u25b2 " : down ? "\u25bc " : "") + word + '</span>' +
+'</div>';
+}).join("");
+return card("Progress", "7 days", '<p class="hint" style="margin:0 0 2px">\u0622\u062e\u0631 \u0667 \u0623\u064a\u0627\u0645\u060c \u0645\u0646 \u0627\u0644\u0644\u064a \u0645\u062a\u0633\u062c\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646.</p>' + rows);
 }
 function dayCard(k) {
 const its = itemsOn(k);
