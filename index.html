@@ -2657,6 +2657,23 @@ const fu2 = document.getElementById("faithUser2");
 if (fu2) fu2.textContent = S.bgAyahs.trim();
 toast("اتحفظت");
 };
+const WISH_ST = ["مؤجل","جاري","اتعمل"];
+function wishList(){
+if (!Array.isArray(S.wish)) S.wish = [];
+return S.wish;
+}
+function wishSeed(){
+if (Array.isArray(S.wish) && S.wish.length) return S.wish;
+S.wish = [
+{ id:"w1", name:"أصلّح العربية اللي معايا", status:"مؤجل", note:"مش أغيرها دلوقتي", target:0 },
+{ id:"w2", name:"أغير العربية", status:"مؤجل", note:"مؤجل لحد ما يخلص الالتزامات", target:0 },
+{ id:"w3", name:"أحجز شقة الإسكان", status:"مؤجل", note:"", target:0 },
+{ id:"w4", name:"أثبت في شغلي", status:"جاري", note:"هدف", target:0 },
+{ id:"w5", name:"عمرة العربية", status:"مؤجل", note:"مشروط إنه يبقى فيه فلوس موفّرة", target:0, goal:true }
+];
+save();
+return S.wish;
+}
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const INST_SEED = [["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
 let mrevMonth = "";
