@@ -459,7 +459,7 @@ function fmtTime(t) {
 
 /* ================= storage ================= */
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], prayer:{}, mood:{}, minutes:{}, wind:{ hour:"23:00" }, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], chat:[], prayer:{}, mood:{}, minutes:{}, wind:{ hour:"23:00" }, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
 
 function starter() {
@@ -604,7 +604,7 @@ function stepFor(w) {
 
 /* ================= ui state ================= */
 let tab = (function(){ const h = (location.hash||"").replace("#",""); return ["today","problems","weak","needs","add","jobs","reports"].includes(h) ? h : "today"; })();
-let drafts = { task:"", problem:"", weak:"", fb:"", ev:"", win:"", work:"" };
+let drafts = { task:"", problem:"", weak:"", fb:"", ev:"", win:"", work:"", chatWhat:"", chatSaid:"" };
 let newUrgent = false;
 let installPrompt = null;
 function isStandalone() {
@@ -627,7 +627,8 @@ const TABS = [
   { id:"add",      label:"Add",        icon:'<path d="M12 5v14"/><path d="M5 12h14"/>' },
   { id:"work",     label:"Work",       icon:'<path d="M4 8.5h16v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z"/><path d="M9 8.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5"/><path d="M4 13.5h16"/>' },
   { id:"jobs",     label:"Jobs",       icon:'<rect x="3" y="7.4" width="18" height="12.6" rx="2.6"/><path d="M8.6 7.4V5.9A1.5 1.5 0 0 1 10.1 4.4h3.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M3 13h18"/>' },
-  { id:"reports",  label:"Reports",    icon:'<path d="M4 20V11"/><path d="M10 20V4.5"/><path d="M16 20v-6.5"/><path d="M2.5 20h19"/>' }
+  { id:"reports",  label:"Reports",    icon:'<path d="M4 20V11"/><path d="M10 20V4.5"/><path d="M16 20v-6.5"/><path d="M2.5 20h19"/>' },
+  { id:"chat",     label:"Daily Chat",  icon:'<path d="M20.2 11.6a7.6 7.6 0 0 1-7.6 7.6H8.4L4 22.2V11.6A7.6 7.6 0 0 1 11.6 4h1A7.6 7.6 0 0 1 20.2 11.6Z"/><path d="M8.6 11.4h7"/><path d="M8.6 15h4.2"/>' }
 ];
 
 /* ================= components ================= */
@@ -2157,6 +2158,71 @@ function corpCard() {
     '<div class="field"><textarea id="corpText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
     '<div class="chips"><button class="btn small" data-act="addAnswer" data-v="corp">Add it</button></div>');
 }
+/* ================= Daily Chat ================= */
+/* He opens this when he thinks he handled something badly. He writes what
+   happened and what the other person said, and the app offers calm replies in
+   his own words that he can copy or send to Nour on WhatsApp. Nothing leaves
+   the phone unless he taps send, and nothing here judges him. */
+function chatEntries() { if (!Array.isArray(S.chat)) S.chat = []; return S.chat; }
+function firstClause(txt, max) {
+  let t = String(txt || "").replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  const cut = (t.split(/[.؟?!]/)[0] || t).trim();
+  t = cut || t;
+  if (t.length > max) t = t.slice(0, max).replace(/[\s,،]+$/, "") + "…";
+  return t;
+}
+function draftReplies(what, said) {
+  const w = String(what || "").trim(), s = String(said || "").trim();
+  const isAr = /[\u0600-\u06FF]/.test(w + s);
+  const core = firstClause(w, 120);
+  const their = firstClause(s, 80);
+  if (isAr) {
+    const a = their
+      ? "بالنسبة لكلامك: " + their + ". اللي حصل من ناحيتي: " + core + ". لو وصلتك بشكل تاني، قولي وأنا أوضح."
+      : "خليني أوضح اللي حصل من ناحيتي: " + core + ". لو وصلتك بشكل تاني، قولي وأنا أوضح.";
+    const b = "فاهم إن الموضوع ضايقك، وده مش اللي كنت عايزه. اللي أنا عملته: " + core + ".";
+    const c = "الأسهل نتكلم بالصوت بدل الكتابة. أنا موجود، قول لي وقتك وأنا أظبط نفسي عليه.";
+    return [a, b, c];
+  }
+  const a = their
+    ? "About what you said: " + their + ". From my side: " + core + ". If it came across differently, tell me and I will explain."
+    : "Let me explain my side: " + core + ". If it came across differently, tell me.";
+  const b = "I understand it upset you, and that was not what I wanted. What I did was: " + core + ".";
+  const c = "Easier to talk it through by voice. I am around, tell me a time that works.";
+  return [a, b, c];
+}
+function viewChat() {
+  const list = chatEntries();
+  const latest = list.length ? list[0] : null;
+  let h = card("Daily Chat", list.length ? ar(list.length) + " saved" : "",
+    '<p class="hint">اكتب اللي حصل وكلامه، وهيطلعلك ردود تقدر تبعتها. مفيش حد بيشوف ده، وكل حاجة بتتحفظ على تليفونك.</p>' +
+    '<div class="field"><label>اللي حصل</label><textarea data-draft="chatWhat" rows="3" dir="auto" placeholder="اكتب الموقف بسرعة، حصل امتى ومع مين">' + esc(drafts.chatWhat || "") + '</textarea></div>' +
+    '<div class="field"><label>هو قال إيه</label><textarea data-draft="chatSaid" rows="2" dir="auto" placeholder="كلامه زي ما قاله">' + esc(drafts.chatSaid || "") + '</textarea></div>' +
+    '<div class="chips"><button class="btn small" data-act="draftChat">جهّز الردود</button></div>');
+  if (latest) {
+    h += card("الردود", ar(latest.opts.length),
+      '<p class="hint">كل رد قابل للتعديل. انسخه، أو ابعته لنور على واتساب وانت اللي بتدوس إرسال.</p>' +
+      latest.opts.map((o, i) =>
+        '<div class="block">' +
+          '<div class="field" style="margin-top:0"><textarea data-opt="' + latest.id + ':' + i + '" rows="3" dir="auto">' + esc(o) + '</textarea></div>' +
+          '<div class="chips" style="margin-top:0">' +
+            '<button class="chip tiny" data-act="copyOpt" data-v="' + latest.id + ':' + i + '">Copy</button>' +
+            '<a class="chip tiny" href="' + esc(waUrl(o)) + '" target="_blank" rel="noopener noreferrer">Send to Nour</a>' +
+          '</div>' +
+        '</div>').join(""));
+  }
+  const rest = list.slice(1);
+  if (rest.length) {
+    h += card("Earlier", ar(rest.length),
+      rest.map(e => '<details class="block"><summary>' + esc(fmtDate(e.day, true)) + ' · ' + esc(firstClause(e.what, 56)) + '</summary>' +
+        '<p class="hint">اللي حصل: ' + esc(e.what) + (e.said ? ' · قال: ' + esc(e.said) : '') + '</p>' +
+        e.opts.map(o => '<div class="field"><textarea rows="2" dir="auto">' + esc(o) + '</textarea></div>').join("") +
+        '<div class="chips"><a class="chip tiny" href="' + esc(waUrl(e.opts[0] || "")) + '" target="_blank" rel="noopener noreferrer">Send to Nour</a>' +
+        '<button class="chip tiny" data-act="delChat" data-v="' + e.id + '">Delete</button></div></details>').join(""));
+  }
+  return h;
+}
 function prepCard() {
   const list = prepState(), ans = answersState();
   return card("Interview prep", list.length ? ar(list.length) : "",
@@ -2978,6 +3044,7 @@ function render() {
     : tab === "jobs" ? viewJobs()
     : tab === "follow" ? viewFollow()
     : tab === "add" ? viewAdd()
+    : tab === "chat" ? viewChat()
     : viewReports();
   const tabsEl = document.getElementById("tabs");
   tabsEl.className = "tabs" + (TABS.length > 10 ? " many" : "");
@@ -3410,6 +3477,20 @@ document.addEventListener("click", ev => {
       answersState().push({ id: uid(), label: label || "A line", text: text, group: corp ? "corp" : undefined });
       save(); render(); toast("Saved"); return;
     }
+    case "draftChat": {
+      const w = (drafts.chatWhat || "").trim(), s = (drafts.chatSaid || "").trim();
+      if (!w) { toast("اكتب اللي حصل الأول"); return; }
+      chatEntries().unshift({ id: uid(), day: today(), ts: Date.now(), what: w, said: s, opts: draftReplies(w, s) });
+      drafts.chatWhat = ""; drafts.chatSaid = "";
+      save(); render(); toast("جاهزة"); return;
+    }
+    case "copyOpt": {
+      const bits = String(v).split(":");
+      const e = chatEntries().find(x => x.id === bits[0]);
+      if (e) copyText(e.opts[parseInt(bits[1], 10) || 0] || "");
+      return;
+    }
+    case "delChat": S.chat = chatEntries().filter(x => x.id !== v); save(); render(); return;
     case "delAnswer": S.answers = answersState().filter(x => x.id !== v); save(); render(); return;
     case "addPrep": {
       const el = document.getElementById("prepCo");
@@ -3510,6 +3591,13 @@ document.addEventListener("input", ev => {
     const val = parseInt(mn.value, 10);
     minDay(today())[key] = (isNaN(val) || val < 0) ? 0 : Math.min(600, val);
     save();
+    return;
+  }
+  const op = ev.target.closest("[data-opt]");
+  if (op) {
+    const parts = op.dataset.opt.split(":");
+    const e = chatEntries().find(x => x.id === parts[0]);
+    if (e) { e.opts[parseInt(parts[1], 10) || 0] = op.value; save(); }
     return;
   }
   const p = ev.target.closest("[data-prep]");
@@ -3633,4 +3721,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+                      </html>
