@@ -2374,6 +2374,7 @@ return rec;
 }
 async function docLoad() {
 fixDueDay5();
+fixBarakaMonth();
 for (const k of ["cv", "portfolio"]) {
 let rec = null;
 try { rec = await idbGet(k); } catch (e) {}
@@ -2626,7 +2627,7 @@ return;
 }
 if (Array.isArray(S.inst) && S.inst.length) { S.seeded = true; return; }
 S.inst = [
-{ id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-05", startNote:"يبدأ ٥ يناير" },
+{ id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-05", startNote:"يبدأ ٥ يناير", countNow:true },
 { id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-05", monthOnly:true },
 { id:"cib", name:"CIB", amount:13500, months:0, paid:0, monthly:1800, nextDue:"", paidThisMonth:true },
 { id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-05", monthOnly:true },
@@ -2655,6 +2656,12 @@ if (it.id === "baraka") { if (!it.nextDue) it.nextDue = "2027-01-05"; it.startNo
 S.dueFix5 = true;
 save();
 }
+function fixBarakaMonth(){
+if (S.barakaInMonth) return;
+const b = (Array.isArray(S.inst) ? S.inst : []).filter(function(x){ return x.id === "baraka"; })[0];
+if (b && !(Number(b.paid) > 0)) b.countNow = true;
+S.barakaInMonth = true; save();
+}
 function instTotals(){
 seedDebts();
 const L=instList(), m0=today().slice(0,7); let rem=0,paid=0,saved=0,month=0,monthInst=0;
@@ -2662,7 +2669,7 @@ L.forEach(function(it){
 const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
 const monthly=Number(it.monthly)||(amount/months);
 paid+=p*monthly; rem+=Math.max(0,amount-p*monthly);
-if(months && p<months && String(it.nextDue||"").slice(0,7)===m0){ month+=monthly; monthInst+=monthly; }
+if(months && p<months && (it.countNow || String(it.nextDue||"").slice(0,7)===m0)){ month+=monthly; monthInst+=monthly; }
 });
 personalList().forEach(function(x){ rem += Number(x.amount)||0; });
 fixedList().forEach(function(f){ month += Number(f.amount)||0; });
@@ -2682,7 +2689,7 @@ window.instPay=function(id){
 const L=instList(), it=L.filter(function(x){return x.id===id})[0]; if(!it) return;
 const months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
 if(p>=months) return;
-it.paid=p+1;
+it.paid=p+1; it.countNow=false;
 let y, m;
 if(it.nextDue && /^\d{4}-\d{2}-\d{2}$/.test(String(it.nextDue))){
 y=Number(String(it.nextDue).slice(0,4)); m=Number(String(it.nextDue).slice(5,7));
@@ -2715,15 +2722,9 @@ const L = instList();
 const m0 = today().slice(0,7);
 const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
 let h = card("This month","",
-'<div style="display:flex;gap:12px;align-items:flex-end;justify-content:center;text-align:center">'+
-'<div style="flex:1;min-width:0">'+
-'<div style="font-size:23px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(t.monthInst)+'</div>'+
-'<div class="hint" style="margin-top:4px">Installments</div>'+
-'</div>'+
-'<div style="flex:1.3;min-width:0">'+
+'<div style="text-align:center">'+
 '<div style="font-size:38px;font-weight:900;color:var(--accent);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.month)+'</div>'+
-'<div class="hint" style="margin-top:5px">Total incl. rent &amp; garage</div>'+
-'</div>'+
+'<div class="hint" style="margin-top:5px">Installments due this month + rent and garage</div>'+
 '</div>'+
 '<div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line);text-align:center">'+
 '<div class="hint" style="margin:0">Total remaining debt</div>'+
@@ -2748,7 +2749,7 @@ fixedList().map(function(f){
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(f.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(f.amount)+'</span></div>';
 }).join("")+
 '</div>'+
-'<p class="hint" style="margin-top:9px">Al Baraka starts 5 January, so it is not counted here. CIB is already paid this month.</p>');
+'<p class="hint" style="margin-top:9px">Al Baraka starts 5 January and is counted in this month. CIB is already paid this month.</p>');
 
 h += card("This month's saving","",
 '<p class="hint" style="margin-top:0">How much did you save this month? A separate number, it never reduces the installments.</p>'+
