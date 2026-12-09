@@ -3735,7 +3735,10 @@ document.addEventListener("click", ev => {
       certState().push({ id: uid(), name: name, issuer: ((n2 && n2.value) || "").trim(), date: ((n3 && n3.value) || "").trim(), link: "" });
       save(); render(); toast("اتضافت"); return;
     }
-    case "delCert": S.certs = certState().filter(x => x.id !== v); save(); render(); return;
+    case "delCert":
+      S.certs = certState().filter(x => x.id !== v);
+      courseState().forEach(c => { if (c.certId === v) delete c.certId; });
+      save(); render(); return;
     case "copyCert": {
       const c = certState().find(x => x.id === v);
       if (c) copyText(certLine(c));
@@ -4024,4 +4027,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+      </html>
