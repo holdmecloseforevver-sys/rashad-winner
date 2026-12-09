@@ -1700,9 +1700,15 @@ save();
 }
 if (!S.certsSeed3) {
 if (!S.certs.some(function (x) { return /Strategic Partnerships and Collaborations/i.test(x.name || ""); })) {
-S.certs.unshift({ id: uid(), name: "Strategic Partnerships and Collaborations", issuer: "Udemy", date: "December 2026", link: "https://www.udemy.com/certificate/UC-ba7c279e-f1b2-46ef-b081-ea601b7bb22e/", result: "100% \u00b7 first attempt", photoUrl: "" });
+S.certs.unshift({ id: uid(), name: "Strategic Partnerships and Collaborations", issuer: "Udemy", date: "December 2026", link: "https://www.udemy.com/certificate/UC-ba7c279e-f1b2-46ef-b081-ea601b7bb22e/", result: "100%", photoUrl: "" });
 }
 S.certsSeed3 = true;
+save();
+}
+if (!S.certsResult1) {
+var spc = S.certs.find(function (x) { return /Strategic Partnerships and Collaborations/i.test(x.name || ""); });
+if (spc && /first attempt/i.test(spc.result || "")) spc.result = "100%";
+S.certsResult1 = true;
 save();
 }
 smePhotoLoad();
