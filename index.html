@@ -48,6 +48,29 @@
     -webkit-text-size-adjust:100%;
   }
   .wrap{max-width:560px; margin:0 auto; padding:0 14px}
+  /* the day glow: the page itself carries how much of today is done */
+  body{
+    background:
+      radial-gradient(120% 60% at 100% 0%, var(--bg2) 0%, transparent 60%),
+      radial-gradient(85% 65% at 0% 0%, color-mix(in srgb, var(--accent) calc(var(--ga,0.03) * 100%), transparent) 0%, transparent 58%),
+      radial-gradient(115% 80% at 50% 100%, color-mix(in srgb, var(--gold) calc(var(--gg,0.02) * 100%), transparent) 0%, transparent 62%),
+      var(--bg);
+    transition:background .6s ease;
+  }
+  .horizon{position:relative; height:5px; width:100%; background:color-mix(in srgb, var(--line) 65%, transparent); overflow:hidden; transition:opacity .4s ease}
+  .horizon i{display:block; height:100%; width:0%; border-radius:0 99px 99px 0;
+    background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, var(--card)), var(--accent));
+    box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+    transition:width .5s ease}
+  .hero::after{
+    content:""; position:absolute; right:-18%; top:-60%; width:70%; height:190%; border-radius:50%;
+    background:radial-gradient(circle, color-mix(in srgb, var(--accent) calc(var(--ga,0.05) * 150%), transparent) 0%, transparent 68%);
+    pointer-events:none;
+  }
+  .hero .row-h, .hero .dots, .hero .streak{position:relative; z-index:1}
+  .tabs.many .tab{padding:6px 0 4px}
+  .tabs.many .tab span{font-size:8.8px; letter-spacing:-.2px}
+  .tabs.many .tab svg{width:20px; height:20px}
   /* ---------------- header ---------------- */
   .top{padding:20px 0 6px; display:flex; align-items:center; gap:11px}
   .mark{
@@ -285,6 +308,7 @@
 </style>
 </head>
 <body>
+<div class="horizon" id="horizon" aria-hidden="true"><i></i></div>
 <div class="wrap">
   <header class="top">
     <div class="mark" id="mark">R</div>
@@ -413,7 +437,7 @@ function fmtTime(t) {
 
 /* ================= storage ================= */
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
 
 function starter() {
@@ -558,7 +582,7 @@ function stepFor(w) {
 
 /* ================= ui state ================= */
 let tab = (function(){ const h = (location.hash||"").replace("#",""); return ["today","problems","weak","needs","add","jobs","reports"].includes(h) ? h : "today"; })();
-let drafts = { task:"", problem:"", weak:"", fb:"", ev:"", work:"" };
+let drafts = { task:"", problem:"", weak:"", fb:"", ev:"", win:"", work:"" };
 let newUrgent = false;
 let installPrompt = null;
 function isStandalone() {
@@ -576,6 +600,7 @@ const TABS = [
   { id:"english",  label:"English",     icon:'<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4c2.7 2.7 2.7 14.5 0 17.2"/><path d="M12 3.4c-2.7 2.7-2.7 14.5 0 17.2"/>' },
   { id:"problems", label:"Problems",     icon:'<path d="M12 3.5 2.8 20h18.4L12 3.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/>' },
   { id:"weak",     label:"Weak",  icon:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9"/>' },
+  { id:"wins",     label:"Wins",        icon:'<path d="M8 4h8v4.6a4 4 0 0 1-8 0V4Z"/><path d="M8 5.6H5.4v1.3A3.1 3.1 0 0 0 8.5 10"/><path d="M16 5.6h2.6v1.3a3.1 3.1 0 0 1-3.1 3.1"/><path d="M12 12.6V16"/><path d="M8.6 20h6.8"/><path d="M9.8 16.6h4.4L15 20H9l.8-3.4Z"/>' },
   { id:"needs",    label:"Needs",       icon:'<path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9 8V6.4A3 3 0 0 1 12 3.4a3 3 0 0 1 3 3V8"/>' },
   { id:"add",      label:"Add",        icon:'<path d="M12 5v14"/><path d="M5 12h14"/>' },
   { id:"work",     label:"Work",       icon:'<path d="M4 8.5h16v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z"/><path d="M9 8.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5"/><path d="M4 13.5h16"/>' },
@@ -1214,13 +1239,20 @@ function viewWeak() {
     '<div class="chips">' + ["Procrastinating on applications","Staying up late","Random eating","Stress and anxiety","Phone before bed"].map(s =>
       '<button class="chip" data-act="quickWeak" data-v="' + s + '">+ ' + s + '</button>').join("") + '</div>');
 
-  h += card("This week", "Last 7 days",
-    '<div class="grid2">' +
-      '<div class="kpi"><b style="color:var(--accent)">' + ar(improved.length) + '</b><span>Improving</span></div>' +
-      '<div class="kpi"><b style="color:var(--warn)">' + ar(stuck.length) + '</b><span>Stuck</span></div>' +
-    '</div>' +
-    (improved.length ? '<p class="hint" style="margin-top:11px">Improving: ' + improved.map(w => esc(w.name)).join(" · ") + '</p>' : '') +
-    (stuck.length ? '<p class="hint" style="margin-top:6px">Stuck: ' + stuck.map(w => esc(w.name)).join(" · ") + '</p>' : ''));
+  const moved = list.map(w => ({ w: w, n: week.filter(d => (w.days || []).includes(d)).length }))
+    .filter(x => x.n > 0 && x.w.status !== "fixed");
+  h += card("This week", "Last 7 days", improved.length
+    ? '<div class="grid2">' +
+        '<div class="kpi"><b style="color:var(--accent)">' + ar(improved.length) + '</b><span>Improving</span></div>' +
+        '<div class="kpi"><b style="color:var(--warn)">' + ar(stuck.length) + '</b><span>Stuck</span></div>' +
+      '</div>' +
+      '<p class="hint" style="margin-top:11px">Improving: ' + improved.map(w => esc(w.name)).join(' · ') + '</p>' +
+      (stuck.length ? '<p class="hint" style="margin-top:6px">Not touched yet: ' + stuck.map(w => esc(w.name)).join(' · ') + '</p>' : '')
+    : '<p class="hint">Nothing has reached Improving this week yet. That is a starting line, not a verdict.</p>' +
+      (moved.length
+        ? '<p class="hint" style="margin-top:9px">What has moved: ' + moved.map(x => esc(x.w.name) + ' · ' + ar(x.n) + (x.n === 1 ? ' day' : ' days')).join(' · ') + '</p>'
+        : '<p class="hint" style="margin-top:9px">No days logged on any of them yet this week. One tap on “Work on it today” starts the count.</p>') +
+      (stuck.length ? '<p class="hint" style="margin-top:6px">Still waiting on ' + ar(stuck.length) + ' of them. Start with the one that costs you most.</p>' : ''));
 
   h += card("Weaknesses", ar(list.length) + " total",
     list.length ? list.map(w => {
@@ -1399,7 +1431,16 @@ function jobRow(j) {
           : (j.source === "jobboard" ? '<span class="badge">Job board only</span>' : '')) +
         '<span>Arrived ' + relDay(j.arrived) + '</span>' +
         (j.applied ? '<span class="badge">Applied</span>' : '') + '</div>' +
-        (link ? '<div class="chips"><a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open the job</a></div>' : '') +
+        '<div class="chips">' +
+          (link ? '<a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open the job</a>' : '') +
+          (j.interview
+            ? '<span class="badge ' + (j.replied ? "" : interviewWaiting().some(x => x.id === j.id) ? "gold" : "mute") + '">Interview ' + relDay(j.interview) + (j.replied ? ' · a reply came' : '') + '</span>'
+            : '') +
+          (j.interview && !j.replied ? '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">A reply came</button>' : '') +
+          (j.interview
+            ? '<button class="chip tiny" data-act="jobNoInterview" data-v="' + j.id + '">Clear</button>'
+            : '<button class="chip tiny" data-act="jobInterview" data-v="' + j.id + '">I had an interview</button>') +
+        '</div>' +
       '</div>' +
       '<button class="del" data-act="delJob" data-v="' + j.id + '" aria-label="Delete">✕</button></div>' +
   '</div>';
@@ -1840,6 +1881,17 @@ function viewJobs() {
   const list = jobFilter === "open" ? all.filter(j => !j.applied) : jobFilter === "applied" ? applied : all;
 
   let h = docsCard();
+  const waiting = interviewWaiting();
+  if (waiting.length) {
+    h += card("No reply after the interview", ar(waiting.length),
+      waiting.map(j => '<div class="row"><div class="grow"><div class="t">' + esc(j.role || j.company || "") + '</div>' +
+        '<div class="m">' + (j.role && j.company ? '<span>' + esc(j.company) + '</span>' : '') +
+        '<span>Interview ' + relDay(j.interview) + '</span>' +
+        '<span class="badge gold">' + ar(diffDays(today(), j.interview)) + ' days, no reply</span>' +
+        (j.followTaskId ? '<span class="badge">Reminder added</span>' : '') + '</div></div>' +
+        '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">A reply came</button></div>').join("") +
+      '<p class="hint" style="margin-top:9px">Seven days after an interview with no reply, the app puts a follow-up reminder in your list. It never sends anything by itself.</p>');
+  }
   h += card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
     jobsMetaLine() +
     '<div class="chips" style="margin-top:0">' +
@@ -1856,6 +1908,59 @@ function viewJobs() {
       '<label class="chip" style="cursor:pointer">Import a file<input type="file" id="jobsFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>' +
     '<p class="hint" style="margin-top:9px">It also reads plain lines as: company | role | link | date</p>');
   return h;
+}
+
+/* ================= wins: anything small, kept for a hard day ================= */
+function winsState() { if (!Array.isArray(S.wins)) S.wins = []; return S.wins; }
+function viewWins() {
+  const k = today(), w = winsState();
+  const todayWins = w.filter(x => x.date === k);
+  const week = []; for (let i = 6; i >= 0; i--) week.push(dkey(addDays(new Date(), -i)));
+  const last7 = w.filter(x => week.includes(x.date));
+
+  let h = card("Log something you did", todayWins.length ? ar(todayWins.length) + " today" : "",
+    '<div class="inline"><input type="text" id="winText" data-draft="win" placeholder="e.g. sent one application" value="' + esc(drafts.win) + '">' +
+      '<button class="btn small" data-act="addWin">Add</button></div>' +
+    '<div class="chips">' + ["Sent an application","Answered a hard message","Asked for help","Prayed on time","Went to the gym","Studied 20 minutes","Got up early"].map(s =>
+      '<button class="chip" data-act="quickWin" data-v="' + s + '">+ ' + s + '</button>').join("") + '</div>' +
+    '<p class="hint" style="margin-top:9px">Small counts. Nothing here is graded.</p>');
+
+  h += card("Today", todayWins.length ? ar(todayWins.length) : "",
+    todayWins.length ? todayWins.map(x =>
+      '<div class="row"><div class="grow"><div class="t">' + esc(x.text) + '</div></div>' +
+      '<button class="del" data-act="delWin" data-v="' + x.id + '" aria-label="Delete">✕</button></div>').join("")
+      : emptyState("check", "Nothing logged yet today. One line is enough."));
+
+  h += card("Last 7 days", ar(last7.length) + " logged",
+    last7.length ? week.slice().reverse().map(d => {
+      const xs = last7.filter(x => x.date === d);
+      return xs.length ? '<div class="block"><div class="m"><span class="badge mute">' + relDay(d) + '</span></div>' +
+        xs.map(x => '<div class="t" style="font-size:14px; margin-top:5px">' + esc(x.text) + '</div>').join("") + '</div>' : "";
+    }).join("")
+      : emptyState("target", "Nothing in the last seven days yet. Add the first one above."));
+
+  h += '<p class="hint" style="margin:2px 6px 0">On a hard day, open this tab and read it. It is the record of what you actually did.</p>';
+  return h;
+}
+
+/* ================= interviews: no reply after seven days ================= */
+const INTERVIEW_WAIT = 7;
+function interviewWaiting() {
+  return (S.jobs || []).filter(j => j.interview && !j.replied && diffDays(today(), j.interview) >= INTERVIEW_WAIT);
+}
+function syncInterviewReminders() {
+  let made = 0;
+  for (const j of (S.jobs || [])) {
+    if (!j.interview || j.replied) continue;
+    if (diffDays(today(), j.interview) < INTERVIEW_WAIT) continue;
+    if (j.followTaskId && (S.tasks || []).some(t => t.id === j.followTaskId)) continue;
+    const t = { id: uid(), text: "Follow up with " + (j.company || j.role || "them") + " — no reply since the interview", urgent: false, date: today(), time: "", done: false, fromJob: j.id };
+    S.tasks.push(t);
+    j.followTaskId = t.id;
+    made++;
+  }
+  if (made) save();
+  return made;
 }
 
 /* ================= reports ================= */
@@ -2385,13 +2490,16 @@ function render() {
     : tab === "english" ? viewEnglish()
     : tab === "problems" ? viewProblems()
     : tab === "weak" ? viewWeak()
+    : tab === "wins" ? viewWins()
     : tab === "needs" ? viewNeeds()
     : tab === "work" ? viewWork()
     : tab === "jobs" ? viewJobs()
     : tab === "follow" ? viewFollow()
     : tab === "add" ? viewAdd()
     : viewReports();
-  document.getElementById("tabs").innerHTML = TABS.map(t =>
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.className = "tabs" + (TABS.length > 10 ? " many" : "");
+  tabsEl.innerHTML = TABS.map(t =>
     '<button class="tab ' + (tab === t.id ? "on" : "") + '" data-act="tab" data-v="' + t.id + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' + t.icon + '</svg><span>' + t.label + '</span></button>').join("");
   const n = new Date();
@@ -2399,6 +2507,24 @@ function render() {
   document.getElementById("appName").textContent = APP_NAME;
   document.getElementById("mark").textContent = (APP_NAME.trim().charAt(0) || "R");
   document.title = APP_NAME;
+  paintDay();
+}
+/* the background and the top ribbon carry today, so opening the app shows him momentum
+   and not a scolding: pale at zero, warmer as the day fills, always the real number */
+function paintDay() {
+  const k = today(), rest = isRestDay(k);
+  const total = scheduledKeys(k).length || 1;
+  const pct = rest ? 0 : Math.max(0, Math.min(100, Math.round(habitsDone(k) / total * 100)));
+  try {
+    document.body.style.setProperty("--ga", (0.03 + pct / 100 * 0.26).toFixed(3));
+    document.body.style.setProperty("--gg", (0.01 + pct / 100 * 0.16).toFixed(3));
+  } catch (e) {}
+  const hz = document.getElementById("horizon");
+  if (hz) {
+    const i = hz.querySelector("i");
+    if (i) i.style.width = pct + "%";
+    hz.style.opacity = rest ? ".35" : "1";
+  }
 }
 
 /* ================= events ================= */
@@ -2752,7 +2878,40 @@ document.addEventListener("click", ev => {
       const j = S.jobs.find(x => x.id === v); if (!j) return;
       j.applied = !j.applied; save(); render(); return;
     }
-    case "delJob": S.jobs = S.jobs.filter(j => j.id !== v); save(); render(); return;
+    case "delJob": {
+      const gone = S.jobs.find(j => j.id === v);
+      if (gone && gone.followTaskId) S.tasks = S.tasks.filter(t => t.id !== gone.followTaskId);
+      S.jobs = S.jobs.filter(j => j.id !== v); save(); render(); return;
+    }
+    case "jobInterview": {
+      const j = S.jobs.find(x => x.id === v); if (!j) return;
+      j.interview = today(); j.replied = false; save();
+      syncInterviewReminders();
+      render(); toast("Noted. If nothing comes back in seven days, the app reminds you.");
+      return;
+    }
+    case "jobReply": {
+      const j = S.jobs.find(x => x.id === v); if (!j) return;
+      j.replied = true;
+      if (j.followTaskId) { S.tasks = S.tasks.filter(t => t.id !== j.followTaskId); j.followTaskId = null; }
+      save(); render(); toast("Good. The reminder is gone.");
+      return;
+    }
+    case "jobNoInterview": {
+      const j = S.jobs.find(x => x.id === v); if (!j) return;
+      j.interview = null; j.replied = false;
+      if (j.followTaskId) { S.tasks = S.tasks.filter(t => t.id !== j.followTaskId); j.followTaskId = null; }
+      save(); render(); return;
+    }
+    case "addWin": {
+      const text = (drafts.win || "").trim();
+      if (!text) { const t = document.getElementById("winText"); if (t) t.focus(); toast("Write it first"); return; }
+      winsState().push({ id: uid(), text: text, date: today() });
+      drafts.win = ""; save(); render(); toast("Logged");
+      return;
+    }
+    case "quickWin": winsState().push({ id: uid(), text: v, date: today() }); save(); render(); toast("Logged"); return;
+    case "delWin": S.wins = winsState().filter(x => x.id !== v); save(); render(); return;
     case "importJobs": {
       const el = document.getElementById("jobsJson");
       importJobs((el && el.value) || "");
@@ -2880,6 +3039,7 @@ function startVoice() {
 /* ================= boot ================= */
 load();
 syncGoals();
+syncInterviewReminders();
 render();
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   /* the very first claim on a fresh page is the current build, so skip it; every later takeover reloads once */
@@ -2911,11 +3071,11 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 setTimeout(checkDue, 900);
 setTimeout(function () { ntfySweep(false); }, 1600);
 setTimeout(function () { eodSync(false).then(function () { save(); render(); }); }, 2600);
-setTimeout(function () { jobsSync().then(function () { save(); render(); }); }, 3400);
+setTimeout(function () { jobsSync().then(function () { syncInterviewReminders(); save(); render(); }); }, 3400);
 setInterval(checkDue, 30000);
 docLoad();
 
 </script>
 <div id="printSheet"></div>
 </body>
-</html>
+  </html>
