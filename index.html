@@ -226,6 +226,12 @@
   /* my documents */
   .docrow{display:flex; align-items:center; gap:8px; margin-top:10px}
   .docacts{display:flex; gap:6px; justify-content:flex-end; margin-top:6px}
+  .docview{position:fixed; inset:0; z-index:70; background:#fff; display:flex; flex-direction:column}
+  .docview-h{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid rgba(0,0,0,.08)}
+  .docview-b{display:flex; gap:6px}
+  .docview-body{flex:1; position:relative; display:flex; min-height:0}
+  .docview-body iframe{flex:1; width:100%; height:100%; border:0}
+  .docview-body .hint{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0}
   .docbtn{display:flex; align-items:center; gap:10px; padding:13px 14px; border-radius:14px; text-decoration:none; color:inherit; flex:1; min-width:0;
           background:var(--accent-soft); border:1px solid rgba(14,107,83,.18); text-align:start; font:inherit; cursor:pointer}
   .docbtn .dt{flex:1; min-width:0}
@@ -1350,20 +1356,46 @@ async function docLoad() {
   docsReady = true;
   if (tab === "jobs") render();
 }
-async function docOpen(key, save) {
+let docViewUrl = null;
+function docClose() {
+  const o = document.getElementById("docView");
+  if (o) o.remove();
+  if (docViewUrl) { const u = docViewUrl; docViewUrl = null; setTimeout(() => URL.revokeObjectURL(u), 800); }
+}
+function docSaveFile(key, url) {
+  const d = DOCS[key] || {};
+  const a = document.createElement("a");
+  a.href = url; a.download = d.name || DOC_META[key].name;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Saved to your downloads");
+}
+function docView(key) {
   const d = DOCS[key];
   if (!d) { toast("Add the document first"); return; }
+  let url;
+  try { url = URL.createObjectURL(dataUrlToBlob(d.dataUrl)); } catch (e) { toast("The document did not open. Try again."); return; }
+  docClose();
+  docViewUrl = url;
+  const el = document.createElement("div");
+  el.id = "docView";
+  el.className = "docview";
+  el.innerHTML = '<div class="docview-h"><b>' + esc(DOC_META[key].title) + '</b>' +
+    '<span class="docview-b"><button class="chip tiny" id="docDl">Save a copy</button>' +
+    '<button class="chip tiny" id="docX">Close</button></span></div>' +
+    '<div class="docview-body"><p class="hint" id="docWait">Opening the document…</p>' +
+    '<iframe id="docFrame" title="' + esc(DOC_META[key].title) + '" src="' + url + '"></iframe></div>';
+  document.body.appendChild(el);
+  const fr = el.querySelector("#docFrame");
+  fr.addEventListener("load", () => { const w = el.querySelector("#docWait"); if (w) w.remove(); });
+  el.querySelector("#docX").addEventListener("click", docClose);
+  el.querySelector("#docDl").addEventListener("click", () => docSaveFile(key, url));
+}
+async function docOpen(key, save) {
+  if (!DOCS[key]) { toast("Add the document first"); return; }
+  if (!save) { docView(key); return; }
   try {
-    const url = URL.createObjectURL(dataUrlToBlob(d.dataUrl));
-    if (save) {
-      const a = document.createElement("a");
-      a.href = url; a.download = d.name || DOC_META[key].name;
-      document.body.appendChild(a); a.click(); a.remove();
-      toast("Saved to your downloads");
-    } else {
-      const w = window.open(url, "_blank");
-      if (!w) toast("Allow pop-ups to open it");
-    }
+    const url = URL.createObjectURL(dataUrlToBlob(DOCS[key].dataUrl));
+    docSaveFile(key, url);
     setTimeout(() => URL.revokeObjectURL(url), 180000);
   } catch (e) { toast("The document did not open. Try again."); }
 }
