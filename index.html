@@ -355,6 +355,16 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 .seg button.on{background:var(--accent); color:#fff}
 .tabs .tab-add svg{width:30px; height:30px; padding:4px; border-radius:999px; background:var(--accent); color:#fff; stroke:#fff}
 .tabs .tab-add.on svg{background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+.calrow{display:flex; gap:10px; padding:11px 2px; border-top:1px solid var(--line); align-items:flex-start}
+.calrow:first-child{border-top:0}
+.caltime{min-width:54px; font-size:11.5px; font-weight:800; color:var(--muted); padding-top:3px}
+.caltime.set{color:var(--ink)}
+.calcat{font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px; border:0; letter-spacing:.02em}
+.cat-Personal{background:var(--accent-soft); color:var(--accent)}
+.cat-Work{background:var(--career-soft); color:var(--career)}
+.cat-Learning{background:var(--gold-soft); color:var(--gold)}
+.caldesc{font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45}
+.caladd{background:none; border:0; padding:0; color:var(--accent); font-size:12px; font-weight:700}
 </style>
 </head>
 <body>
@@ -641,7 +651,7 @@ return "Ten minutes on this, then write what happened";
 }
 
 /* ================= ui state ================= */
-const PLACE_TABS = ["today","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
+const PLACE_TABS = ["today","cal","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
 function navKind() {
 try {
 const e = performance.getEntriesByType("navigation")[0];
@@ -697,7 +707,7 @@ const NAV_ITEMS = [
 { id: "more",   label: "More" }
 ];
 function navGroup() {
-if (tab === "today") return "today";
+if (tab === "today" || tab === "cal") return "today";
 if (tab === "follow") return "follow";
 if (tab === "add") return "add";
 if (tab === "more" || tab === "problems" || tab === "needs" || tab === "reports" || tab === "chat") return "more";
@@ -715,6 +725,51 @@ return '<button class="tab ' + (g === n.id ? "on" : "") + '" data-act="nav" data
 '<svg viewBox="0 0 24 24" aria-hidden="true">' + NAV_ICON[n.id] + '</svg><span>' + n.label + '</span></button>';
 }).join("");
 }
+/* ================= calendar ================= */
+const CATS = ["Personal","Work","Learning"];
+function catOf(t) { if (t.cat && CATS.indexOf(t.cat) >= 0) return t.cat; return t.meeting ? "Work" : "Personal"; }
+function calItems() {
+const k = today(), out = [];
+openTasks().filter(t => (t.date || k) === k).forEach(function (t) {
+const m = [];
+if (t.deadline) m.push("Deadline " + relDay(t.deadline));
+if (t.meeting) m.push("Meeting");
+out.push({ id:t.id, kind:"task", time:t.time || "", cat:catOf(t), title:t.text, desc:t.desc || "", done:!!t.done, meta:m.join(" \u00b7 ") });
+});
+followState().forEach(function (f) {
+if (!f.next || f.next > k) return;
+out.push({ id:f.id, kind:"follow", time:"", cat:"Work", title:f.note || "Follow-up", desc:f.company ? "With " + f.company : "Follow-up saved in the app", done:false, meta:"Follow-up" });
+});
+if (isLearningDay(k)) out.push({ id:"learning", kind:"learn", time:"", cat:"Learning", title:"Learning session", desc:"15 to 20 minutes on the current course", done:!!(S.checklist[k] || {}).learning, meta:"Daily" });
+return out.sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+}
+function calRow(x) {
+const badge = x.kind === "task"
+? '<button class="calcat cat-' + x.cat + '" data-act="calCat" data-v="' + x.id + '">' + x.cat + '</button>'
+: '<span class="calcat cat-' + x.cat + '">' + x.cat + '</span>';
+return '<div class="calrow">' +
+'<div class="caltime ' + (x.time ? "set" : "") + '">' + (x.time ? fmtTime(x.time) : "Anytime") + '</div>' +
+'<div class="grow">' +
+'<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">' + badge +
+'<span style="font-weight:700; font-size:14.5px; color:var(--ink)' + (x.done ? "; text-decoration:line-through; opacity:.55" : "") + '">' + esc(x.title) + '</span>' +
+(x.meta ? '<span class="badge mute">' + x.meta + '</span>' : '') + '</div>' +
+'<div class="caldesc">' + (x.desc ? esc(x.desc) : (x.kind === "task" ? '<button class="caladd" data-act="calNote" data-v="' + x.id + '">Add a description</button>' : "")) + '</div>' +
+(calNote === x.id ? '<div style="display:flex; gap:6px; margin-top:7px"><input id="calNoteIn" placeholder="What is this about?" style="flex:1"><button class="btn small" data-act="calNoteSave" data-v="' + x.id + '">Save</button></div>' : '') +
+'</div>' +
+(x.kind === "task" ? '<button class="tick ' + (x.done ? "on" : "") + '" data-act="task" data-v="' + x.id + '" aria-label="Done">\u2713</button>' : '') +
+'</div>';
+}
+function viewCal() {
+const k = today(), items = calItems();
+const timed = items.filter(x => x.time), anytime = items.filter(x => !x.time);
+let h = '<section class="card"><div class="card-h"><h2>Calendar</h2><span class="count">' + ar(items.length) + '</span></div>' +
+'<p class="hint" style="margin:0 0 4px">' + esc(fmtDate(k, true)) + ' \u00b7 tap a type to change it</p>';
+h += timed.map(calRow).join("");
+if (anytime.length) h += '<div style="font-size:12px; font-weight:800; color:var(--muted); margin:14px 0 0">No set time</div>' + anytime.map(calRow).join("");
+if (!items.length) h += '<p class="hint">Nothing on today yet. Add a task from the + button and it shows here.</p>';
+h += '</section>';
+return h;
+}
 function viewMore() {
 const row = function (id, title, hint) {
 return '<button class="block" style="width:100%; text-align:left; display:block; background:none; border:0; border-top:1px solid var(--line); padding:14px 2px" data-act="nav2" data-v="' + id + '">' +
@@ -722,6 +777,7 @@ return '<button class="block" style="width:100%; text-align:left; display:block;
 '<div style="font-size:12.5px; color:var(--muted); margin-top:2px">' + hint + '</div></button>';
 };
 return card("More", "",
+row("cal", "Calendar", "Every task for today, with its type") +
 row("problems", "Problems", "The fixes in progress") +
 row("needs", "Needs", "What you need") +
 row("reports", "Reports", "The report and PDF") +
@@ -1325,6 +1381,7 @@ const fbToday = S.feedback.find(f => f.date === k);
 let h = "";
 
 h += heroCard(done);
+h += '<div class="chips" style="margin:0 0 10px"><button class="chip tiny" data-act="nav" data-v="cal">Calendar \u00b7 today\u2019s tasks</button></div>';
 if (!isRestDay(k)) h += remindersCard();
 if (!isRestDay(k)) h += pushCard();
 
@@ -2162,6 +2219,7 @@ let workTab = "work";
 try { workTab = localStorage.getItem("rashad.workTab") || "work"; } catch (e) {}
 let planMeetingNew = false;
 let planDraft = { text:"", time:"", deadline:"" };
+let calNote = "";
 function planTasks() {
 return S.tasks.filter(function (t) { return (t.date || today()) === today() && !t.done; })
 .sort(function (a, b) { return String(a.time || "99:99").localeCompare(String(b.time || "99:99")); });
@@ -2187,14 +2245,14 @@ return '<div class="block">' +
 function planView() {
 const list = planTasks();
 let h = card("Daily Plan", ar(list.length),
-'<p class="hint">يومك بالساعات: الوقت، والديدلاين، والميتينج لو البند اجتماع.</p>' +
+'<p class="hint" dir="rtl" style="text-align:right;margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">رتّب يومك بالساعة، الموعد النهائي، أو الميتينج</p>' +
 (list.length ? list.map(planRow).join("") : '<p class="hint" style="margin-top:0">Nothing on today yet. Add the first item below.</p>'));
 h += card("Add to today", "",
 '<div class="field"><label>What</label><input type="text" id="planText" value="' + esc(planDraft.text) + '" placeholder="What needs doing"></div>' +
 '<div class="field"><label>Time</label><input type="time" id="planTime" value="' + esc(planDraft.time) + '"></div>' +
 '<div class="field"><label>Deadline</label><input type="text" id="planDeadline" value="' + esc(planDraft.deadline) + '" placeholder="Deadline, or leave it empty"></div>' +
 '<div class="chips"><button class="chip tiny ' + (planMeetingNew ? "on" : "") + '" data-act="planMeetingNew">' + (planMeetingNew ? "Meeting" : "Mark as a meeting") + '</button></div>' +
-'<div class="chips" style="margin-top:12px"><button class="btn small" data-act="planAdd">Add it</button></div>');
+'<div class="chips" style="margin-top:8px"><button class="btn small" data-act="planAdd">Add it</button></div>');
 return h;
 }
 function viewWork() {
@@ -3661,6 +3719,7 @@ return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
 function render() {
 const el = document.getElementById("view");
 el.innerHTML = tab === "today" ? viewToday()
+: tab === "cal" ? viewCal()
 : tab === "courses" ? viewCourses()
 : tab === "problems" ? viewProblems()
 : tab === "weak" ? viewWeak()
@@ -3763,6 +3822,17 @@ planMeetingNew = !planMeetingNew; render(); return;
 }
 case "planDone":
 { const t = findTask(v); if (t) { t.done = true; save(); render(); toast("Done"); } return; }
+case "calCat": {
+const t = S.tasks.find(x => x.id === v);
+if (t) { const i = CATS.indexOf(catOf(t)); t.cat = CATS[(i + 1) % 3]; save(); render(); toast("Moved to " + t.cat); }
+return;
+}
+case "calNote": { calNote = v; render(); const el = document.getElementById("calNoteIn"); if (el) el.focus(); return; }
+case "calNoteSave": {
+const t = S.tasks.find(x => x.id === v), el = document.getElementById("calNoteIn");
+if (t && el) { t.desc = el.value.trim(); save(); }
+calNote = ""; render(); return;
+}
 case "planAdd": {
 const tx = document.getElementById("planText");
 const text = ((tx && tx.value) || "").trim();
