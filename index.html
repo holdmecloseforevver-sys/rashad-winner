@@ -71,6 +71,14 @@
   .tabs.many .tab{padding:9px 1px 7px}
   .tabs.many .tab span{font-size:10px; letter-spacing:0}
   .tabs.many .tab svg{width:26px; height:26px}
+  .recwrap{display:flex; align-items:center; gap:14px; margin-top:4px}
+  .recbtn{width:64px; height:64px; border-radius:50%; border:0; cursor:pointer; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; background:var(--accent-soft);
+    box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); transition:background .2s ease}
+  .recbtn .dot{width:22px; height:22px; border-radius:50%; background:var(--warn)}
+  .recbtn.on{background:color-mix(in srgb, var(--warn) 16%, var(--card)); box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--warn) 45%, transparent)}
+  .recbtn.on .sq{width:20px; height:20px; border-radius:5px; background:var(--warn)}
+  .recmeta{font-size:13px; color:var(--ink2); font-weight:600}
   /* ---------------- header ---------------- */
   .top{padding:20px 0 6px; display:flex; align-items:center; gap:11px}
   .mark{
@@ -2195,7 +2203,8 @@ function draftReplies(what, said) {
 function viewChat() {
   const list = chatEntries();
   const latest = list.length ? list[0] : null;
-  let h = card("Daily Chat", list.length ? ar(list.length) + " saved" : "",
+  let h = recCard();
+  h += card("Daily Chat", list.length ? ar(list.length) + " saved" : "",
     '<p class="hint">اكتب اللي حصل وكلامه، وهيطلعلك ردود تقدر تبعتها. مفيش حد بيشوف ده، وكل حاجة بتتحفظ على تليفونك.</p>' +
     '<div class="field"><label>اللي حصل</label><textarea data-draft="chatWhat" rows="3" dir="auto" placeholder="اكتب الموقف بسرعة، حصل امتى ومع مين">' + esc(drafts.chatWhat || "") + '</textarea></div>' +
     '<div class="field"><label>هو قال إيه</label><textarea data-draft="chatSaid" rows="2" dir="auto" placeholder="كلامه زي ما قاله">' + esc(drafts.chatSaid || "") + '</textarea></div>' +
@@ -2222,6 +2231,100 @@ function viewChat() {
         '<button class="chip tiny" data-act="delChat" data-v="' + e.id + '">Delete</button></div></details>').join(""));
   }
   return h;
+}
+/* ================= Daily Chat: record it ================= */
+/* He would rather speak than type. The recording stays on the phone: it is
+   shared through the phone's own share sheet, file and all, which is how a
+   recorded file can reach Nour without a server. Nothing is uploaded here. */
+let rec = { mr:null, stream:null, chunks:[], blob:null, url:"", started:0, timer:null, secs:0, err:"" };
+function recMime() {
+  const c = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+  for (let i = 0; i < c.length; i++) {
+    try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {}
+  }
+  return "";
+}
+function recExt() {
+  const t = (rec.blob && rec.blob.type) || "";
+  if (t.indexOf("mp4") >= 0 || t.indexOf("aac") >= 0) return "m4a";
+  if (t.indexOf("ogg") >= 0) return "ogg";
+  return "webm";
+}
+function recName() { return "daily-chat-" + today() + "." + recExt(); }
+function recLabel() {
+  if (rec.mr) return "Recording";
+  if (!rec.blob) return "Tap to record";
+  const s = rec.secs || 0;
+  return "Ready · " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " · " + Math.round(rec.blob.size / 1024) + " KB";
+}
+async function startRec() {
+  rec.err = "";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    rec.err = "المتصفح ده مش بيسجل صوت. افتح التطبيق من كروم أو سفاري على التليفون.";
+    render(); return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = recMime();
+    const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    rec.chunks = []; rec.started = Date.now(); rec.mr = mr; rec.stream = stream;
+    mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    mr.onstop = function () {
+      const type = mr.mimeType || mime || "audio/webm";
+      rec.blob = new Blob(rec.chunks, { type: type });
+      rec.secs = Math.max(1, Math.round((Date.now() - rec.started) / 1000));
+      if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) {} }
+      rec.url = URL.createObjectURL(rec.blob);
+      rec.mr = null;
+      if (rec.stream) { rec.stream.getTracks().forEach(t => t.stop()); rec.stream = null; }
+      if (rec.timer) { clearInterval(rec.timer); rec.timer = null; }
+      render();
+    };
+    mr.start();
+    render();
+    rec.timer = setInterval(function () {
+      const el = document.getElementById("recTime");
+      if (el) { const s = Math.floor((Date.now() - rec.started) / 1000); el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    }, 500);
+  } catch (e) {
+    rec.err = (e && (e.name === "NotAllowedError" || e.name === "SecurityError"))
+      ? "الميكروفون مقفول. افتحه للتطبيق من إعدادات المتصفح وجرب تاني."
+      : "مش لاقي ميكروفون شغال. جرب من التليفون.";
+    render();
+  }
+}
+function stopRec() { try { if (rec.mr && rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) {} }
+function redoRec() {
+  if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) {} }
+  rec.blob = null; rec.url = ""; rec.chunks = []; rec.secs = 0; rec.err = "";
+  render();
+}
+async function shareRec() {
+  if (!rec.blob) return;
+  const file = new File([rec.blob], recName(), { type: rec.blob.type || "audio/webm" });
+  const data = { files: [file], title: "Daily Chat" };
+  if (navigator.canShare && navigator.canShare(data) && navigator.share) {
+    try { await navigator.share(data); toast("اتفتحت المشاركة"); }
+    catch (e) { if (e && e.name !== "AbortError") toast("المشاركة اتقفلت، جرب Save the file"); }
+    return;
+  }
+  toast("المشاركة مش متاحة هنا. استخدم Save the file");
+}
+function recCard() {
+  const on = !!rec.mr;
+  return card("Record it", on ? "Recording" : "",
+    '<p class="hint">دوس سجّل، اتكلم براحتك، ووقف. تسمعه وتعيده، وبعدين تبعته لنور على واتساب.</p>' +
+    '<div class="recwrap">' +
+      '<button class="recbtn' + (on ? " on" : "") + '" data-act="' + (on ? "recStop" : "recStart") + '" aria-label="' + (on ? "Stop recording" : "Start recording") + '">' +
+        (on ? '<span class="sq"></span>' : '<span class="dot"></span>') + '</button>' +
+      '<div class="recmeta">' + (on ? 'Recording · <span id="recTime">0:00</span>' : esc(recLabel())) + '</div>' +
+    '</div>' +
+    (rec.url ? '<audio controls src="' + esc(rec.url) + '" style="width:100%; margin-top:10px"></audio>' : '') +
+    (rec.blob ? '<div class="chips" style="margin-top:10px">' +
+      '<button class="btn small" data-act="recShare">ابعت لنور على واتساب</button>' +
+      '<a class="chip tiny" download="' + esc(recName()) + '" href="' + esc(rec.url) + '">Save the file</a>' +
+      '<button class="chip tiny" data-act="recRedo">سجّل تاني</button></div>' : '') +
+    (rec.err ? '<p class="hint" style="color:var(--warn)">' + esc(rec.err) + '</p>' : ''));
 }
 function prepCard() {
   const list = prepState(), ans = answersState();
@@ -3477,6 +3580,10 @@ document.addEventListener("click", ev => {
       answersState().push({ id: uid(), label: label || "A line", text: text, group: corp ? "corp" : undefined });
       save(); render(); toast("Saved"); return;
     }
+    case "recStart": startRec(); return;
+    case "recStop": stopRec(); return;
+    case "recRedo": redoRec(); return;
+    case "recShare": shareRec(); return;
     case "draftChat": {
       const w = (drafts.chatWhat || "").trim(), s = (drafts.chatSaid || "").trim();
       if (!w) { toast("اكتب اللي حصل الأول"); return; }
@@ -3721,4 +3828,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-                      </html>
+</html>
