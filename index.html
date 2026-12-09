@@ -2032,7 +2032,7 @@ function viewJobs() {
    are marked, with an empty answer. */
 const DRILL_ANSWERS = [
   { label: "Tell me about yourself, and why you fit this role",
-    text: "Senior sales and partnerships professional, [X] years in consumer finance and fintech. I built merchant acquisition from zero, closing large merchants through my network. That's exactly this role." },
+    text: "Senior sales and partnerships professional with 8+ years in consumer finance and fintech. I built merchant acquisition from zero, closing large merchants through my network. That's exactly this role." },
   { label: "Tell me about a large merchant deal you closed yourself. Situation, what you did, the result in numbers",
     text: "I signed Dream 2000 before launch: basket target from 20K to 50-60K EGP, take rate negotiated from 5% to 4%. There is no volume yet because we had not launched, but the base is set. I also work group-level, like Elaraby Group, then expand across its branches." },
   { label: "Why Lucid, and what do you know about the company? - needs your line",
@@ -2051,18 +2051,31 @@ const DRILL_ANSWERS = [
     text: "I've left. It was a short stint and not the right fit for what I do best, which is merchant acquisition and partnerships." }
 ];
 const SEED_ANSWERS = [
-  { label: "My title line", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth. (draft, put it in your own words)" },
-  { label: "Why I left Klivvr", text: "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day. (draft, put it in your own words)" }
+  { label: "My title line - draft, put it in your own words", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth." },
+  { label: "Why I left Klivvr - draft, put it in your own words", text: "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day." }
 ];
 function answersState() {
   if (!Array.isArray(S.answers)) S.answers = [];
   if (!S.answerFix1) {
     S.answers.forEach(function (a) {
       if (a && typeof a.text === "string" && a.text.indexOf("In the first two months the company flow was low") >= 0) {
-        a.text = "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day. (draft, put it in your own words)";
+        a.text = "I joined Klivvr in August 2026. The role and the company were not the right fit for me, and it ended during the probation period. I handed my work over before my last day.";
+        if (typeof a.label === "string" && a.label.indexOf("draft") < 0) a.label = a.label + " - draft, put it in your own words";
       }
     });
     S.answerFix1 = true;
+    save();
+  }
+  if (!S.answerFix2) {
+    S.answers.forEach(function (a) {
+      if (!a || typeof a.text !== "string") return;
+      if (a.text.indexOf("[X] years") >= 0) a.text = a.text.replace("[X] years", "8+ years");
+      if (a.text.indexOf(" (draft, put it in your own words)") >= 0) {
+        a.text = a.text.replace(" (draft, put it in your own words)", "");
+        if (typeof a.label === "string" && a.label.indexOf("draft") < 0) a.label = a.label + " - draft, put it in your own words";
+      }
+    });
+    S.answerFix2 = true;
     save();
   }
   if (!S.drillSeeded) {
