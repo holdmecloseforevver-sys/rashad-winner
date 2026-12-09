@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Rashad Winner",
+  "short_name": "Rashad Winner",
+  "description": "مساعدي الشخصي: اليوم، التشيك ليست، فيدباك آخر اليوم، المشاكل، نقاط الضعف، محتاج، والتقارير",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F2F5F3",
+  "theme_color": "#0E6B53",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
