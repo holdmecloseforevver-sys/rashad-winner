@@ -627,7 +627,7 @@ let solvedPick = "partly";
 const TABS = [
   { id:"today",    label:"Today",       icon:'<path d="M3 10.4 12 3l9 7.4"/><path d="M5.5 9.6V21h13V9.6"/><path d="M10 21v-5h4v5"/>' },
   { id:"follow",   label:"Follow",      icon:'<path d="M4 6.5h11"/><path d="M4 12h8"/><path d="M4 17.5h5"/><path d="M16.5 13.5l2.6 2.6-2.6 2.6"/><path d="M19.1 16.1H12"/>' },
-  { id:"english",  label:"English",     icon:'<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4c2.7 2.7 2.7 14.5 0 17.2"/><path d="M12 3.4c-2.7 2.7-2.7 14.5 0 17.2"/>' },
+  { id:"courses",  label:"Courses",     icon:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M8.5 7.5h7"/>' },
   { id:"problems", label:"Problems",     icon:'<path d="M12 3.5 2.8 20h18.4L12 3.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/>' },
   { id:"weak",     label:"Weak",  icon:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9"/>' },
   { id:"wins",     label:"Wins",        icon:'<path d="M8 4h8v4.6a4 4 0 0 1-8 0V4Z"/><path d="M8 5.6H5.4v1.3A3.1 3.1 0 0 0 8.5 10"/><path d="M16 5.6h2.6v1.3a3.1 3.1 0 0 1-3.1 3.1"/><path d="M12 12.6V16"/><path d="M8.6 20h6.8"/><path d="M9.8 16.6h4.4L15 20H9l.8-3.4Z"/>' },
@@ -1282,6 +1282,62 @@ function courseRow(c) {
     '<span class="m"><span class="badge mute">' + esc(c.src) + '</span><span class="badge gold">' + esc(c.len) + '</span></span>' +
     '<span class="cv">' + esc(c.covers) + '</span></span>' +
     '<span class="go">Open</span></a>';
+}
+/* ================= Courses ================= */
+/* The English tab grew into Courses: English is the first course, everything it
+   did is inside it untouched, and any course he adds gets its own space. */
+let courseOpen = null;
+function courseState() {
+  if (!Array.isArray(S.courses)) S.courses = [];
+  if (!S.coursesSeeded) {
+    if (!S.courses.some(c => c.id === "c-english")) {
+      S.courses.unshift({ id:"c-english", name:"Business English", note:"The half hour a day, with the courses and the tick inside.", fixed:"english", lessons:[] });
+    }
+    if (!S.courses.some(c => c.id === "c-product")) {
+      S.courses.push({ id:"c-product", name:"The product course", note:"", lessons:[] });
+    }
+    S.coursesSeeded = true;
+    save();
+  }
+  return S.courses;
+}
+function courseSpace(c) {
+  let h = card("Course", "",
+    '<div class="field"><label>Name</label><input type="text" data-course="' + c.id + ':name" value="' + esc(c.name) + '"></div>' +
+    '<div class="field"><label>What it is</label><textarea data-course="' + c.id + ':note" rows="2" placeholder="One line about this course">' + esc(c.note || "") + '</textarea></div>' +
+    (c.fixed ? '' : '<div class="chips"><button class="chip tiny" data-act="delCourse" data-v="' + c.id + '">Delete this course</button></div>'));
+  h += card("Lessons", ar(c.lessons.length),
+    (c.lessons.length ? c.lessons.map(l =>
+      '<div class="row"><div class="grow"><div class="t">' + esc(l.title) + '</div>' +
+        (l.link ? '<div class="m"><a href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer">Open the lesson</a></div>' : '') +
+      '</div><button class="chip tiny" data-act="delLesson" data-v="' + c.id + ':' + l.id + '">Remove</button></div>').join("")
+      : emptyState("note", "No lessons yet. Add the first one below.")) +
+    '<div class="field"><label>Lesson</label><input type="text" id="lessonTitle" placeholder="Lesson or module name"></div>' +
+    '<div class="field"><input type="text" id="lessonLink" placeholder="Link, if there is one"></div>' +
+    '<div class="chips"><button class="btn small" data-act="addLesson" data-v="' + c.id + '">Add it</button></div>');
+  return h;
+}
+function viewCourses() {
+  const list = courseState();
+  if (courseOpen) {
+    const c = list.find(x => x.id === courseOpen);
+    if (c) {
+      const back = '<div class="chips" style="margin:0 0 10px"><button class="chip tiny" data-act="courseBack">\u2190 All courses</button></div>';
+      if (c.fixed === "english") return back + viewEnglish();
+      return back + courseSpace(c);
+    }
+    courseOpen = null;
+  }
+  let h = card("Courses", ar(list.length),
+    '<p class="hint">كل كورس له مساحته. افتح اللي بتشتغل عليه دلوقتي.</p>' +
+    list.map(c =>
+      '<div class="row"><div class="grow"><div class="t">' + esc(c.name) + '</div>' +
+        '<div class="m"><span>' + (c.fixed === "english" ? "The half hour a day, as it is" : ar(c.lessons.length) + " lessons") + '</span></div>' +
+      '</div><button class="chip tiny" data-act="openCourse" data-v="' + c.id + '">Open</button></div>').join(""));
+  h += card("Add a course", "",
+    '<div class="field"><label>Course name</label><input type="text" id="courseName" placeholder="e.g. The product course"></div>' +
+    '<div class="chips"><button class="btn small" data-act="addCourse">Add it</button></div>');
+  return h;
 }
 function viewEnglish() {
   const e = englishState(), on = englishOn(today()), c = checkOf(today());
@@ -3138,7 +3194,7 @@ function dayReport(k) {
 function render() {
   const el = document.getElementById("view");
   el.innerHTML = tab === "today" ? viewToday()
-    : tab === "english" ? viewEnglish()
+    : tab === "courses" ? viewCourses()
     : tab === "problems" ? viewProblems()
     : tab === "weak" ? viewWeak()
     : tab === "wins" ? viewWins()
@@ -3580,6 +3636,31 @@ document.addEventListener("click", ev => {
       answersState().push({ id: uid(), label: label || "A line", text: text, group: corp ? "corp" : undefined });
       save(); render(); toast("Saved"); return;
     }
+    case "openCourse": courseOpen = v; render(); return;
+    case "courseBack": courseOpen = null; render(); return;
+    case "addCourse": {
+      const el = document.getElementById("courseName");
+      const name = ((el && el.value) || "").trim();
+      if (!name) { if (el) el.focus(); toast("اكتب اسم الكورس"); return; }
+      courseState().push({ id: uid(), name: name, note: "", lessons: [] });
+      save(); render(); toast("اتضاف"); return;
+    }
+    case "delCourse": S.courses = courseState().filter(x => x.id !== v || x.fixed); save(); courseOpen = null; render(); return;
+    case "addLesson": {
+      const c = courseState().find(x => x.id === v);
+      if (!c) return;
+      const t = document.getElementById("lessonTitle"), l = document.getElementById("lessonLink");
+      const title = ((t && t.value) || "").trim(), link = ((l && l.value) || "").trim();
+      if (!title) { if (t) t.focus(); toast("اكتب اسم الدرس"); return; }
+      c.lessons.push({ id: uid(), title: title, link: link });
+      save(); render(); toast("اتضاف"); return;
+    }
+    case "delLesson": {
+      const bits = String(v).split(":");
+      const c = courseState().find(x => x.id === bits[0]);
+      if (c) { c.lessons = c.lessons.filter(x => x.id !== bits[1]); save(); render(); }
+      return;
+    }
     case "recStart": startRec(); return;
     case "recStop": stopRec(); return;
     case "recRedo": redoRec(); return;
@@ -3707,6 +3788,13 @@ document.addEventListener("input", ev => {
     if (e) { e.opts[parseInt(parts[1], 10) || 0] = op.value; save(); }
     return;
   }
+  const cr = ev.target.closest("[data-course]");
+  if (cr) {
+    const parts = cr.dataset.course.split(":");
+    const c = courseState().find(x => x.id === parts[0]);
+    if (c) { c[parts[1]] = cr.value; save(); }
+    return;
+  }
   const p = ev.target.closest("[data-prep]");
   if (p) {
     const parts = p.dataset.prep.split(":");
@@ -3828,4 +3916,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-</html>
+    </html>
