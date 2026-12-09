@@ -1089,9 +1089,64 @@ if ((S.learningOverride || {})[k]) return true;
 return (S.learningDays || []).includes(parseKey(k).getDay());
 }
 function isRestDay(k) { return parseKey(k).getDay() === REST_DAY; }
+function dailyCustom(){ if (!Array.isArray(S.dailyCustom)) S.dailyCustom = []; return S.dailyCustom; }
+function dailyRemoved(){ if (!Array.isArray(S.dailyRemoved)) S.dailyRemoved = []; return S.dailyRemoved; }
+function dailyRename(){ if (!S.dailyRename || typeof S.dailyRename !== "object") S.dailyRename = {}; return S.dailyRename; }
+function dailyAllKeys(){
+const base = DAILY.filter(function(k){ return dailyRemoved().indexOf(k) < 0; });
+return base.concat(dailyCustom().map(function(x){ return "c:" + x.id; }));
+}
+function dailyLabel(k){
+if (String(k).indexOf("c:") === 0) {
+const it = dailyCustom().filter(function(x){ return "c:" + x.id === String(k); })[0];
+return it ? it.label : "";
+}
+const h = HABITS.filter(function(x){ return x.k === k; })[0];
+return dailyRename()[k] || (h ? h.label : k);
+}
+function dailyHint(k){
+const h = HABITS.filter(function(x){ return x.k === k; })[0];
+return h ? h.hint : "";
+}
+let dailyEditKey = "";
+window.dailyEdit = function(k){ dailyEditKey = String(k); render(); };
+window.dailyCancel = function(){ dailyEditKey = ""; render(); };
+window.dailySave = function(k){
+const el = document.getElementById("dlName");
+const v = el ? String(el.value).trim() : "";
+if (!v) { toast("اكتب اسم البند الأول"); return; }
+if (k === "new") dailyCustom().push({ id: "d" + Date.now(), label: v });
+else if (String(k).indexOf("c:") === 0) {
+const it = dailyCustom().filter(function(x){ return "c:" + x.id === String(k); })[0];
+if (it) it.label = v;
+} else dailyRename()[k] = v;
+dailyEditKey = ""; save(); render(); toast("اتحفظ");
+};
+window.dailyDel = function(k){
+if (!confirm("تمسح البند ده من يومك؟")) return;
+if (String(k).indexOf("c:") === 0) {
+const id = String(k).slice(2);
+S.dailyCustom = dailyCustom().filter(function(x){ return x.id !== id; });
+} else {
+if (dailyRemoved().indexOf(k) < 0) dailyRemoved().push(k);
+delete dailyRename()[k];
+}
+dailyEditKey = ""; save(); render(); toast("اتشال");
+};
+function dailyEditor(k, val, placeholder){
+return '<div class="field"><input id="dlName" dir="auto" value="'+esc(val || "")+'" placeholder="'+esc(placeholder || "اسم البند")+'"></div>'+
+'<div class="chips"><button class="chip tiny" onclick="dailySave(\''+esc(k)+'\')">حفظ</button>'+
+'<button class="chip tiny" onclick="dailyCancel()">إلغاء</button></div>';
+}
+function dailyChips(k){
+return '<div class="exchips" style="padding-inline-start:0;margin-top:0">'+
+'<button class="chip tiny" onclick="dailyEdit(\''+esc(k)+'\')">تعديل</button>'+
+'<button class="chip tiny" onclick="dailyDel(\''+esc(k)+'\')">مسح</button></div>'+
+(dailyEditKey === String(k) ? dailyEditor(k, dailyLabel(k)) : "");
+}
 function scheduledKeys(k) {
 if (isRestDay(k)) return [];
-const out = DAILY.concat(isLearningDay(k) ? ["learning"] : []);
+const out = dailyAllKeys().concat(isLearningDay(k) ? ["learning"] : []);
 return englishOn(k) ? out.concat(["english"]) : out;
 }
 function habitsDone(k) { const c = S.checklist[k] || {}; return scheduledKeys(k).filter(x => c[x]).length; }
@@ -1249,8 +1304,9 @@ return card("Prayer", ar(d.length) + "/5",
 '<p class="hint" style="margin-top:4px">When all five are in, the Prayer line in the daily check ticks itself.</p>');
 }
 function habitRow(x, c) {
+const ic = ICON[x.k] ? hicon(x.k) : '<svg class="hicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.2"/></svg>';
 return '<button class="crow ' + (c[x.k] ? "on" : "") + '" data-act="habit" data-v="' + x.k + '">' +
-'<span class="ico">' + hicon(x.k) + '</span>' +
+'<span class="ico">' + ic + '</span>' +
 '<span class="txt"><b>' + x.label + '</b><span>' +
 (x.k === "exercise" && c.exerciseType ? esc(c.exerciseType) + " · " : "") + x.hint + '</span></span>' +
 '<span class="box">✓</span></button>';
@@ -1258,8 +1314,8 @@ return '<button class="crow ' + (c[x.k] ? "on" : "") + '" data-act="habit" data-
 function checklistCard(done, c) {
 const sched = scheduledKeys(today());
 let inner = "";
-for (const k of DAILY) {
-inner += habitRow(HABITS.find(h => h.k === k), c);
+for (const k of dailyAllKeys()) {
+inner += habitRow({ k: k, label: dailyLabel(k), hint: dailyHint(k) }, c) + dailyChips(k);
 if (k === "exercise") {
 inner += '<div class="exchips">' + EX_TYPES.map(t =>
 '<button class="chip tiny ' + (c.exerciseType === t ? "sel" : "") + '" data-act="exType" data-v="' + t + '">' + t + '</button>').join("") + '</div>';
@@ -1273,6 +1329,8 @@ inner += '<button class="crow ghost" data-act="learnToday">' +
 '<span class="txt"><b>Learning</b><span>Not scheduled today. Tap to make it a learning day.</span></span></button>';
 }
 if (englishOn(today())) inner += habitRow(HABITS.find(h => h.k === "english"), c);
+inner += '<div class="chips" style="margin-top:14px"><button class="chip tiny" onclick="dailyEdit(\'new\')">+ بند جديد</button></div>';
+if (dailyEditKey === "new") inner += dailyEditor("new", "", "اسم البند الجديد");
 const n = (S.learningDays || []).length;
 const body = '<div class="check">' + inner + '</div>' +
 '<div class="field"><label>Learning days per week · ' + (n ? ar(n) + " days" : "not set") + '</label>' +
@@ -4466,7 +4524,7 @@ case "habit": {
 const c = checkOf(today());
 c[v] = !c[v];
 save(); render();
-if (habitsDone(today()) === HABITS.length) toast("Today is complete 👏");
+if (habitsDone(today()) === scheduledKeys(today()).length) toast("Today is complete 👏");
 eodSync().then(() => { save(); render(); });
 return;
 }
