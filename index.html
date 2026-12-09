@@ -2604,21 +2604,26 @@ const t = instTotals();
 const L = instList();
 const m0 = today().slice(0,7);
 const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
-let h = card("المطلوب الشهر ده","",
+let h = card("This month","",
 '<div style="text-align:center">'+
 '<div style="font-size:38px;font-weight:900;color:var(--accent);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.month)+'</div>'+
-'<div class="hint" style="margin-top:5px">أقساط الشهر ده + الإيجار والجراج</div>'+
+'<div class="hint" style="margin-top:5px">Installments due this month + rent and garage</div>'+
 '</div>'+
 '<div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line);text-align:center">'+
-'<div class="hint" style="margin:0">إجمالي المديونية الفاضلة</div>'+
+'<div class="hint" style="margin:0">Total remaining debt</div>'+
 '<div style="font-size:26px;font-weight:900;color:var(--ink);line-height:1.15;margin-top:3px">'+instMoney(t.rem)+'</div>'+
-'<div class="hint" style="margin-top:4px">جنيه لسه عليك · الأقساط + المديونيات الشخصية</div>'+
+'<div class="hint" style="margin-top:4px">EGP left · installments + personal debts</div>'+
 '</div>'+
-'<p class="hint" style="margin-top:10px">الرقم اللي فوق بيتغيّر لوحده لما تدوس «دفعت القسط» على أي بند داخل في الشهر ده. الجرام دهب بند لوحده، مش محوّل لجنيه.</p>');
+'<div style="margin-top:13px;padding-top:13px;border-top:1px solid var(--line);text-align:center">'+
+'<div class="hint" style="margin:0">Total savings</div>'+
+'<div style="font-size:26px;font-weight:900;color:#1E7B34;line-height:1.15;margin-top:3px">'+instMoney(t.saved)+'</div>'+
+'<div class="hint" style="margin-top:4px">Everything you saved · separate from the installments, never taken off them</div>'+
+'</div>'+
+'<p class="hint" style="margin-top:10px">The top number drops on its own when you tap Paid on anything due this month. The gold gram stays its own line, not converted to EGP.</p>');
 
-h += card("تفصيل الشهر ده","",
+h += card("This month's breakdown","",
 '<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--ink)">'+instMoney(t.month)+'</div>'+
-'<div class="hint" style="margin-top:3px">إجمالي اللي عليه الشهر ده</div></div>'+
+'<div class="hint" style="margin-top:3px">Due this month</div></div>'+
 '<div style="margin-top:12px">'+
 L.filter(function(it){ return Number(it.months)>0 && String(it.nextDue||"").slice(0,7)===m0; }).map(function(it){
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(it.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(it.monthly)+'</span></div>';
@@ -2627,15 +2632,15 @@ fixedList().map(function(f){
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span class="hint" style="margin:0">'+esc(f.name)+'</span><span style="font-weight:700;font-size:13px;color:var(--ink)">'+instMoney(f.amount)+'</span></div>';
 }).join("")+
 '</div>'+
-'<p class="hint" style="margin-top:9px">قرض بنك البركة مش داخل هنا (بيبدأ يناير ٢٧)، وCIB قسط الشهر ده مدفوع خلاص.</p>');
+'<p class="hint" style="margin-top:9px">Al Baraka starts January 27, so it is not counted here. CIB is already paid this month.</p>');
 
-h += card("سايفينج الشهر","",
-'<p class="hint" style="margin-top:0">وفّرت الشهر ده كام؟ رقم على جنب، مش بيتخصم من الأقساط.</p>'+
+h += card("This month's saving","",
+'<p class="hint" style="margin-top:0">How much did you save this month? A separate number, it never reduces the installments.</p>'+
 '<div class="field"><input type="number" id="savAmt" inputmode="numeric" placeholder="مثلاً 1000"></div>'+
-'<div class="chips"><button class="chip tiny" onclick="instSave()">سجّل السايفينج</button></div>'+
-(srow ? '<p class="hint" style="margin-top:9px">سجلت الشهر ده: <b>'+instMoney(srow.v)+'</b></p>' : ""));
+'<div class="chips"><button class="chip tiny" onclick="instSave()">Save it</button></div>'+
+(srow ? '<p class="hint" style="margin-top:9px">Logged this month: <b>'+instMoney(srow.v)+'</b></p>' : ""));
 
-h += card("الأقساط", ar(L.length), L.map(function(it){
+h += card("Installments", ar(L.length), L.map(function(it){
 const amount = Number(it.amount) || 0, months = Number(it.months) || 0;
 const p = Math.min(Number(it.paid) || 0, months || 0);
 const monthly = Number(it.monthly) || 0;
@@ -2648,43 +2653,43 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="display:flex;justify-content:space-between;gap:10px">'+
 '<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
 '<div style="font-size:18px;font-weight:900;color:var(--ink)">'+instMoney(amount)+'</div></div>'+
-'<div class="hint" style="margin-top:4px">'+instMoney(monthly)+' في الشهر · قسط الشهر ده مدفوع خلاص</div>'+
-'<div class="hint" style="margin-top:2px">مش داخل في «الشهر ده»، واخد في إجمالي المديونية.</div></div>';
+'<div class="hint" style="margin-top:4px">'+instMoney(monthly)+' / month · this month is already paid</div>'+
+'<div class="hint" style="margin-top:2px">Not in This month · counted in the total debt.</div></div>';
 }
 return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'+
 '<div style="flex:1;min-width:0">'+
 '<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
-'<div class="hint" style="margin-top:3px">'+instMoney(monthly)+' في الشهر × '+ar(months)+' شهر</div>'+
-'<div class="hint" style="margin-top:2px">فاضل <b>'+ar(leftMonths)+'</b> قسط من <b>'+ar(months)+'</b>'+(it.startNote ? " · "+esc(it.startNote) : "")+'</div>'+
+'<div class="hint" style="margin-top:3px">'+instMoney(monthly)+' / month × '+ar(months)+' months</div>'+
+'<div class="hint" style="margin-top:2px">Remaining <b>'+ar(leftMonths)+'</b> of <b>'+ar(months)+'</b>'+(it.startNote ? " · "+esc(it.startNote) : "")+'</div>'+
 '</div>'+
 '<div style="flex:0 0 auto;text-align:left">'+
 '<div style="font-size:20px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(rem)+'</div>'+
-'<div class="hint" style="margin-top:2px">فاضل من '+instMoney(amount)+'</div>'+
+'<div class="hint" style="margin-top:2px">remaining of '+instMoney(amount)+'</div>'+
 '</div></div>'+
 '<div style="height:9px;background:var(--line);border-radius:99px;margin:11px 0 7px"><div style="height:9px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
 '<div style="display:flex;justify-content:space-between;gap:8px">'+
-'<span class="hint">'+ar(pct)+'٪ · دفعت '+ar(p)+' من '+ar(months)+' شهر</span>'+
-(startsLater ? '<span class="hint">بيبدأ يناير ٢٧</span>' : (it.nextDue ? '<span class="hint">استحقاق '+esc(fmtArDate(it.nextDue))+'</span>' : ""))+
+'<span class="hint">'+ar(pct)+'٪ · Paid '+ar(p)+' of '+ar(months)+'</span>'+
+(startsLater ? '<span class="hint">Starts Jan 27</span>' : (it.nextDue ? '<span class="hint">Due '+esc(fmtArDate(it.nextDue))+'</span>' : ""))+
 '</div>'+
 (leftMonths > 0
- ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">دفعت القسط</button></div>'
- : '<div style="margin-top:10px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">خلص ✓</span></div>')+
+ ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">Paid this installment</button></div>'
+ : '<div style="margin-top:10px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">Done ✓</span></div>')+
 '</div>';
 }).join(""));
 
-h += card("التزامات ثابتة كل شهر","", fixedList().map(function(f){
+h += card("Fixed every month","", fixedList().map(function(f){
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">'+
 '<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(f.name)+'</span>'+
-'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+instMoney(f.amount)+' في الشهر</span></div>';
+'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+instMoney(f.amount)+' / month</span></div>';
 }).join(""));
 
-h += card("مديونيات شخصية","", personalList().map(function(x){
+h += card("Personal debts","", personalList().map(function(x){
 const isGold = String(x.unit||"") === "جرام";
 return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">'+
 '<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(x.name)+'</span>'+
 '<span style="font-size:14px;font-weight:800;color:var(--ink)">'+(isGold ? "جرام دهب" : instMoney(x.amount)+" جنيه")+'</span></div>';
-}).join("")+'<p class="hint" style="margin-top:9px">مفيش قسط شهري متفق عليه، واخدة في إجمالي المديونية بس.</p>');
+}).join("")+'<p class="hint" style="margin-top:9px">No monthly installment; counted in the total debt only.</p>');
 return h;
 }
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
