@@ -2676,6 +2676,52 @@ fixedList().forEach(function(f){ month += Number(f.amount)||0; });
 (Array.isArray(S.savings)?S.savings:[]).forEach(function(x){saved+=Number(x.v)||0;});
 return {rem:rem,paid:paid,saved:saved,month:month,monthInst:monthInst};
 }
+function savList(){
+if (!Array.isArray(S.savings)) S.savings = [];
+return S.savings.slice().sort(function(a,b){ return String(b.m).localeCompare(String(a.m)); });
+}
+function savMonthLabel(m){
+const y = String(m).slice(0,4), mi = Number(String(m).slice(5,7)) - 1;
+return (MONTHS_AR[mi] || String(m)) + " " + ar(y);
+}
+let savEditKey = "";
+window.savEdit = function(m){ savEditKey = String(m); render(); };
+window.savCancel = function(){ savEditKey = ""; render(); };
+window.savSave = function(m){
+const el = document.getElementById("savEdit_" + m);
+const v = Number(el && el.value);
+if (!v || v < 0) { toast("اكتب الرقم الأول"); return; }
+const row = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return String(x.m) === String(m); })[0];
+if (row) row.v = v; else S.savings.push({ m: String(m), v: v });
+savEditKey = ""; save(); render(); toast("اتحفظ");
+};
+window.savDel = function(m){
+if (!confirm("تمسح التوفير المسجّل في الشهر ده؟")) return;
+S.savings = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return String(x.m) !== String(m); });
+savEditKey = ""; save(); render(); toast("اتمسح");
+};
+function savRows(){
+const L = savList();
+if (!L.length) return "";
+let h = '<div style="margin-top:13px;border-top:1px solid var(--line);padding-top:11px">'+
+'<div class="hint" style="margin:0 0 4px">Saved so far</div>';
+L.forEach(function(x,i){
+const editing = savEditKey === String(x.m);
+h += '<div style="display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid var(--line)">'+
+'<div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:var(--ink)">'+esc(savMonthLabel(x.m))+'</div>'+
+(i === 0 ? '<div class="hint" style="margin:1px 0 0">Last one you logged</div>' : "")+'</div>'+
+(editing
+? '<input id="savEdit_'+esc(x.m)+'" type="text" inputmode="numeric" value="'+esc(x.v)+'" style="width:100px;min-height:44px;text-align:center;font-weight:800;font-size:16px">'+
+'<button class="chip tiny" onclick="savSave(\''+esc(x.m)+'\')">حفظ</button>'+
+'<button class="chip tiny" onclick="savCancel()">إلغاء</button>'
+: '<div style="font-size:16px;font-weight:900;color:#1E7B34">'+instMoney(x.v)+'</div>'+
+'<button class="chip tiny" onclick="savEdit(\''+esc(x.m)+'\')">تعديل</button>'+
+'<button class="chip tiny" onclick="savDel(\''+esc(x.m)+'\')">مسح</button>')+
+'</div>';
+});
+h += '</div>';
+return h;
+}
 window.instSave=function(){
 const el=document.getElementById("savAmt"); const v=Number(el&&el.value);
 if(!v||v<0) return;
@@ -2762,8 +2808,7 @@ h += card("This month's saving","",
 '<div style="display:flex;gap:9px;align-items:stretch;margin-top:6px">'+
 '<input type="text" inputmode="numeric" id="savAmt" placeholder="e.g. 1000" style="flex:1;min-width:0;min-height:56px;font-size:18px;font-weight:800;text-align:center">'+
 '<button class="btn" style="min-height:56px;padding:0 20px;flex:0 0 auto" onclick="instSave()">Save it</button>'+
-'</div>'+
-(srow ? '<p class="hint" style="margin-top:9px">Logged this month: <b>'+instMoney(srow.v)+'</b></p>' : ""));
+'</div>'+ savRows());
 
 const openL = L.filter(function(it){ return !instDone(it); });
 const doneL = L.filter(function(it){ return instDone(it); });
