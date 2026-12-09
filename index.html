@@ -223,6 +223,16 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   .foot{color:var(--muted); font-size:11.5px; text-align:center; padding:14px 6px 4px; opacity:.8}
+  /* my documents */
+  .docrow{display:flex; align-items:center; gap:8px; margin-top:10px}
+  .docacts{display:flex; gap:6px; justify-content:flex-end; margin-top:6px}
+  .docbtn{display:flex; align-items:center; gap:10px; padding:13px 14px; border-radius:14px; text-decoration:none; color:inherit; flex:1; min-width:0;
+          background:var(--accent-soft); border:1px solid rgba(14,107,83,.18); text-align:start; font:inherit; cursor:pointer}
+  .docbtn .dt{flex:1; min-width:0}
+  .docbtn .dt b{display:block; font-size:15px; color:#0E6B53}
+  .docbtn .dt span{display:block; font-size:12px; color:var(--muted); margin-top:2px}
+  .docbtn .go{color:var(--accent); font-weight:800; font-size:13px}
+  .docs-card .hint a{color:var(--accent); font-weight:700}
   /* calendar + all reminders */
   .gh{font-size:12px; font-weight:800; letter-spacing:.02em; color:var(--muted); text-transform:uppercase; margin:14px 0 4px}
   label.chip{cursor:pointer}
@@ -1266,12 +1276,172 @@ function jobRow(j) {
       '<button class="del" data-act="delJob" data-v="' + j.id + '" aria-label="Delete">✕</button></div>' +
   '</div>';
 }
+/* ================= my documents (top of the Jobs tab) ================= */
+/* The two documents live in the app's own storage on the phone. The PDFs shipped in the repo
+   are only the seed: once seeded he can replace or remove either one himself. */
+const DOC_META = {
+  cv: { title: "My CV", seed: ["./cv.pdf.b64"], name: "Rashad Atef CV.pdf" },
+  portfolio: { title: "Portfolio of Impact", seed: ["./portfolio-1.b64", "./portfolio-2.b64"], name: "Rashad Atef - Portfolio of Impact.pdf" }
+};
+let DOCS = { cv: null, portfolio: null };
+let docsReady = false, docPending = null;
+const DOC_DB = "rashad-docs", DOC_STORE = "docs";
+
+function docDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DOC_DB, 1);
+    r.onupgradeneeded = () => { try { r.result.createObjectStore(DOC_STORE); } catch (e) {} };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function idbDo(mode, fn) {
+  return docDb().then(db => new Promise((res, rej) => {
+    const t = db.transaction(DOC_STORE, mode);
+    const req = fn(t.objectStore(DOC_STORE));
+    req.onsuccess = () => res(req.result === undefined ? true : req.result);
+    req.onerror = () => rej(req.error);
+  }));
+}
+const idbGet = k => idbDo("readonly", st => st.get(k));
+const idbPut = (k, v) => idbDo("readwrite", st => st.put(v, k));
+const idbDel = k => idbDo("readwrite", st => st.delete(k));
+
+function b64ToBlob(b64, type) {
+  const bin = atob(String(b64).replace(/\s+/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: type || "application/pdf" });
+}
+function dataUrlToBlob(d) {
+  const i = String(d).indexOf(",");
+  const head = d.slice(0, i);
+  const type = (head.match(/data:([^;]+)/) || [])[1] || "application/pdf";
+  return b64ToBlob(d.slice(i + 1), type);
+}
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(file);
+  });
+}
+async function docSeed(key) {
+  const m = DOC_META[key];
+  let txt = "";
+  for (const part of m.seed) {
+    const res = await fetch(part);
+    if (!res.ok) throw new Error("missing");
+    txt += await res.text();
+  }
+  const rec = { name: m.name, type: "application/pdf", dataUrl: "data:application/pdf;base64," + txt.replace(/\s+/g, ""), at: new Date().toISOString() };
+  rec.size = Math.round((rec.dataUrl.length - rec.dataUrl.indexOf(",") - 1) * 3 / 4);
+  await idbPut(key, rec);
+  return rec;
+}
+async function docLoad() {
+  for (const k of ["cv", "portfolio"]) {
+    let rec = null;
+    try { rec = await idbGet(k); } catch (e) {}
+    if (!rec) { try { rec = await docSeed(k); } catch (e) { rec = null; } }
+    DOCS[k] = rec || null;
+  }
+  docsReady = true;
+  if (tab === "jobs") render();
+}
+async function docOpen(key, save) {
+  const d = DOCS[key];
+  if (!d) { toast("Add the document first"); return; }
+  try {
+    const url = URL.createObjectURL(dataUrlToBlob(d.dataUrl));
+    if (save) {
+      const a = document.createElement("a");
+      a.href = url; a.download = d.name || DOC_META[key].name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("Saved to your downloads");
+    } else {
+      const w = window.open(url, "_blank");
+      if (!w) toast("Allow pop-ups to open it");
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 180000);
+  } catch (e) { toast("The document did not open. Try again."); }
+}
+async function docReplace(key, file) {
+  if (!file) return;
+  const isPdf = /pdf/i.test(file.type || "") || /\.pdf$/i.test(file.name || "");
+  if (!isPdf) { toast("That file is not a PDF"); return; }
+  if (file.size > 8 * 1024 * 1024) { toast("That file is over 8 MB. Use a smaller one."); return; }
+  toast("Saving the new one…");
+  try {
+    const dataUrl = await fileToDataUrl(file);
+    const rec = { name: file.name || DOC_META[key].name, type: "application/pdf", dataUrl: dataUrl, size: file.size, at: new Date().toISOString() };
+    await idbPut(key, rec);
+    const back = await idbGet(key);
+    if (!back || !back.dataUrl || back.dataUrl.length !== dataUrl.length) throw new Error("bad write");
+    const blob = dataUrlToBlob(back.dataUrl);
+    if (!blob.size) throw new Error("empty");
+    DOCS[key] = back;
+    render();
+    toast(key === "cv" ? "New CV saved" : "New portfolio saved");
+  } catch (e) { toast("The new one did not save. The old one is still there."); }
+}
+async function docRemove(key) {
+  try { await idbDel(key); } catch (e) {}
+  DOCS[key] = null;
+  render();
+  toast("Removed. You can add it again any time.");
+}
+document.addEventListener("change", e => {
+  if (e.target && e.target.id === "docFile" && e.target.files && e.target.files[0]) {
+    const f = e.target.files[0], k = docPending;
+    docPending = null;
+    if (k) docReplace(k, f);
+  }
+});
+function docsCard() {
+  const row = key => {
+    const m = DOC_META[key], d = DOCS[key];
+    if (!d && docsReady) {
+      return '<div class="docrow"><div class="docbtn" style="cursor:default">' +
+        '<span class="dt"><b>' + m.title + '</b><span>Not in the app</span></span></div>' +
+        '<button class="chip tiny" data-act="docAdd" data-v="' + key + '">Add</button></div>';
+    }
+    return '<div class="docrow"><button class="docbtn" data-act="docOpen" data-v="' + key + '">' +
+        '<span class="dt"><b>' + m.title + '</b><span>' + esc(d ? (d.name || m.name) : "PDF") + '</span></span>' +
+        '<span class="go">Open</span></button></div>' +
+      '<div class="docacts"><button class="chip tiny" data-act="docSave" data-v="' + key + '">Download</button>' +
+      '<button class="chip tiny" data-act="docReplace" data-v="' + key + '">Replace</button>' +
+      '<button class="chip tiny" data-act="docRemove" data-v="' + key + '">Remove</button></div>';
+  };
+  return '<section class="card docs-card">' +
+    '<div class="card-h"><h2>My documents</h2></div>' +
+    row("cv") + row("portfolio") +
+    '<input type="file" id="docFile" accept="application/pdf,.pdf" hidden>' +
+    '<p class="hint" style="margin-top:10px">Open either one full size. Replace puts a new file from your phone in its place, and Remove takes it out. Both stay on the phone, so they open without a connection.</p>' +
+  '</section>';
+}
+async function backupAll() {
+  const docs = {};
+  for (const k of ["cv", "portfolio"]) {
+    let d = DOCS[k];
+    if (!d) { try { d = await idbGet(k); } catch (e) { d = null; } }
+    if (d && d.dataUrl) docs[k] = { name: d.name, type: d.type, dataUrl: d.dataUrl };
+  }
+  const out = Object.assign({}, S);
+  if (Object.keys(docs).length) out.docs = docs;
+  const text = JSON.stringify(out, null, 2);
+  downloadText(text, "rashad-assistant-" + today() + ".json", "application/json");
+  toast("Copy saved · " + Math.round(text.length / 1024) + " KB");
+}
+
 function viewJobs() {
   const all = S.jobs.slice().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
   const applied = all.filter(j => j.applied);
   const list = jobFilter === "open" ? all.filter(j => !j.applied) : jobFilter === "applied" ? applied : all;
 
-  let h = card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
+  let h = docsCard();
+  h += card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
     '<div class="chips" style="margin-top:0">' +
       [["all", "All"], ["open", "Not applied"], ["applied", "Applied"]].map(f =>
         '<button class="chip tiny ' + (jobFilter === f[0] ? "sel" : "") + '" data-act="jobFilter" data-v="' + f[0] + '">' + f[1] + '</button>').join("") +
@@ -1671,17 +1841,28 @@ document.addEventListener("click", ev => {
     }
     case "qUrgent": { addUrgent = !addUrgent; render(); return; }
     case "qCal": { addToCal = !addToCal; render(); return; }
-    case "backup": {
-      downloadText(JSON.stringify(S, null, 2), "rashad-assistant-" + today() + ".json", "application/json");
-      toast("Copy saved to your downloads");
-      return;
-    }
+    case "docOpen": docOpen(v, false); return;
+    case "docSave": docOpen(v, true); return;
+    case "docReplace": { docPending = v; const inp = document.getElementById("docFile"); if (inp) { inp.value = ""; inp.click(); } return; }
+    case "docRemove": docRemove(v); return;
+    case "docAdd": { toast("Adding…"); docSeed(v).then(r => { DOCS[v] = r; render(); toast("Added"); }).catch(() => toast("Could not add it. Check the connection.")); return; }
+    case "backup": { backupAll(); return; }
     case "cancelRestore": { pendingRestore = null; render(); return; }
     case "doRestore": {
       if (pendingRestore) {
-        S = Object.assign(blank(), pendingRestore.obj);
+        const o = Object.assign({}, pendingRestore.obj);
+        const docs = o.docs; delete o.docs;
+        S = Object.assign(blank(), o);
         pendingRestore = null;
-        save(); render(); toast("Restored from the copy");
+        save();
+        const back = [];
+        if (docs && typeof docs === "object") {
+          ["cv", "portfolio"].forEach(k => {
+            if (docs[k] && docs[k].dataUrl) back.push(idbPut(k, docs[k]).then(() => { DOCS[k] = docs[k]; }));
+          });
+        }
+        Promise.all(back).catch(() => {}).then(() => { render(); });
+        render(); toast("Restored from the copy");
       }
       return;
     }
@@ -2003,6 +2184,7 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 }
 setTimeout(checkDue, 900);
 setInterval(checkDue, 30000);
+docLoad();
 
 </script>
 <div id="printSheet"></div>
