@@ -225,7 +225,7 @@ position:fixed; bottom:0; left:0; right:0; z-index:20;
 background:var(--bg);
 border-top:.5px solid var(--line);
 padding:8px 6px calc(8px + env(safe-area-inset-bottom));
-display:grid; grid-template-columns:repeat(7, minmax(0, 1fr));
+display:grid; grid-template-columns:repeat(6, minmax(0, 1fr));
 gap:3px 4px; max-width:560px; margin:0 auto;
 }
 .tab{
@@ -233,7 +233,7 @@ border:0; background:transparent; color:var(--muted); font:inherit; cursor:point
 display:flex; flex-direction:column; align-items:center; gap:3px;
 font-size:10px; font-weight:700; padding:9px 2px 7px; min-width:0; width:100%; border-radius:13px;
 }
-.tab span{display:block; white-space:nowrap; font-size:10.5px; font-weight:700; line-height:1.2; letter-spacing:0; opacity:1; visibility:visible; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+.tab span{display:block; white-space:nowrap; font-size:11px; font-weight:700; line-height:1.2; letter-spacing:0; opacity:1; visibility:visible; max-width:100%; overflow:hidden; text-overflow:ellipsis}
 .tab svg{width:27px; height:27px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 .tab.on{color:var(--ink); background:transparent}
 .mrow{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border:0; border-radius:12px; padding:14px 14px; margin:8px 0; color:var(--ink); font:inherit; font-size:15px; font-weight:650; cursor:pointer}
@@ -366,6 +366,13 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 .calcell.now .calnum{background:var(--accent); color:var(--accent-ink); border-radius:99px; width:18px; height:18px; line-height:18px; margin:0 auto 2px}
 .calchip{display:block; font-size:7.6px; line-height:1.35; padding:1px 2px; border-radius:4px; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.1px}
 .calmore{display:block; font-size:7.2px; color:var(--muted); font-weight:700; padding-left:2px}
+
+#faithBg{position:fixed; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:26px; text-align:center; pointer-events:none}
+#faithBg .fmain{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:34px; font-weight:700; line-height:1.9; color:var(--ink); opacity:.09}
+#faithBg .fuser{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:19px; font-weight:400; line-height:2; color:var(--ink); opacity:.13; white-space:pre-wrap; max-width:520px}
+#faithBg .fuser:empty{display:none}
+.headFaith{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:13.5px; line-height:1.8; color:var(--ink2); opacity:.85; margin-top:3px}
+.istNum{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic",serif; font-size:46px; font-weight:700; color:var(--ink); line-height:1.05}
 </style>
 </head>
 <body>
@@ -375,6 +382,7 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 <div class="sp-sub">A Way to Progress &amp; Success</div>
 <div class="sp-dots"><i></i><i></i><i></i></div>
 </div>
+<div id="faithBg" aria-hidden="true"><div class="fmain">إن الله معنا، لن يضيعنا</div><div class="fuser" id="faithUser"></div></div>
 <div class="horizon" id="horizon" aria-hidden="true"><i></i></div>
 <div class="wrap">
 <header class="top">
@@ -382,6 +390,7 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 <div style="min-width:0">
 <h1 id="appName">Rashad Assistant</h1>
 <div class="sub" id="todayLine"></div>
+<div class="headFaith" id="headFaith">إن الله معنا، لن يضيعنا</div>
 </div>
 <button class="topcal" data-act="nav2" data-v="cal" aria-label="Calendar"><svg class="hicon" viewBox="0 0 24 24" style="width:19px;height:19px"><rect x="3.5" y="5.5" width="17" height="15" rx="4"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></button>
 </header>
@@ -683,7 +692,6 @@ inst: '<rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18"
 };
 const NAV_ITEMS = [
 { id: "inst",   label: "الأقساط" },
-{ id: "wish",   label: "٢٠٢٧" },
 { id: "today",  label: "Today" },
 { id: "follow", label: "Follow" },
 { id: "jobs",   label: "Jobs" },
@@ -790,7 +798,13 @@ if (calDay) h += dayCard(calDay);
 return h;
 }
 function viewMore() {
+let bgH = card("خلفية التطبيق","",
+'<p class="hint" style="margin-top:0">العبارة اللي في الخلفية: «إن الله معنا، لن يضيعنا». بتظهر في كل التابات.</p>'+
+'<div class="field"><label>آيات أو ذكر بيظهر في الخلفية</label><textarea id="bgAyahs" dir="auto" rows="3" onchange="setBg(this.value)" placeholder="اكتب الآيات اللي تحبها هنا">'+esc(S.bgAyahs || "")+'</textarea></div>'+
+'<div class="chips"><button class="chip tiny" onclick="setBg(document.getElementById(&quot;bgAyahs&quot;).value)">حفظ</button></div>'+
+'<p class="hint" style="margin-top:9px">بيتسجل على التليفون بس، ومحدش بيشوفه غيرك.</p>');
 const rows = [
+["wish", "ويش ليست ٢٠٢٧", '<path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/>', "حاجات ٢٠٢٧ ومراجعة آخر الشهر"],
 ["goto:english", "English", ICON.english, "The business English path"],
 ["problems", "Problems", '<path d="M12 4 21 20H3Z"/><path d="M12 10v4M12 17v.5"/>', "The fixes in progress"],
 ["goto:weak", "Weak", EICON.target, "The weaknesses and their steps"],
@@ -802,7 +816,7 @@ const rows = [
 ["cal", "Calendar", EICON.cal, "Every task for a day"],
 ["chat", "Daily Chat", EICON.note, "Talk it through, or record"]
 ];
-return card("More", "", rows.map(function (r) {
+return bgH + card("More", "", rows.map(function (r) {
 return '<button class="mrow" data-act="' + (r[0].indexOf("goto:") === 0 ? "goto" : "nav2") + '" data-v="' + (r[0].indexOf("goto:") === 0 ? r[0].slice(5) : r[0]) + '">' +
 '<span class="mico"><svg class="hicon" viewBox="0 0 24 24" aria-hidden="true">' + r[2] + '</svg></span>' +
 '<span class="mtxt">' + r[1] + '</span></button>';
@@ -1398,6 +1412,7 @@ const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
 let h = "";
 h += heroCard(done);
+h += istighfarCard();
 const rest = isRestDay(k);
 if (!rest) h += pinnedFollowCard();
 h += trendCard();
@@ -2540,60 +2555,102 @@ const d=it.nextDue?new Date(it.nextDue+"T00:00:00"):new Date();
 d.setMonth(d.getMonth()+1); it.nextDue=d.toISOString().slice(0,10);
 save(); render();
 };
+function fmtArDate(k){
+if (!k) return "";
+const d = new Date(String(k)+"T00:00:00");
+if (isNaN(d.getTime())) return String(k);
+return ar(d.getDate())+" "+MONTHS_AR[d.getMonth()];
+}
 function viewInst(){
-const SEED=[["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
-const L0=instList(), t=instTotals();
-const L=L0.length?L0:SEED.map(function(x){return {id:x[0],name:x[1],amount:0,months:0,paid:0,monthly:0,nextDue:""};});
-let h=card("الأقساط","",'<div style="display:flex;gap:8px;text-align:center">'+
-'<div style="flex:1"><div style="font-size:21px;font-weight:900;color:var(--ink)">'+instMoney(t.rem)+'</div><div class="hint">فاضل عليه</div></div>'+
-'<div style="flex:1"><div style="font-size:21px;font-weight:900;color:var(--ink)">'+instMoney(t.paid)+'</div><div class="hint">اتدفع</div></div>'+
-'<div style="flex:1"><div style="font-size:21px;font-weight:900;color:var(--ink)">'+instMoney(t.saved)+'</div><div class="hint">التوفير</div></div>'+
-'</div><div class="hint" style="margin-top:10px;text-align:center">الشهر ده: <b>'+instMoney(t.month)+'</b></div>');
-const m0=today().slice(0,7), srow=(Array.isArray(S.savings)?S.savings:[]).filter(function(x){return x.m===m0})[0];
-h+=card("سايفينج الشهر","",'<p class="hint" style="margin-top:0">وفّرت الشهر ده كام؟ رقم على جنب، مش بيتخصم من الأقساط.</p>'+
+const L0 = instList(), t = instTotals();
+const L = L0.length ? L0 : INST_SEED.map(function(x){ return { id:x[0], name:x[1], amount:0, months:0, paid:0, monthly:0, nextDue:"" }; });
+const m0 = today().slice(0,7);
+const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
+let h = card("إجمالي المديونية الفاضلة","",
+'<div style="text-align:center">'+
+'<div style="font-size:36px;font-weight:900;color:var(--ink);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.rem)+'</div>'+
+'<div class="hint" style="margin-top:5px">جنيه لسه عليك</div>'+
+'</div>'+
+'<div style="display:flex;gap:8px;text-align:center;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)">'+
+'<div style="flex:1"><div style="font-size:16px;font-weight:800;color:var(--ink)">'+instMoney(t.paid)+'</div><div class="hint">اتدفع</div></div>'+
+'<div style="flex:1"><div style="font-size:16px;font-weight:800;color:var(--ink)">'+instMoney(t.month)+'</div><div class="hint">الشهر ده</div></div>'+
+'<div style="flex:1"><div style="font-size:16px;font-weight:800;color:var(--ink)">'+instMoney(t.saved)+'</div><div class="hint">التوفير</div></div>'+
+'</div>');
+h += card("سايفينج الشهر","",
+'<p class="hint" style="margin-top:0">وفّرت الشهر ده كام؟ رقم على جنب، مش بيتخصم من الأقساط.</p>'+
 '<div class="field"><input type="number" id="savAmt" inputmode="numeric" placeholder="مثلاً 1000"></div>'+
 '<div class="chips"><button class="chip tiny" onclick="instSave()">سجّل السايفينج</button></div>'+
-(srow?'<p class="hint">سجلت الشهر ده: <b>'+instMoney(srow.v)+'</b></p>':''));
-window.instSave=function(){
-const el=document.getElementById("savAmt"); const v=Number(el&&el.value);
-if(!v||v<0) return;
-const m=today().slice(0,7);
-if(!Array.isArray(S.savings)) S.savings=[];
-const row=S.savings.filter(function(x){return x.m===m})[0];
-if(row) row.v=Number(row.v)+v; else S.savings.push({m:m,v:v});
+(srow ? '<p class="hint" style="margin-top:9px">سجلت الشهر ده: <b>'+instMoney(srow.v)+'</b></p>' : ""));
+h += L.map(function(it){
+const amount = Number(it.amount) || 0, months = Number(it.months) || 0;
+const p = Math.min(Number(it.paid) || 0, months || 0);
+const monthly = Number(it.monthly) || (months ? amount / months : 0);
+const rem = Math.max(0, amount - p * monthly);
+const leftMonths = Math.max(0, months - p);
+const pct = months ? Math.round(p / months * 100) : 0;
+const blank = !(Number(it.amount) > 0);
+if (blank) {
+return '<section class="card" style="background:#FFFFFF">'+
+'<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name || "")+'</div>'+
+'<div class="hint" style="margin-top:4px">لسه محتاج المبلغ والشهور</div>'+
+'</section>';
+}
+return '<section class="card" style="background:#FFFFFF">'+
+'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">'+
+'<div style="flex:1;min-width:0">'+
+'<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name || "")+'</div>'+
+'<div class="hint" style="margin-top:3px">فاضل <b>'+ar(leftMonths)+'</b> قسط من <b>'+ar(months)+'</b> · <b>'+instMoney(monthly)+'</b> في الشهر</div>'+
+'</div>'+
+'<div style="flex:0 0 auto;text-align:left">'+
+'<div style="font-size:21px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(rem)+'</div>'+
+'<div class="hint" style="margin-top:2px">فاضل من '+instMoney(amount)+'</div>'+
+'</div>'+
+'</div>'+
+'<div style="height:9px;background:var(--line);border-radius:99px;margin:12px 0 7px"><div style="height:9px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
+'<div style="display:flex;justify-content:space-between;gap:8px">'+
+'<span class="hint">'+ar(pct)+'٪ · دفعت '+ar(p)+' من '+ar(months)+' شهر</span>'+
+(it.nextDue ? '<span class="hint">استحقاق '+esc(fmtArDate(it.nextDue))+'</span>' : "")+
+'</div>'+
+(leftMonths > 0
+ ? '<div class="chips" style="margin-top:11px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">دفعت القسط</button></div>'
+ : '<div style="margin-top:11px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">خلص ✓</span></div>')+
+'</section>';
+}).join("");
+if (!L0.length) {
+h += card("مفيش أقساط مسجلة","", '<p class="hint" style="margin-top:0">لما تبعتلي الأقساط هتظهر هنا: كل قسط باسمه ومبلغه وشهوره وشريط تقدم وزر «دفعت القسط».</p>');
+}
+return h;
+}
+function istighfarState(){
+if (!S.ist || typeof S.ist !== "object") S.ist = { d: today(), n: 0 };
+if (S.ist.d !== today()) S.ist = { d: today(), n: 0 };
+return S.ist;
+}
+function istighfarCard(){
+const st = istighfarState();
+return card("استغفار","",
+'<div style="text-align:center">'+
+'<div class="istNum">'+ar(st.n)+'</div>'+
+'<div class="hint" style="margin-top:2px">النهاردة</div>'+
+'<div class="chips" style="justify-content:center;margin-top:12px">'+
+'<button class="btn" onclick="istighfarAdd(1)">أستغفر الله</button>'+
+'<button class="chip tiny" onclick="istighfarAdd(10)">+١٠</button>'+
+'</div>'+
+'<p class="hint" style="margin-top:10px">بيتصفّر لوحده مع كل يوم جديد، والعدد بيتحفظ على التليفون.</p>'+
+'</div>');
+}
+window.istighfarAdd = function(n){
+const st = istighfarState();
+st.n = Math.max(0, (Number(st.n) || 0) + (Number(n) || 0));
 save(); render();
 };
-if(!L.length) return h+card("مفيش أقساط لسه","",'<p class="hint">لما تبعتلي الأقساط هتظهر هنا: كل قسط باسمه ومبلغه وشهوره وشريط تقدم وزر «دفعت».</p>');
-return h+card("أقساطك", ar(L.length), L.map(function(it){
-const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
-const monthly=Number(it.monthly)||(amount/months), rem=Math.max(0,amount-p*monthly);
-const pct=months?Math.round(p/months*100):0; const blank=!(Number(it.amount)>0);
-return '<div class="block">'+
-'<div class="row" style="border-top:0;padding-top:0"><div class="grow"><div class="t">'+esc(it.name||"")+'</div>'+
-(blank?'<div class="m"><span>لسه محتاج المبلغ والشهور</span></div>':'<div class="m"><span>'+instMoney(monthly)+' في الشهر</span><span>'+ar(months)+' شهر</span><span>دفعت '+ar(p)+'</span><span>فاضل '+ar(months-p)+'</span>'+(it.nextDue?'<span>استحقاق <bdi>'+esc(fmtShort(it.nextDue))+'</bdi></span>':'')+'</div>')+'</div></div>'+
-'<div style="height:8px;background:var(--line);border-radius:99px;margin:9px 0 6px"><div style="height:8px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
-'<div class="m" style="display:flex;justify-content:space-between"><span>فاضل '+instMoney(rem)+'</span><span>'+ar(pct)+'٪</span></div>'+
-(blank?'':(p<months?'<div class="chips" style="margin-top:8px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">دفعت القسط</button></div>':'<span class="badge" style="margin-top:8px">خلص</span>'))+
-'</div>';
-}).join(""));
-}
-const WISH_ST = ["مؤجل","جاري","اتعمل"];
-function wishList(){
-if (!Array.isArray(S.wish)) S.wish = [];
-return S.wish;
-}
-function wishSeed(){
-if (Array.isArray(S.wish) && S.wish.length) return S.wish;
-S.wish = [
-{ id:"w1", name:"أصلّح العربية اللي معايا", status:"مؤجل", note:"مش أغيرها دلوقتي", target:0 },
-{ id:"w2", name:"أغير العربية", status:"مؤجل", note:"مؤجل لحد ما يخلص الالتزامات", target:0 },
-{ id:"w3", name:"أحجز شقة الإسكان", status:"مؤجل", note:"", target:0 },
-{ id:"w4", name:"أثبت في شغلي", status:"جاري", note:"هدف", target:0 },
-{ id:"w5", name:"عمرة العربية", status:"مؤجل", note:"مشروط إنه يبقى فيه فلوس موفّرة", target:0, goal:true }
-];
+window.setBg = function(v){
+S.bgAyahs = String(v || "");
 save();
-return S.wish;
-}
+const fu = document.getElementById("faithUser");
+if (fu) fu.textContent = S.bgAyahs.trim();
+toast("اتحفظت");
+};
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const INST_SEED = [["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
 let mrevMonth = "";
@@ -2670,43 +2727,56 @@ function viewWish(){
 const L = wishSeed(), t = instTotals();
 const done = L.filter(x => x.status === "اتعمل").length;
 const going = L.filter(x => x.status === "جاري").length;
+const later = L.length - done - going;
+const COL = {
+"مؤجل": { bg:"#EDF1F6", fg:"#5E6B7A" },
+"جاري": { bg:"#FDEBD3", fg:"#9A5200" },
+"اتعمل": { bg:"#E3F3E6", fg:"#1E7B34" }
+};
+const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/></svg>';
 let h = viewMrev();
 h += card("ويش ليست ٢٠٢٧", ar(L.length),
-'<div style="display:flex;gap:8px;text-align:center">'+
-'<div style="flex:1"><div style="font-size:20px;font-weight:900;color:var(--ink)">'+ar(done)+'</div><div class="hint">اتعمل</div></div>'+
-'<div style="flex:1"><div style="font-size:20px;font-weight:900;color:var(--ink)">'+ar(going)+'</div><div class="hint">جاري</div></div>'+
-'<div style="flex:1"><div style="font-size:20px;font-weight:900;color:var(--ink)">'+ar(L.length-done-going)+'</div><div class="hint">مؤجل</div></div>'+
-'</div><div class="hint" style="margin-top:10px;text-align:center">حاجات هو محتاج يشوفها بتحصل في ٢٠٢٧.</div>');
-h += card("العناصر", ar(L.length), L.map(function(it){
-const st = WISH_ST.indexOf(it.status) >= 0 ? it.status : "مؤجل";
-const tin = 'style="font:inherit;font-weight:800;font-size:14.5px;color:var(--ink);border:0;background:transparent;padding:0;width:100%;text-align:right"';
+'<p class="hint" style="margin-top:0">حاجات هو محتاج يشوفها بتحصل في ٢٠٢٧.</p>'+
+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">'+
+'<span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">اتعمل '+ar(done)+'</span>'+
+'<span class="badge" style="background:#FDEBD3;color:#9A5200;border-color:transparent;font-weight:800">جاري '+ar(going)+'</span>'+
+'<span class="badge" style="background:#EDF1F6;color:#5E6B7A;border-color:transparent;font-weight:800">مؤجل '+ar(later)+'</span>'+
+'</div>');
+h += L.map(function(it){
+const st = COL[it.status] ? it.status : "مؤجل";
+const c = COL[st];
 let extra = "";
 if (it.goal) {
 const target = Number(it.target) || 0, saved = Number(t.saved) || 0;
-extra += '<div class="m" style="margin-top:8px">'+
-(target > 0 ? '<span>التوفير لحد دلوقتي: <bdi>'+instMoney(saved)+'</bdi> من <bdi>'+instMoney(target)+'</bdi></span>'
-: '<span>حدد المبلغ المطلوب، والشرط بيتحقق لوحده من السايفينج في تاب الأقساط.</span>')+'</div>';
-if (target > 0) {
-const pct = Math.min(100, Math.round(saved / target * 100));
-extra += '<div style="height:8px;background:var(--line);border-radius:99px;margin:8px 0 6px"><div style="height:8px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
-'<div class="m">'+(saved >= target ? '<span class="badge">الشرط اتحقق ✓</span>' : '<span>لسه فاضل <bdi>'+instMoney(target-saved)+'</bdi></span>')+'</div>';
-}
-extra += '<div class="field"><input type="number" inputmode="numeric" dir="ltr" placeholder="المبلغ المطلوب (جنيه)" value="'+(target||"")+'" onchange="wishField(\''+esc(it.id)+'\',\'target\',this.value)"></div>';
-}
-return '<div class="block">'+
-'<div class="row" style="border-top:0;padding-top:0"><div class="grow">'+
-'<input dir="auto" '+tin+' value="'+esc(it.name||"")+'" onchange="wishField(\''+esc(it.id)+'\',\'name\',this.value)">'+
-'<div class="chips" style="margin-top:7px"><button class="chip tiny '+(st==="اتعمل"?"sel":"")+'" onclick="wishCycle(\''+esc(it.id)+'\')">'+st+'</button>'+
-'<button class="chip tiny" onclick="wishDel(\''+esc(it.id)+'\')">مسح</button></div>'+
-'</div></div>'+
-'<div class="field"><input dir="auto" value="'+esc(it.note||"")+'" placeholder="ملاحظة قصيرة" onchange="wishField(\''+esc(it.id)+'\',\'note\',this.value)"></div>'+
-extra+
+const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
+extra = '<div style="margin-top:11px;background:#F7F9FC;border:1px dashed var(--line2);border-radius:12px;padding:11px">'+
+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hint" style="margin:0">الشرط: فلوس موفّرة</span>'+
+(target > 0 ? '<span class="badge" style="background:'+(saved>=target?"#E3F3E6":"#EDF1F6")+';color:'+(saved>=target?"#1E7B34":"#5E6B7A")+';border-color:transparent;font-weight:800">'+(saved>=target?"اتحقق ✓":ar(pct)+"٪")+'</span>' : "")+'</div>'+
+(target > 0
+ ? '<div style="height:8px;background:var(--line);border-radius:99px;margin:9px 0 6px"><div style="height:8px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
+   '<div class="hint" style="margin:0">التوفير لحد دلوقتي: <b>'+instMoney(saved)+'</b> من <b>'+instMoney(target)+'</b>'+(saved>=target?"":' · لسه فاضل <b>'+instMoney(target-saved)+'</b>')+'</div>'
+ : '<div class="hint" style="margin:9px 0 0">حدد المبلغ المطلوب، والشرط بيتحقق لوحده من السايفينج في تاب الأقساط.</div>')+
+'<div class="field" style="margin-top:9px"><input type="number" inputmode="numeric" dir="ltr" placeholder="المبلغ المطلوب (جنيه)" value="'+(target||"")+'" onchange="wishField(\''+esc(it.id)+'\',\'target\',this.value)" style="text-align:left"></div>'+
 '</div>';
-}).join(""));
+}
+return '<section class="card" style="background:#FFFFFF">'+
+'<div style="display:flex;align-items:flex-start;gap:10px">'+
+'<span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;background:'+c.bg+';color:'+c.fg+';display:grid;place-items:center">'+FLAG+'</span>'+
+'<div style="flex:1;min-width:0">'+
+'<input dir="auto" value="'+esc(it.name||"")+'" onchange="wishField(\''+esc(it.id)+'\',\'name\',this.value)" style="font:inherit;font-weight:800;font-size:15.5px;color:var(--ink);border:0;background:transparent;padding:0;width:100%;text-align:right">'+
+'<div class="hint" style="margin-top:2px">'+(st==="اتعمل"?"خلصت":"")+'</div>'+
+'</div>'+
+'<button onclick="wishCycle(\''+esc(it.id)+'\')" style="flex:0 0 auto;border:0;border-radius:99px;padding:6px 11px;font:inherit;font-size:12px;font-weight:800;background:'+c.bg+';color:'+c.fg+'">'+st+'</button>'+
+'</div>'+
+'<div class="field" style="margin-top:10px"><input dir="auto" value="'+esc(it.note||"")+'" placeholder="ملاحظة قصيرة" onchange="wishField(\''+esc(it.id)+'\',\'note\',this.value)" style="width:100%;font:inherit;font-size:13px;color:var(--ink2);background:#F7F9FC;border:1px solid var(--line);border-radius:10px;padding:8px 11px"></div>'+
+extra+
+'<div style="display:flex;justify-content:flex-start;margin-top:9px"><button class="chip tiny" onclick="wishDel(\''+esc(it.id)+'\')">مسح</button></div>'+
+'</section>';
+}).join("");
 h += card("ضيف عنصر","",
-'<div class="field"><input id="wishNew" dir="auto" placeholder="اسم الحاجة"></div>'+
-'<div class="chips"><button class="chip tiny" onclick="wishAdd()">ضيف</button></div>'+
-'<p class="hint" style="margin-top:9px">الحالة بتتغير بالضغط عليها: مؤجل ← جاري ← اتعمل. أي تعديل بيتسجل على التليفون بس.</p>');
+'<div class="field" style="margin-top:0"><input id="wishNew" dir="auto" placeholder="اسم الحاجة" onkeydown="if(event.key===\'Enter\')wishAdd()"></div>'+
+'<div style="margin-top:10px"><button class="btn" style="width:100%" onclick="wishAdd()">ضيف عنصر</button></div>'+
+'<p class="hint" style="margin-top:10px">الحالة بتتغير بالضغط على الشريحة: مؤجل ← جاري ← اتعمل. أي تعديل بيتسجل على التليفون بس.</p>');
 return h;
 }
 window.wishField = function(id, k, v){
@@ -3857,6 +3927,8 @@ document.getElementById("todayLine").textContent = fmtDate(today(), true);
 document.getElementById("appName").textContent = "Good day, Rashad";
 document.getElementById("mark").textContent = (APP_NAME.trim().charAt(0) || "R");
 document.title = APP_NAME;
+const fu = document.getElementById("faithUser");
+if (fu) fu.textContent = (S.bgAyahs || "").trim();
 paintDay();
 }
 function paintDay() {
