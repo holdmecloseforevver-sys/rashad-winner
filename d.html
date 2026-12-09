@@ -1,0 +1,13 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preview D</title>
+<style>html,body{margin:0;padding:0;height:100%;background:#0F2A4A}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
+</head><body>
+<iframe id=f title="preview"></iframe>
+<script type="text/plain" id=css>:root{--bg:#F4F6F9;--bg2:#F4F6F9;--card:#FFFFFF;--ink:#0E2338;--r:24px;--r-ctl:18px;--shadow:0 10px 26px rgba(14,35,56,.16);--shadow-sm:0 4px 12px rgba(14,35,56,.1)}body{background:#F4F6F9!important}#view>.card{border:0!important;border-radius:24px!important;box-shadow:0 12px 26px rgba(14,35,56,.18)!important;padding:18px 16px!important}#view>.card *{color:#fff!important}#view>.card .chip,#view>.card .badge{background:rgba(255,255,255,.24)!important;border-color:rgba(255,255,255,.45)!important}#view>.card .card-h .count{background:rgba(255,255,255,.22)!important;border-color:transparent!important}#view>.card:nth-child(1){background:linear-gradient(140deg,#0A66C2,#0B4A8F)!important}#view>.card:nth-child(2){background:#12855B!important}#view>.card:nth-child(3){background:#E8752A!important}#view>.card:nth-child(4){background:#6B4FB5!important}#view>.card:nth-child(5){background:#0E8FA8!important}#view>.card .ring::after{background:rgba(0,0,0,.22)!important}#view>.card .dots i{background:rgba(255,255,255,.35)!important}#view>.card .dots i.on{background:#fff!important}#view>.card .card-h h2{font-size:19px!important;font-weight:800!important}.tab svg{stroke-width:2.4}.mico svg{stroke-width:2.4}#view>.card [style*="border-radius:999px"]{background:rgba(255,255,255,.26)!important;color:#fff!important;border-color:transparent!important}</script>
+<script>
+var f=document.getElementById('f'),css=document.getElementById('css').textContent;
+f.src='./index.html'+location.hash;
+function apply(){try{var d=f.contentDocument;if(!d||!d.head)return;if(d.getElementById('varcss'))return;var s=d.createElement('style');s.id='varcss';s.textContent=css;d.head.appendChild(s);}catch(e){}}
+f.addEventListener('load',apply);apply();setTimeout(apply,600);setTimeout(apply,1500);
+</script></body></html>
