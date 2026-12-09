@@ -1289,21 +1289,75 @@ function courseRow(c) {
 let courseOpen = null;
 function courseState() {
   if (!Array.isArray(S.courses)) S.courses = [];
-  if (!S.coursesSeeded) {
-    if (!S.courses.some(c => c.id === "c-english")) {
-      S.courses.unshift({ id:"c-english", name:"Business English", note:"The half hour a day, with the courses and the tick inside.", fixed:"english", lessons:[] });
-    }
-    if (!S.courses.some(c => c.id === "c-product")) {
-      S.courses.push({ id:"c-product", name:"The product course", note:"", lessons:[] });
-    }
-    S.coursesSeeded = true;
+  if (!S.coursesSeed2) {
+    const old = S.courses.find(c => c.id === "c-english") || {};
+    const mine = S.courses.filter(c => !["c-english", "c-product"].includes(c.id) && !c.seeded);
+    S.courses = [
+      { id:"c-partnerships", name:"Strategic Partnerships and Collaborations", teacher:"Baba Oyewole, Helen Hicks", progress:75, note:"", link:"", lessons:[], seeded:true },
+      { id:"c-fintech-pm", name:"Fintech Product Manager 2026: Payments, Lending & Banking", teacher:"Navdeep Yadav", progress:0, note:"", link:"", lessons:[], seeded:true },
+      { id:"c-english", name:"Business English Complete: English for Professionals", teacher:"David Morris, Andrew O'Hagan", progress:5, note:old.note || "", link:old.link || "", lessons:old.lessons || [], fixed:"english", seeded:true },
+      { id:"c-b2b", name:"The Complete Guide to B2B Partnerships Masterclass", teacher:"Dr. Mark Brigman", progress:100, note:"", link:"", lessons:[], seeded:true }
+    ].concat(mine);
+    S.coursesSeed2 = true;
     save();
   }
   return S.courses;
 }
+function coursePct(c) { return Math.max(0, Math.min(100, Number(c.progress) || 0)); }
+function courseRow(c) {
+  const p = coursePct(c);
+  const label = p >= 100 ? "Done" : p <= 0 ? "Not started" : ar(p) + "% complete";
+  return '<div class="block">' +
+    '<div class="row" style="border-top:0; padding-top:0"><div class="grow">' +
+      '<div class="t">' + esc(c.name) + '</div>' +
+      '<div class="m">' + (c.teacher ? '<span>' + esc(c.teacher) + '</span>' : '') +
+        '<span>' + label + '</span>' + (c.certId ? '<span class="badge">In certifications</span>' : '') + '</div>' +
+    '</div><button class="chip tiny" data-act="openCourse" data-v="' + c.id + '">Open</button></div>' +
+    '<div class="bar" style="margin-top:9px"><i style="width:' + p + '%"></i></div>' +
+    '<div class="chips" style="margin-top:9px">' +
+      (p < 100 ? '<button class="chip tiny" data-act="courseDone" data-v="' + c.id + '">Mark complete</button>' : '') +
+      (p >= 100 && !c.certId ? '<button class="chip tiny" data-act="courseToCert" data-v="' + c.id + '">Move to certifications</button>' : '') +
+    '</div></div>';
+}
+function certState() { if (!Array.isArray(S.certs)) S.certs = []; return S.certs; }
+function certLine(c) {
+  const bits = [];
+  if (c.name) bits.push(c.name);
+  if (c.issuer) bits.push(c.issuer);
+  if (c.date) bits.push(c.date);
+  return bits.join(" \u00b7 ");
+}
+function certsCard() {
+  const list = certState();
+  return card("Certifications", ar(list.length),
+    '<p class="hint">شهاداتك في مكان واحد، وكل واحدة ليها سطر جاهز تنسخه. الصور بتفضل على تليفونك.</p>' +
+    (list.length ? list.map(c =>
+      '<div class="block">' +
+        '<div class="row" style="border-top:0; padding-top:0"><div class="grow">' +
+          '<input type="text" data-cert="' + c.id + ':name" value="' + esc(c.name || "") + '" placeholder="Certification name" style="font-weight:700">' +
+        '</div><button class="del" data-act="delCert" data-v="' + c.id + '" aria-label="Delete">\u2715</button></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':date" value="' + esc(c.date || "") + '" placeholder="Date"></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Link, if there is one"></div>' +
+        '<div class="chips" style="margin-top:0">' +
+          '<button class="chip tiny" data-act="copyCert" data-v="' + c.id + '">Copy the line</button>' +
+          (c.photo ? '<button class="chip tiny" data-act="showCert" data-v="' + c.id + '">See the photo</button>' : '') +
+          '<label class="chip tiny" style="cursor:pointer">' + (c.photo ? "Replace the photo" : "Add a photo") +
+            '<input type="file" accept="image/*" data-certphoto="' + c.id + '" style="display:none"></label>' +
+        '</div>' +
+      '</div>').join("")
+      : emptyState("note", "No certifications yet. Add the first one below.")) +
+    '<div class="field"><label>Add a certification</label><input type="text" id="certName" placeholder="Certification name"></div>' +
+    '<div class="field"><input type="text" id="certIssuer" placeholder="Issued by"></div>' +
+    '<div class="field"><input type="text" id="certDate" placeholder="Date"></div>' +
+    '<div class="chips"><button class="btn small" data-act="addCert">Add it</button></div>');
+}
 function courseSpace(c) {
   let h = card("Course", "",
     '<div class="field"><label>Name</label><input type="text" data-course="' + c.id + ':name" value="' + esc(c.name) + '"></div>' +
+    '<div class="field"><label>Who teaches it</label><input type="text" data-course="' + c.id + ':teacher" value="' + esc(c.teacher || "") + '" placeholder="Instructor"></div>' +
+    '<div class="field"><label>Progress</label><input type="number" min="0" max="100" step="5" data-course="' + c.id + ':progress" value="' + coursePct(c) + '"></div>' +
+    '<div class="field"><label>Link to the course</label><input type="text" data-course="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Paste the course link if you want it here"></div>' +
     '<div class="field"><label>What it is</label><textarea data-course="' + c.id + ':note" rows="2" placeholder="One line about this course">' + esc(c.note || "") + '</textarea></div>' +
     (c.fixed ? '' : '<div class="chips"><button class="chip tiny" data-act="delCourse" data-v="' + c.id + '">Delete this course</button></div>'));
   h += card("Lessons", ar(c.lessons.length),
@@ -1323,22 +1377,34 @@ function viewCourses() {
     const c = list.find(x => x.id === courseOpen);
     if (c) {
       const back = '<div class="chips" style="margin:0 0 10px"><button class="chip tiny" data-act="courseBack">\u2190 All courses</button></div>';
-      if (c.fixed === "english") return back + viewEnglish();
+      if (c.fixed === "english") return back + courseSpace(c) + viewEnglish();
       return back + courseSpace(c);
     }
     courseOpen = null;
   }
   let h = card("Courses", ar(list.length),
-    '<p class="hint">كل كورس له مساحته. افتح اللي بتشتغل عليه دلوقتي.</p>' +
-    list.map(c =>
-      '<div class="row"><div class="grow"><div class="t">' + esc(c.name) + '</div>' +
-        '<div class="m"><span>' + (c.fixed === "english" ? "The half hour a day, as it is" : ar(c.lessons.length) + " lessons") + '</span></div>' +
-      '</div><button class="chip tiny" data-act="openCourse" data-v="' + c.id + '">Open</button></div>').join(""));
+    '<p class="hint">كل كورس له مساحته، والتقدم زي ما هو مكتوب عندك.</p>' +
+    list.map(courseRow).join(""));
+  h += certsCard();
   h += card("Add a course", "",
-    '<div class="field"><label>Course name</label><input type="text" id="courseName" placeholder="e.g. The product course"></div>' +
+    '<div class="field"><label>Course name</label><input type="text" id="courseName" placeholder="Course name"></div>' +
+    '<div class="field"><input type="text" id="courseTeacher" placeholder="Who teaches it"></div>' +
     '<div class="chips"><button class="btn small" data-act="addCourse">Add it</button></div>');
   return h;
 }
+
+document.addEventListener("change", ev => {
+  const ph = ev.target.closest("[data-certphoto]");
+  if (ph && ph.files && ph.files[0]) {
+    const id = ph.dataset.certphoto;
+    shrinkImage(ph.files[0], 1400, 0.72).then(function (dataUrl) {
+      const c = certState().find(x => x.id === id);
+      if (!c) return;
+      c.photo = dataUrl;
+      save(); render(); toast("الصورة اتحفظت");
+    }, function () { toast("الصورة مش راضية تتحمل"); });
+  }
+});
 function viewEnglish() {
   const e = englishState(), on = englishOn(today()), c = checkOf(today());
   let h = "";
@@ -3643,11 +3709,42 @@ document.addEventListener("click", ev => {
     case "openCourse": courseOpen = v; render(); return;
     case "courseBack": courseOpen = null; render(); return;
     case "addCourse": {
-      const el = document.getElementById("courseName");
-      const name = ((el && el.value) || "").trim();
+      const el = document.getElementById("courseName"), te = document.getElementById("courseTeacher");
+      const name = ((el && el.value) || "").trim(), teacher = ((te && te.value) || "").trim();
       if (!name) { if (el) el.focus(); toast("اكتب اسم الكورس"); return; }
-      courseState().push({ id: uid(), name: name, note: "", lessons: [] });
+      courseState().push({ id: uid(), name: name, teacher: teacher, progress: 0, note: "", link: "", lessons: [] });
       save(); render(); toast("اتضاف"); return;
+    }
+    case "courseDone": {
+      const c = courseState().find(x => x.id === v);
+      if (c) { c.progress = 100; save(); render(); toast("خلصته"); }
+      return;
+    }
+    case "courseToCert": {
+      const c = courseState().find(x => x.id === v);
+      if (!c || c.certId) return;
+      const cert = { id: uid(), name: c.name, issuer: "Udemy", date: fmtDate(today(), true), link: c.link || "" };
+      certState().push(cert);
+      c.certId = cert.id;
+      save(); render(); toast("اتضافت في الشهادات"); return;
+    }
+    case "addCert": {
+      const n1 = document.getElementById("certName"), n2 = document.getElementById("certIssuer"), n3 = document.getElementById("certDate");
+      const name = ((n1 && n1.value) || "").trim();
+      if (!name) { if (n1) n1.focus(); toast("اكتب اسم الشهادة"); return; }
+      certState().push({ id: uid(), name: name, issuer: ((n2 && n2.value) || "").trim(), date: ((n3 && n3.value) || "").trim(), link: "" });
+      save(); render(); toast("اتضافت"); return;
+    }
+    case "delCert": S.certs = certState().filter(x => x.id !== v); save(); render(); return;
+    case "copyCert": {
+      const c = certState().find(x => x.id === v);
+      if (c) copyText(certLine(c));
+      return;
+    }
+    case "showCert": {
+      const c = certState().find(x => x.id === v);
+      if (c && c.photo) showImage(c.photo, c.name || "Certification");
+      return;
     }
     case "delCourse": S.courses = courseState().filter(x => x.id !== v || x.fixed); save(); courseOpen = null; render(); return;
     case "addLesson": {
@@ -3792,6 +3889,13 @@ document.addEventListener("input", ev => {
     if (e) { e.opts[parseInt(parts[1], 10) || 0] = op.value; save(); }
     return;
   }
+  const ct = ev.target.closest("[data-cert]");
+  if (ct) {
+    const parts = ct.dataset.cert.split(":");
+    const c = certState().find(x => x.id === parts[0]);
+    if (c) { c[parts[1]] = ct.value; save(); }
+    return;
+  }
   const cr = ev.target.closest("[data-course]");
   if (cr) {
     const parts = cr.dataset.course.split(":");
@@ -3920,4 +4024,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-     </html>
+  </html>
