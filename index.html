@@ -407,11 +407,34 @@ function starter() {
   b.learningDays = [1, 3, 5];
   return b;
 }
+/* if an older build of the app saved under another key, adopt that data instead of starting clean */
+function adoptLegacy() {
+  const found = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k !== SKEY && /rashad|winner/i.test(k)) found.push(k);
+    }
+  } catch (e) { return null; }
+  for (const k of found) {
+    try {
+      const o = JSON.parse(localStorage.getItem(k) || "null");
+      if (o && typeof o === "object" && (o.v || Array.isArray(o.tasks) || (o.checklist && typeof o.checklist === "object"))) {
+        S = Object.assign(blank(), o);
+        localStorage.setItem(SKEY, JSON.stringify(S));
+        return k;
+      }
+    } catch (e) {}
+  }
+  return null;
+}
 function load() {
   try {
     const raw = localStorage.getItem(SKEY);
-    if (raw) S = Object.assign(blank(), JSON.parse(raw));
-    else { S = starter(); try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
+    if (raw) { S = Object.assign(blank(), JSON.parse(raw)); return; }
+    if (adoptLegacy()) return;
+    S = starter();
+    try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
   } catch (e) { STORAGE_OK = false; }
 }
 function save() {
@@ -1357,6 +1380,7 @@ function weightCard() {
 
 /* ================= add task ================= */
 let addUrgent = false, addTop = false, addToCal = false;
+let pendingRestore = null;
 /* ================= reminders + calendar ================= */
 function calState() {
   if (!S.cal || typeof S.cal !== "object") S.cal = {};
@@ -1419,6 +1443,40 @@ function icsFor(t) {
     .concat(hasTime ? ["DTEND:" + dtEnd] : [])
     .concat(["BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + e(t.text), "END:VALARM", "END:VEVENT", "END:VCALENDAR"])
     .join("\r\n");
+}
+function downloadText(text, name, type) {
+  try {
+    const blob = new Blob([text], { type: type || "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return true;
+  } catch (err) { toast("The phone did not take the file"); return false; }
+}
+function backupCounts(o) {
+  const c = o || {};
+  return {
+    reminders: (c.tasks || []).length,
+    done: (c.tasks || []).filter(t => t.done).length,
+    problems: (c.problems || []).length,
+    weak: (c.weaknesses || []).length,
+    days: Object.keys(c.checklist || {}).length,
+    weight: ((c.weight && c.weight.log) || []).length,
+    jobs: (c.jobs || []).length
+  };
+}
+function restorePreview() {
+  const p = pendingRestore, c = p.counts;
+  return '<div class="gh">The copy you picked</div>' +
+    '<p class="hint" style="margin-top:0">' + esc(p.when) + ': ' + ar(c.reminders) + ' reminders (' + ar(c.done) + ' done), ' +
+      ar(c.problems) + ' problems, ' + ar(c.weak) + ' weaknesses, ' + ar(c.days) + ' days of checklist, ' +
+      ar(c.weight) + ' weigh-ins, ' + ar(c.jobs) + ' jobs.</p>' +
+    '<p class="hint">Restoring replaces what is on the phone now with this copy.</p>' +
+    '<div class="chips" style="margin-top:10px"><button class="btn" data-act="doRestore">Restore this copy</button>' +
+    '<button class="chip" data-act="cancelRestore">Cancel</button></div>';
 }
 function downloadICS(text, name) {
   try {
@@ -1490,6 +1548,13 @@ function viewAdd() {
     '</div>' +
     (cal.pulled ? '<p class="hint" style="margin-top:8px">Last pull: ' + esc(cal.pulled) + '</p>' : '') +
     '<div class="gh">Today from the calendar</div>' + calTodayHtml());
+
+  h += card("Safety copy", pendingRestore ? "Ready to restore" : "",
+    '<p class="hint" style="margin-top:0">Everything you saved lives on this phone, not inside the app, so a new version of the app never touches it. This is a spare copy you keep in Files or Drive, and you can put it back any time.</p>' +
+    (pendingRestore ? restorePreview() :
+      '<div class="chips" style="margin-top:10px"><button class="chip" data-act="backup">Save a copy</button>' +
+      '<label class="chip" for="restoreFile">Restore from a copy</label>' +
+      '<input type="file" id="restoreFile" accept=".json,application/json" style="display:none"></div>'));
 
   h += card("All reminders", ar(S.tasks.length) + " kept", allRemindersHtml() +
     '<p class="hint" style="margin-top:10px">Nothing is lost. Done items stay here, and "Put back" returns one to today.</p>');
@@ -1597,6 +1662,20 @@ document.addEventListener("click", ev => {
     }
     case "qUrgent": { addUrgent = !addUrgent; render(); return; }
     case "qCal": { addToCal = !addToCal; render(); return; }
+    case "backup": {
+      downloadText(JSON.stringify(S, null, 2), "rashad-assistant-" + today() + ".json", "application/json");
+      toast("Copy saved to your downloads");
+      return;
+    }
+    case "cancelRestore": { pendingRestore = null; render(); return; }
+    case "doRestore": {
+      if (pendingRestore) {
+        S = Object.assign(blank(), pendingRestore.obj);
+        pendingRestore = null;
+        save(); render(); toast("Restored from the copy");
+      }
+      return;
+    }
     case "allTick": { const t = findTask(v); if (t) { t.done = !t.done; save(); render(); } return; }
     case "taskBack": { const t = findTask(v); if (t) { t.done = false; if ((t.date || today()) < today()) t.date = today(); save(); render(); toast("Back on today"); } return; }
     case "calAdd": {
@@ -1815,6 +1894,20 @@ document.addEventListener("input", ev => {
 document.addEventListener("change", ev => {
   if (ev.target.id === "engStart") { englishState().start = ev.target.value || ENG_START_DEFAULT; save(); render(); return; }
   if (ev.target.id === "engTime") { englishState().time = ev.target.value || "19:00"; save(); render(); return; }
+  if (ev.target.id === "restoreFile" && ev.target.files && ev.target.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        let o = JSON.parse(String(fr.result || ""));
+        if (o && o.data && typeof o.data === "object") o = o.data;
+        if (!o || typeof o !== "object" || (!Array.isArray(o.tasks) && !o.checklist && !o.v)) throw new Error("bad");
+        pendingRestore = { obj: o, when: "Copy made", counts: backupCounts(o) };
+        tab = "add"; render(); toast("Check the copy, then restore");
+      } catch (err) { toast("That file is not a copy of the app"); }
+    };
+    fr.readAsText(ev.target.files[0]);
+    return;
+  }
   if (ev.target.id === "icsFile" && ev.target.files && ev.target.files[0]) {
     const fr = new FileReader();
     fr.onload = () => {
@@ -1883,4 +1976,4 @@ setInterval(checkDue, 30000);
 </script>
 <div id="printSheet"></div>
 </body>
-       </html>
+  </html>
