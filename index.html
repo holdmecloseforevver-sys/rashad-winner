@@ -2604,14 +2604,19 @@ const t = instTotals();
 const L = instList();
 const m0 = today().slice(0,7);
 const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
-let h = card("إجمالي المديونية الفاضلة","",
+let h = card("المطلوب الشهر ده","",
 '<div style="text-align:center">'+
-'<div style="font-size:36px;font-weight:900;color:var(--ink);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.rem)+'</div>'+
-'<div class="hint" style="margin-top:5px">جنيه لسه عليك</div>'+
-'<div class="hint" style="margin-top:8px">الأقساط + المديونيات الشخصية. الجرام دهب بند لوحده، مش محوّل لجنيه.</div>'+
-'</div>');
+'<div style="font-size:38px;font-weight:900;color:var(--accent);line-height:1.05;letter-spacing:-.5px">'+instMoney(t.month)+'</div>'+
+'<div class="hint" style="margin-top:5px">أقساط الشهر ده + الإيجار والجراج</div>'+
+'</div>'+
+'<div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line);text-align:center">'+
+'<div class="hint" style="margin:0">إجمالي المديونية الفاضلة</div>'+
+'<div style="font-size:26px;font-weight:900;color:var(--ink);line-height:1.15;margin-top:3px">'+instMoney(t.rem)+'</div>'+
+'<div class="hint" style="margin-top:4px">جنيه لسه عليك · الأقساط + المديونيات الشخصية</div>'+
+'</div>'+
+'<p class="hint" style="margin-top:10px">الرقم اللي فوق بيتغيّر لوحده لما تدوس «دفعت القسط» على أي بند داخل في الشهر ده. الجرام دهب بند لوحده، مش محوّل لجنيه.</p>');
 
-h += card("الشهر ده","",
+h += card("تفصيل الشهر ده","",
 '<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--ink)">'+instMoney(t.month)+'</div>'+
 '<div class="hint" style="margin-top:3px">إجمالي اللي عليه الشهر ده</div></div>'+
 '<div style="margin-top:12px">'+
