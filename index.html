@@ -3546,7 +3546,7 @@ const body =
 '<p class="hint" style="margin-top:10px">Date and time are optional. Starred tasks are your top three for the day. "Also in my calendar" saves a calendar file your phone opens in the Calendar app.</p>';
 let h = card("Add a task", "", body);
 h += card("Calendar", cal.events.length ? ar(cal.events.length) + " pulled" : "",
-'<p class="hint" style="margin-top:0">Every reminder you save is also sent to your Google Calendar on its own, so it lands there without you doing anything. The app cannot look inside your calendar, so "Calendar sent" means the request went out, not that the event is there.</p>' +
+'<p class="hint" style="margin-top:0">Every reminder you save also sends a request to your Google Calendar. The app cannot look inside your calendar, so "Calendar sent" means only that the request went out. It does not mean the event is there.</p>' +
 '<p class="hint">The app also cannot read the phone calendar by itself: browsers do not give a web app that access. So it pulls from a calendar file you export once, and the button below is the offline way to put reminders back.</p>' +
 '<div class="chips" style="margin-top:10px"><button class="btn" data-act="calSyncAll">Send all my reminders to the calendar</button></div>' +
 '<p class="hint" style="margin-top:8px">One tap sends every reminder that is still ahead, in one go, including the ones you saved before this was switched on. Reminders already sent go again, and nothing is duplicated. A reminder whose time has already passed is not sent.</p>' +
@@ -4491,4 +4491,4 @@ setInterval(upd, 800);
 docLoad();</script>
 <div id="printSheet"></div>
 </body>
-                    </html>
+             </html>
