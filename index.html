@@ -223,6 +223,18 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   .foot{color:var(--muted); font-size:11.5px; text-align:center; padding:14px 6px 4px; opacity:.8}
+  /* print sheet */
+  #printSheet{display:none}
+  body.printing #printSheet{display:block; padding:26px 22px; color:#111; background:#fff}
+  body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #storeWarn{display:none !important}
+  #printSheet h1{font-size:19px; margin:0 0 4px}
+  #printSheet h2{font-size:14px; margin:18px 0 6px; color:#0E6B53}
+  #printSheet .sub{font-size:12px; color:#666; margin:0}
+  #printSheet table{width:100%; border-collapse:collapse; font-size:13px}
+  #printSheet td{border-bottom:1px solid #e3e3e3; padding:6px 2px; vertical-align:top}
+  #printSheet td:last-child{text-align:end; color:#444; white-space:nowrap}
+  #printSheet .fb{font-size:13px; line-height:1.5}
+  @media print{ body{background:#fff} #printSheet{display:block} }
 </style>
 </head>
 <body>
@@ -688,6 +700,18 @@ function isLearningDay(k) {
 }
 function scheduledKeys(k) { return DAILY.concat(isLearningDay(k) ? ["learning"] : []); }
 function habitsDone(k) { const c = S.checklist[k] || {}; return scheduledKeys(k).filter(x => c[x]).length; }
+function dailyScore(k) {
+  const sched = scheduledKeys(k), c = S.checklist[k] || {};
+  const hab = sched.length ? sched.filter(x => c[x]).length / sched.length : 0;
+  const dayTasks = S.tasks.filter(t => (t.date || k) === k);
+  const top = dayTasks.filter(t => t.top);
+  const pool = top.length ? top : dayTasks;
+  const tDone = pool.length ? pool.filter(t => t.done).length / pool.length : 0;
+  const probs = S.problems.filter(p => p.date === k);
+  const solved = probs.length ? probs.filter(p => p.status === "solved").length / probs.length : 0;
+  const fb = S.feedback.some(f => f.date === k) ? 1 : 0;
+  return Math.round((hab * 4 + tDone * 3 + solved * 1.5 + fb * 1.5) * 10) / 10;
+}
 function streak() {
   let n = 0, cur = new Date();
   for (let i = 0; i < 400; i++) {
@@ -729,6 +753,7 @@ function heroCard(done) {
     '</div>' +
     '<div class="dots">' + scheduledKeys(today()).map(k => '<i class="' + (checkOf(today())[k] ? "on" : "") + '"></i>').join("") + '</div>' +
     (st > 1 ? '<span class="streak"><svg class="hicon" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--gold)">' + EICON.flame + '</svg>' + ar(st) + ' day streak</span>' : '') +
+    '<span class="streak" style="margin-inline-start:8px; color:var(--accent)">Score <b>' + ar(dailyScore(today())) + '/10</b></span>' +
   '</section>';
 }
 
@@ -867,6 +892,7 @@ function viewToday() {
             '<button class="chip ' + (solvedPick === o[0] ? "sel" : "") + '" data-act="solved" data-v="' + o[0] + '">' + o[1] + '</button>').join("") +
         '</div></div>' +
         '<div class="chips"><button class="btn" data-act="saveFb">Save and get fixes</button>' +
+          '<button class="chip" data-act="pdfDay">Download PDF</button>' +
           '<button class="chip" data-act="voice">🎤 Speak</button></div>' +
         '<p class="hint" style="margin-top:7px">Voice works in Chrome and needs a connection at that moment. Or use the keyboard mic.</p>'
   );
@@ -1204,6 +1230,35 @@ function viewAdd() {
   return card("Add a task", "", body);
 }
 
+/* ================= day report (print to PDF) ================= */
+function dayReport(k) {
+  const c = S.checklist[k] || {};
+  const sched = scheduledKeys(k);
+  const tasks = S.tasks.filter(t => (t.date || k) === k);
+  const probs = S.problems.filter(p => p.date === k);
+  const weak = S.weaknesses.filter(w => (w.days || []).includes(k));
+  const fb = S.feedback.find(f => f.date === k);
+  const row = (a, b) => '<tr><td>' + esc(a) + '</td><td>' + esc(b) + '</td></tr>';
+  const habitRows = sched.map(x => {
+    const h = HABITS.find(y => y.k === x) || { label: x };
+    return row(h.label, c[x] ? "Done" : "Not done");
+  }).join("");
+  const taskRows = tasks.length ? tasks.map(t => row(t.text, t.done ? "Done" : "Open")).join("") : '<tr><td colspan="2">No reminders.</td></tr>';
+  const probRows = probs.length ? probs.map(p => row(p.text, p.status === "solved" ? "Solved" : "Open")).join("") : '<tr><td colspan="2">No problems logged.</td></tr>';
+  const weakRows = weak.length ? weak.map(w => row(w.name, "Worked on")).join("") : '<tr><td colspan="2">No weaknesses worked on.</td></tr>';
+  const w = weightState();
+  const wl = w.log.find(x => x.date === k);
+  return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
+    '<p class="sub">' + esc(fmtDate(k, true)) + ' · Score ' + ar(dailyScore(k)) + '/10</p>' +
+    '<h2>Checklist</h2><table>' + habitRows + '</table>' +
+    '<h2>Reminders</h2><table>' + taskRows + '</table>' +
+    '<h2>Problems</h2><table>' + probRows + '</table>' +
+    '<h2>Weaknesses</h2><table>' + weakRows + '</table>' +
+    (wl ? '<h2>Weight</h2><table>' + row("Logged", ar(wl.kg) + " kg (goal " + ar(w.goal) + " kg)") + '</table>' : '') +
+    '<h2>End of day</h2><p class="fb">' + (fb ? esc(fb.problem) + ' — ' + (fb.solved === "yes" ? "solved" : fb.solved === "no" ? "not solved" : "partly solved") : "No feedback logged.") + '</p>' +
+    '<p class="sub">Generated on the phone, offline.</p></div>';
+}
+
 /* ================= render ================= */
 function render() {
   const el = document.getElementById("view");
@@ -1261,6 +1316,16 @@ document.addEventListener("click", ev => {
       S.learningOverride = S.learningOverride || {};
       S.learningOverride[today()] = true;
       save(); render(); toast("Today is a learning day"); return;
+    }
+    case "pdfDay": {
+      const sheet = document.getElementById("printSheet");
+      if (!sheet) { toast("Print view is not available here"); return; }
+      sheet.innerHTML = dayReport(today());
+      document.body.classList.add("printing");
+      const done = () => { document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+      window.addEventListener("afterprint", done);
+      setTimeout(() => window.print(), 120);
+      return;
     }
     case "qUrgent": { addUrgent = !addUrgent; render(); return; }
     case "qTop": { addTop = !addTop; render(); return; }
@@ -1518,5 +1583,6 @@ setTimeout(checkDue, 900);
 setInterval(checkDue, 30000);
 
 </script>
+<div id="printSheet"></div>
 </body>
 </html>
