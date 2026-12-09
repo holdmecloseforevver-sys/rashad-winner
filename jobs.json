@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T17:53:24Z",
+  "updated": "2026-12-09T17:55:05Z",
   "batch": "2026-12-09",
   "jobs": [
     {
@@ -163,6 +163,24 @@
       "url": "https://wuzzuf.net/jobs/p/syjhxaqrmkpt-national-sales-manager-orient-group-cairo-egypt",
       "source": "jobboard",
       "posted": "2026-11-17"
+    },
+    {
+      "id": "edecs-logistics-commercial-director",
+      "title": "Commercial Director",
+      "company": "EDECS Logistics",
+      "location": "Cairo, Egypt",
+      "url": "https://www.linkedin.com/jobs/view/4497941956/",
+      "source": "jobboard",
+      "posted": "2026-12-09"
+    },
+    {
+      "id": "rawaj-hcm-sales-account-manager-software-solutions",
+      "title": "Sales Account Manager, Software Solutions",
+      "company": "Rawaj-HCM",
+      "location": "Maadi, Cairo, Egypt",
+      "url": "https://www.linkedin.com/jobs/view/4499346206/",
+      "source": "jobboard",
+      "posted": "2026-12-09"
     }
   ]
 }
