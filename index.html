@@ -572,6 +572,7 @@ let solvedPick = "partly";
 
 const TABS = [
   { id:"today",    label:"Today",       icon:'<path d="M3 10.4 12 3l9 7.4"/><path d="M5.5 9.6V21h13V9.6"/><path d="M10 21v-5h4v5"/>' },
+  { id:"follow",   label:"Follow",      icon:'<path d="M4 6.5h11"/><path d="M4 12h8"/><path d="M4 17.5h5"/><path d="M16.5 13.5l2.6 2.6-2.6 2.6"/><path d="M19.1 16.1H12"/>' },
   { id:"english",  label:"English",     icon:'<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4c2.7 2.7 2.7 14.5 0 17.2"/><path d="M12 3.4c-2.7 2.7-2.7 14.5 0 17.2"/>' },
   { id:"problems", label:"Problems",     icon:'<path d="M12 3.5 2.8 20h18.4L12 3.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/>' },
   { id:"weak",     label:"Weak",  icon:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9"/>' },
@@ -645,10 +646,16 @@ function top3Card() {
     });
     for (const t of rest) { if (list.length >= 3) break; list.push(t); }
   }
-  if (!list.length) return card("Today’s top three", "", emptyState("target", "No reminders yet. Add your items and star the top three."));
-  return card("Today’s top three", ar(starred.length) + "/3",
-    list.map(t => rowTop(t, !t.top)).join("") +
-    '<p class="hint" style="margin-top:10px">Tap ☆ next to any reminder below to pick your own top three.</p>');
+  if (!list.length) return card("Today’s next step", "", emptyState("target", "No reminders yet. Add your items and star the ones that matter most."));
+  const first = list[0], rest = list.slice(1);
+  let body = rowTop(first, !first.top);
+  if (rest.length) {
+    body += '<div class="chips" style="margin-top:8px"><button class="chip tiny" data-act="toggleRest">' +
+      (showRest ? "Hide the rest" : "Show the other " + ar(rest.length)) + '</button></div>';
+    if (showRest) body += '<div style="margin-top:6px">' + rest.map(t => rowTop(t, !t.top)).join("") + '</div>';
+  }
+  body += '<p class="hint" style="margin-top:10px">One step at a time. The rest are one tap away, and a starred reminder becomes this one.</p>';
+  return card("Today’s next step", "", body);
 }
 
 function priceCard() {
@@ -1029,6 +1036,8 @@ function viewToday() {
       '<button class="btn small" data-act="askNotif">Turn on</button></div>';
   }
 
+  if (!rest) h += pinnedFollowCard();
+
   if (!rest) h += top3Card();
 
   if (!rest) h += checklistCard(done, c);
@@ -1274,6 +1283,7 @@ function viewNeeds() {
 }
 
 /* ================= jobs ================= */
+let showRest = false;
 let jobFilter = "all";
 
 function normDate(v) {
@@ -1768,6 +1778,62 @@ async function backupAll() {
   toast("Copy saved · " + Math.round(text.length / 1024) + " KB");
 }
 
+/* ================= follow-ups ================= */
+function followState() {
+  if (!Array.isArray(S.follow)) S.follow = [];
+  return S.follow;
+}
+const PINNED_FOLLOW = "lucky-director";
+function followPinned() {
+  const list = followState();
+  let p = list.find(f => f.id === PINNED_FOLLOW);
+  if (!p) {
+    p = { id: PINNED_FOLLOW, pinned: true, note: "Send the follow-up to the Sales Director",
+      company: "Lucky", last: "2026-12-06", next: "2026-12-12",
+      waiting: "A reply about the role", done: false };
+    list.push(p);
+    save();
+  }
+  return p;
+}
+function followRow(f) {
+  const head = f.note || f.company;
+  const sub = f.note ? f.company : "";
+  return '<div class="block"><div class="row">' +
+    '<button class="tick ' + (f.done ? "on" : "") + '" data-act="followDone" data-v="' + f.id + '" aria-label="Done">✓</button>' +
+    '<div class="grow"><div class="t">' + esc(head) + '</div>' +
+      '<div class="m">' + (sub ? '<span>' + esc(sub) + '</span>' : '') +
+        (f.last ? '<span>Last contact ' + relDay(f.last) + '</span>' : '') +
+        (f.next ? '<span>Follow up ' + relDay(f.next) + '</span>' : '') + '</div>' +
+      (f.waiting ? '<div class="hint" style="margin-top:6px">Waiting for: ' + esc(f.waiting) + '</div>' : '') +
+    '</div>' +
+    (f.pinned ? '' : '<button class="del" data-act="delFollow" data-v="' + f.id + '" aria-label="Delete">✕</button>') +
+  '</div></div>';
+}
+function pinnedFollowCard() {
+  const p = followPinned();
+  if (p.done) return "";
+  return card("Pinned follow-up", "Always here", followRow(p) +
+    '<p class="hint" style="margin-top:8px">This stays at the top until you tick it. The app only reminds you. It never sends anything.</p>');
+}
+function viewFollow() {
+  const list = followState();
+  const pin = followPinned();
+  const open = list.filter(f => !f.done && !f.pinned);
+  let h = card("Pinned", "Always here", followRow(pin) +
+    '<p class="hint" style="margin-top:8px">Stays here until you tick it. The app only reminds you. It never sends anything.</p>');
+  h += card("Follow-ups", ar(open.length) + " open",
+    open.length ? open.map(followRow).join("")
+      : emptyState("note", "Nothing else is waiting on a reply."));
+  h += card("Add a follow-up", "",
+    '<div class="field"><label>Company</label><input type="text" id="fCompany" placeholder="e.g. Lucid"></div>' +
+    '<div class="field"><label>Last contact</label><input type="date" id="fLast"></div>' +
+    '<div class="field"><label>Next follow-up</label><input type="date" id="fNext"></div>' +
+    '<div class="field"><label>What you are waiting for</label><input type="text" id="fWait" placeholder="e.g. a reply about the offer"></div>' +
+    '<div class="chips"><button class="btn" data-act="addFollow">Add it</button></div>' +
+    '<p class="hint" style="margin-top:9px">Nothing here is sent anywhere. It is a list to look at, not a machine that mails people.</p>');
+  return h;
+}
 function viewJobs() {
   const all = S.jobs.slice().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
   const applied = all.filter(j => j.applied);
@@ -2322,6 +2388,7 @@ function render() {
     : tab === "needs" ? viewNeeds()
     : tab === "work" ? viewWork()
     : tab === "jobs" ? viewJobs()
+    : tab === "follow" ? viewFollow()
     : tab === "add" ? viewAdd()
     : viewReports();
   document.getElementById("tabs").innerHTML = TABS.map(t =>
@@ -2659,6 +2726,28 @@ document.addEventListener("click", ev => {
       save(); render(); toast("Alarm set for " + fmtTime(lv)); return;
     }
     case "jobFilter": jobFilter = v; render(); return;
+    case "toggleRest": showRest = !showRest; render(); return;
+    case "followDone": {
+      const f = followState().find(x => x.id === v);
+      if (!f) return;
+      f.done = !f.done;
+      save(); render();
+      return;
+    }
+    case "delFollow": {
+      S.follow = followState().filter(x => x.id !== v);
+      save(); render();
+      return;
+    }
+    case "addFollow": {
+      const g = id => { const e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; };
+      const company = g("fCompany");
+      if (!company) { toast("Write the company name"); return; }
+      followState().push({ id: uid(), company: company, last: g("fLast"), next: g("fNext"), waiting: g("fWait"), done: false });
+      save(); render();
+      toast("Follow-up added");
+      return;
+    }
     case "jobApplied": {
       const j = S.jobs.find(x => x.id === v); if (!j) return;
       j.applied = !j.applied; save(); render(); return;
@@ -2829,4 +2918,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+</html>
