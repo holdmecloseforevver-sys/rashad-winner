@@ -949,7 +949,7 @@ function prayerCard() {
         '<span class="d"></span><span>' + p[1] + '</span></button>').join("") + '</div>' +
     '<p class="hint" style="margin-top:10px">' +
       (d.length >= 5 ? "All five today." : "One tap each, nothing else.") +
-      (st > 1 ? " " + ar(st) + " days in a row with all five." : "") + '</p>' +
+      (st > 0 ? " " + ar(st) + (st === 1 ? " day" : " days") + " in a row with all five." : "") + '</p>' +
     '<p class="hint" style="margin-top:4px">When all five are in, the Prayer line in the daily check ticks itself.</p>');
 }
 
@@ -2064,6 +2064,188 @@ function syncInterviewReminders() {
   return made;
 }
 
+/* ================= PDF report, built on the phone ================= */
+/* A real PDF file: pages drawn on a canvas, each page embedded as a JPEG, assembled
+   into a PDF by hand. No library, no network, no server. */
+function pdfPage() {
+  const W = 1190, H = 1684;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H);
+  x.textBaseline = "alphabetic";
+  return { c: c, x: x, W: W, H: H };
+}
+function pdfFont(x, size, bold) {
+  x.font = (bold ? "700 " : "400 ") + (size * 2) + "px system-ui, -apple-system, 'Segoe UI', 'Noto Naskh Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif";
+}
+function pagesToPDFBlob(pages) {
+  const chunks = []; let pos = 0;
+  const addStr = function (t) { chunks.push(t); pos += t.length; };
+  const offs = [];
+  addStr("%PDF-1.4\n");
+  const n = pages.length;
+  const begin = function (num) { offs[num] = pos; addStr(num + " 0 obj\n"); };
+  const end = function () { addStr("\nendobj\n"); };
+  begin(1); addStr("<</Type/Catalog/Pages 2 0 R>>"); end();
+  const kids = []; for (let i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
+  begin(2); addStr("<</Type/Pages/Kids[" + kids.join(" ") + "]/Count " + n + ">>"); end();
+  for (let i = 0; i < n; i++) {
+    const pn = 3 + i * 3, cn = pn + 1, imn = pn + 2;
+    begin(pn);
+    addStr("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im0 " + imn + " 0 R>>>>/Contents " + cn + " 0 R>>");
+    end();
+    const cont = "q 595 0 0 842 0 0 cm /Im0 Do Q";
+    begin(cn); addStr("<</Length " + cont.length + ">>\nstream\n" + cont + "\nendstream"); end();
+    const bin = atob(pages[i].c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    begin(imn);
+    addStr("<</Type/XObject/Subtype/Image/Width " + pages[i].c.width + "/Height " + pages[i].c.height +
+      "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + bin.length + ">>\nstream\n");
+    chunks.push(bin); pos += bin.length;
+    addStr("\nendstream"); end();
+  }
+  const total = 2 + n * 3;
+  const xrefPos = pos;
+  let xref = "xref\n0 " + (total + 1) + "\n0000000000 65535 f \n";
+  for (let i = 1; i <= total; i++) xref += ("0000000000" + offs[i]).slice(-10) + " 00000 n \n";
+  addStr(xref);
+  addStr("trailer\n<</Size " + (total + 1) + "/Root 1 0 R>>\nstartxref\n" + xrefPos + "\n%%EOF\n");
+  let size = 0; for (const c of chunks) size += c.length;
+  const out = new Uint8Array(size); let o = 0;
+  for (const c of chunks) for (let i = 0; i < c.length; i++) out[o++] = c.charCodeAt(i) & 0xff;
+  return new Blob([out], { type: "application/pdf" });
+}
+function buildReportPDF() {
+  const M = 84;
+  const pages = [];
+  let pg = pdfPage(), y = M + 34;
+  const need = function (h) { if (y + h > pg.H - M) { pages.push(pg); pg = pdfPage(); y = M; } };
+  const text = function (t, size, bold, color, gap) {
+    pdfFont(pg.x, size, bold);
+    pg.x.fillStyle = color || "#101E19";
+    const maxW = pg.W - M * 2, px = size * 2;
+    const words = String(t === undefined || t === null ? "" : t).split(/\s+/);
+    const lines = []; let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (pg.x.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+    }
+    if (line) lines.push(line);
+    if (gap) y += gap * 2;
+    for (const l of lines) { need(px * 1.5); pg.x.fillText(l, M, y + px); y += px * 1.5; }
+  };
+  const rule = function () {
+    need(30); y += 12;
+    pg.x.strokeStyle = "#D3DED8"; pg.x.lineWidth = 2;
+    pg.x.beginPath(); pg.x.moveTo(M, y); pg.x.lineTo(pg.W - M, y); pg.x.stroke();
+    y += 18;
+  };
+  const head = function (t) { rule(); text(t, 13, true, "#0E6B53"); y += 4; };
+  const row = function (a, b) {
+    pdfFont(pg.x, 10.5, false);
+    const bw = pg.x.measureText(String(b || "")).width;
+    text(a, 10.5, false, "#101E19");
+    need(30);
+    pg.x.fillStyle = "#33463F"; pdfFont(pg.x, 10.5, true);
+    pg.x.fillText(String(b || ""), pg.W - M - bw, y - 12);
+    y += 6;
+  };
+
+  const k = today();
+  const last7 = []; for (let i = 6; i >= 0; i--) last7.push(dkey(addDays(new Date(), -i)));
+  const set7 = new Set(last7);
+  const st7 = windowStats(last7);
+  const wins7 = winsState().filter(w => set7.has(w.date));
+  const jobs = S.jobs || [];
+  const applied = jobs.filter(j => j.applied);
+  const interviews = jobs.filter(j => j.interview);
+  const waiting = interviewWaiting();
+  const follow = followState ? followState() : [];
+  const followDue = follow.filter(f => f.next && f.next <= k);
+  const openT = openTasks();
+  const needsDue = S.needs.filter(n => !n.done);
+  const todayDone = habitsDone(k), todayTotal = scheduledKeys(k).length || 1;
+  const pd = prayerDay(k);
+
+  text(APP_NAME + " - report", 20, true, "#101E19");
+  text(fmtDate(k, true) + "  ·  built on the phone, offline", 10.5, false, "#6C7F77", 6);
+
+  head("Today");
+  row("Checklist", todayDone + " of " + todayTotal + " today, " + (todayTotal - todayDone) + " to go");
+  row("Prayer", pd.length + " of 5");
+  row("Wins logged today", String(winsState().filter(w => w.date === k).length));
+  row("Open reminders", String(openT.length));
+
+  head("Last 7 days");
+  row("Days logged", st7.logged + " of 7");
+  row("Problems logged", st7.probs + " (solved " + st7.solved + ")");
+  row("Days on weaknesses", String(st7.weakDays));
+  row("Learning days", String(st7.learn));
+  row("Wins", String(wins7.length));
+  row("Applications sent", applied.length + " of " + jobs.length + " jobs");
+  row("Interviews", String(interviews.length));
+  DAILY.forEach(function (key) {
+    const h = HABITS.find(function (z) { return z.k === key; });
+    row(h.label, st7.habits[key] + " of 7 days");
+  });
+
+  head("Wins in the last 7 days");
+  if (wins7.length) wins7.forEach(function (w) { text(relDay(w.date) + " - " + w.text, 10.5, false, "#101E19"); y += 6; });
+  else text("Nothing logged in the last seven days.", 10.5, false, "#6C7F77");
+
+  head("Applications and interviews");
+  if (jobs.length) {
+    jobs.forEach(function (j) {
+      const bits = [];
+      bits.push(j.role || j.company || "Job");
+      if (j.role && j.company) bits.push(j.company);
+      bits.push(j.applied ? "applied" : "not applied yet");
+      if (j.interview) bits.push("interview " + fmtShort(j.interview) + (j.replied ? ", a reply came" : ", no reply yet"));
+      text("- " + bits.join(" · "), 10.5, false, "#101E19");
+      y += 6;
+    });
+  } else text("No jobs saved yet.", 10.5, false, "#6C7F77");
+
+  head("Follow-ups");
+  if (follow.length) {
+    follow.forEach(function (f) {
+      text("- " + (f.company || "Follow-up") + (f.next ? " · next " + fmtShort(f.next) : "") +
+        (f.waiting ? " · waiting for " + f.waiting : ""), 10.5, false, "#101E19");
+      y += 6;
+    });
+  } else text("No follow-ups saved.", 10.5, false, "#6C7F77");
+
+  head("Still outstanding");
+  if (openT.length) openT.forEach(function (t) { text("- " + t.text, 10.5, false, "#101E19"); y += 6; });
+  else text("No open reminders.", 10.5, false, "#6C7F77");
+  if (waiting.length) waiting.forEach(function (j) {
+    text("- No reply from " + (j.company || j.role || "a company") + " after the interview " + fmtShort(j.interview), 10.5, false, "#B23A2A");
+    y += 6;
+  });
+  if (followDue.length) followDue.forEach(function (f) {
+    text("- Follow up with " + (f.company || "them") + " (due " + fmtShort(f.next) + ")", 10.5, false, "#9A6B12");
+    y += 6;
+  });
+  if (needsDue.length) needsDue.forEach(function (n) {
+    text("- To get: " + n.text, 10.5, false, "#33463F"); y += 6;
+  });
+  if (!openT.length && !waiting.length && !followDue.length && !needsDue.length) {
+    text("Nothing outstanding.", 10.5, false, "#6C7F77");
+  }
+
+  rule();
+  text("Everything in this file came from the app on this phone. Nothing was sent anywhere.", 9.5, false, "#6C7F77");
+  pages.push(pg);
+  return pagesToPDFBlob(pages);
+}
+function downloadPDF(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.rel = "noopener";
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 5000);
+}
+
 /* ================= reports ================= */
 function windowStats(days) {
   const set = new Set(days);
@@ -2105,7 +2287,10 @@ function viewReports() {
   const monthDays = [];
   for (let d = 1; d <= now.getDate(); d++) monthDays.push(dkey(new Date(now.getFullYear(), now.getMonth(), d)));
 
-  let h = card("Weekly report", "Last 7 days", statBlock(last7));
+  let h = card("Download a PDF report", "On the phone",
+    '<p class="hint">A real PDF file built from what is already saved here: today, the last 7 days, wins, applications, interviews, follow-ups and what is still outstanding. It opens offline and nothing is sent anywhere.</p>' +
+    '<div class="chips"><button class="btn" data-act="pdfReport">Download the report</button></div>');
+  h += card("Weekly report", "Last 7 days", statBlock(last7));
   h += card("Monthly report", MONTHS[now.getMonth()] + " " + ar(now.getFullYear()), statBlock(monthDays));
 
   const moved = S.weaknesses.map(w => ({ w, n: last7.filter(d => (w.days || []).includes(d)).length }))
@@ -3037,6 +3222,19 @@ document.addEventListener("click", ev => {
       save(); render(); toast("Added"); return;
     }
     case "delPrep": S.prep = prepState().filter(x => x.id !== v); save(); render(); return;
+    case "pdfReport": {
+      toast("Building the PDF on the phone…");
+      setTimeout(function () {
+        try {
+          const blob = buildReportPDF();
+          downloadPDF("rashad-report-" + today() + ".pdf", blob);
+          toast("Saved to your downloads");
+        } catch (e) {
+          toast("The PDF did not build: " + ((e && e.message) ? e.message : "unknown error"));
+        }
+      }, 80);
+      return;
+    }
     case "importJobs": {
       const el = document.getElementById("jobsJson");
       importJobs((el && el.value) || "");
@@ -3215,4 +3413,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-  </html>
+       </html>
