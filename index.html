@@ -1322,7 +1322,34 @@ function courseRow(c) {
       (p >= 100 && !c.certId ? '<button class="chip tiny" data-act="courseToCert" data-v="' + c.id + '">Move to certifications</button>' : '') +
     '</div></div>';
 }
-function certState() { if (!Array.isArray(S.certs)) S.certs = []; return S.certs; }
+const SEED_CERTS = [
+  { name:"Business Analysis & Process Management", issuer:"Coursera", link:"https://coursera.org/share/0994055f994541d67d22134c4d965c3a", photoUrl:"https://s3.amazonaws.com/coursera_assets/meta_images/generated/CERTIFICATE_LANDING_PAGE/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4.jpeg" },
+  { name:"Business Development For Startups", issuer:"Udemy", link:"https://www.udemy.com/certificate/UC-9c65c633-5a23-46d8-a941-8effaccef150/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-9c65c633-5a23-46d8-a941-8effaccef150.jpg?v=1701023803000" },
+  { name:"SME\u2019s & Enterprise Relationship Management", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=43029&downloadown=1", photoUrl:"" },
+  { name:"Introductory program about credit in banks", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=41997&downloadown=1", photoUrl:"" },
+  { name:"Business Strategy Development", issuer:"Udemy", link:"https://www.udemy.com/certificate/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a.jpg?v=1696115306000" },
+  { name:"Business Development (B2B Sales Planning)", issuer:"Nile University - NilePreneurs", link:"https://guru.np.eg/members/rashadatef/courses/", photoUrl:"" },
+  { name:"Banking Products and Services", issuer:"Corporate Finance Institute\u00ae (CFI)", link:"http://credentials.corporatefinanceinstitute.com/7b2806d9-5712-40f1-9eb8-df0ab1a4f114", photoUrl:"https://api.accredible.com/v1/frontend/credential_opengraph_seo_image/61485959" },
+  { name:"International Computer Drivers License (ICDL,)", issuer:"Cisco", link:"", photoUrl:"" },
+  { name:"Sales Course", issuer:"Tamkeen Foundation", link:"", photoUrl:"" },
+  { name:"The Complete Guide to B2B Partnerships Masterclass", issuer:"Udemy", link:"https://ude.my/UC-e9ef6e36-f30c-44f6-9608-1b431dbfb00e", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-e9ef6e36-f30c-44f6-9608-1b431dbfb00e.jpg?v=1748913798000" },
+  { name:"Fintech : Deep Dive Buy Now Pay Later (BNPL)", issuer:"Udemy", link:"https://ude.my/UC-8928a4fa-62dd-4a7c-a109-8f4d52b95618", photoUrl:"https://media.licdn.com/dms/image/v2/D4D22AQEwR3RBcINttg/feedshare-shrink_800/B4DZRQ_ugzHMAg-/0/1736525671397?e=1798675200&v=beta&t=atJ-rz4hnsixx_fT109pz3XVDA9IaV3gRFLejfE8ep0" }
+];
+function certState() {
+  if (!Array.isArray(S.certs)) S.certs = [];
+  if (!S.certsSeed1) {
+    SEED_CERTS.forEach(function (c) {
+      if (S.certs.some(x => x.name === c.name)) return;
+      S.certs.push({ id: uid(), name: c.name, issuer: c.issuer, link: c.link, photoUrl: c.photoUrl, fromLinkedIn: true });
+    });
+    const b2b = S.courses && S.courses.find(x => x.name === "The Complete Guide to B2B Partnerships Masterclass");
+    const b2bCert = S.certs.find(x => x.name === "The Complete Guide to B2B Partnerships Masterclass");
+    if (b2b && b2bCert && !b2b.certId) b2b.certId = b2bCert.id;
+    S.certsSeed1 = true;
+    save();
+  }
+  return S.certs;
+}
 function certLine(c) {
   const bits = [];
   if (c.name) bits.push(c.name);
@@ -1340,9 +1367,8 @@ function certsCard() {
           '<input type="text" data-cert="' + c.id + ':name" value="' + esc(c.name || "") + '" placeholder="Certification name" style="font-weight:700">' +
         '</div><button class="del" data-act="delCert" data-v="' + c.id + '" aria-label="Delete">\u2715</button></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
-        '<div class="field"><input type="text" data-cert="' + c.id + ':date" value="' + esc(c.date || "") + '" placeholder="Date"></div>' +
-        '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Link, if there is one"></div>' +
-        '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Image link, if there is one"></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Certificate link"></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Image link"></div>' +
         (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin:6px 0">' : '') +
         '<div class="chips" style="margin-top:0">' +
           '<button class="chip tiny" data-act="copyCert" data-v="' + c.id + '">Copy the line</button>' +
@@ -1361,9 +1387,7 @@ function courseSpace(c) {
   let h = card("Course", "",
     '<div class="field"><label>Name</label><input type="text" data-course="' + c.id + ':name" value="' + esc(c.name) + '"></div>' +
     '<div class="field"><label>Who teaches it</label><input type="text" data-course="' + c.id + ':teacher" value="' + esc(c.teacher || "") + '" placeholder="Instructor"></div>' +
-    '<div class="field"><label>Progress</label><input type="number" min="0" max="100" step="5" data-course="' + c.id + ':progress" value="' + coursePct(c) + '"></div>' +
     '<div class="field"><label>Link to the course</label><input type="text" data-course="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Paste the course link if you want it here"></div>' +
-    '<div class="field"><label>What it is</label><textarea data-course="' + c.id + ':note" rows="2" placeholder="One line about this course">' + esc(c.note || "") + '</textarea></div>' +
     '<div class="field"><label>Photo</label>' +
       (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin-bottom:8px">' : '') +
       '<div class="chips" style="margin-top:0">' +
@@ -1373,6 +1397,8 @@ function courseSpace(c) {
       '</div>' +
       '<input type="text" data-course="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Or paste an image link" style="margin-top:8px">' +
     '</div>' +
+    '<div class="field"><label>Progress</label><input type="number" min="0" max="100" step="5" data-course="' + c.id + ':progress" value="' + coursePct(c) + '"></div>' +
+    '<div class="field"><label>What it is</label><textarea data-course="' + c.id + ':note" rows="2" placeholder="One line about this course">' + esc(c.note || "") + '</textarea></div>' +
     (c.fixed ? '' : '<div class="chips"><button class="chip tiny" data-act="delCourse" data-v="' + c.id + '">Delete this course</button></div>'));
   h += card("Lessons", ar(c.lessons.length),
     (c.lessons.length ? c.lessons.map(l =>
