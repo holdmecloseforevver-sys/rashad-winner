@@ -15,14 +15,17 @@
 <title>Rashad Assistant</title>
 <style>
   :root{
-    --bg:#F2F5F3; --bg2:#E9EFEB; --card:#FFFFFF; --ink:#101E19; --ink2:#33463F; --muted:#6C7F77;
-    --line:#E1E8E4; --line2:#D3DED8;
-    --accent:#0E6B53; --accent-ink:#FFFFFF; --accent-soft:#E3F1EB;
+    --bg:#F5F7F6; --bg2:#EDF1EF; --card:#FFFFFF; --ink:#0F172A; --ink2:#334155; --muted:#64748B; --hint:#94A3B8;
+    --line:#E2E8E5; --line2:#D7DEDA;
+    --accent:#0F4C3A; --accent-ink:#FFFFFF; --accent-soft:#E6F2EE;
+    --career:#2563EB; --career-soft:#E8EEFC;
+    --due:#D97706; --due-soft:#FEF3C7;
     --warn:#B23A2A; --warn-soft:#FBEAE6;
     --gold:#9A6B12; --gold-soft:#FBF1DC;
-    --shadow-sm:0 1px 2px rgba(16,30,25,.05);
-    --shadow:0 1px 2px rgba(16,30,25,.04), 0 10px 30px -12px rgba(16,30,25,.16);
-    --r:20px;
+    --soft:#EEF5F2;
+    --shadow-sm:0 2px 8px rgba(15,23,42,.04);
+    --shadow:0 2px 8px rgba(15,23,42,.04), 0 12px 28px -18px rgba(15,23,42,.18);
+    --r:16px;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -68,10 +71,7 @@
     pointer-events:none;
   }
   .hero .row-h, .hero .dots, .hero .streak{position:relative; z-index:1}
-  .tabs.many .tab{padding:9px 1px 7px}
-  .tabs.many .tab span{font-size:10px; letter-spacing:0}
-  .tabs.many .tab svg{width:26px; height:26px}
-  .recwrap{display:flex; align-items:center; gap:14px; margin-top:4px}
+        .recwrap{display:flex; align-items:center; gap:14px; margin-top:4px}
   .recbtn{width:64px; height:64px; border-radius:50%; border:0; cursor:pointer; flex:0 0 auto;
     display:flex; align-items:center; justify-content:center; background:var(--accent-soft);
     box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); transition:background .2s ease}
@@ -348,6 +348,13 @@
   #splash .sp-dots i:nth-child(3){animation-delay:.3s}
   @keyframes spDot{0%,100%{opacity:.25; transform:translateY(0)}50%{opacity:1; transform:translateY(-3px)}}
   @keyframes spIn{from{opacity:0; transform:scale(.94)}to{opacity:1; transform:scale(1)}}
+
+  /* ---------------- segmented control and the five-place bar ---------------- */
+  .seg{display:flex; gap:4px; background:var(--soft); border:1px solid var(--line); border-radius:999px; padding:4px; margin:0 0 14px}
+  .seg button{flex:1; border:0; background:none; font:inherit; font-size:12.5px; font-weight:650; color:var(--muted); padding:7px 6px; border-radius:999px; cursor:pointer}
+  .seg button.on{background:var(--accent); color:#fff}
+  .tabs .tab-add svg{width:30px; height:30px; padding:4px; border-radius:999px; background:var(--accent); color:#fff; stroke:#fff}
+  .tabs .tab-add.on svg{background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -378,9 +385,7 @@
 
 <script>
 "use strict";
-/* ============================================================
-   app name lives in one place: change this line and the whole app follows
-   ============================================================ */
+
 const APP_NAME = "Rashad Assistant";
 </script>
 <script id="app-script">
@@ -630,7 +635,7 @@ function stepFor(w) {
 }
 
 /* ================= ui state ================= */
-const PLACE_TABS = ["today","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat"];
+const PLACE_TABS = ["today","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
 function navKind() {
   try {
     const e = performance.getEntriesByType("navigation")[0];
@@ -666,21 +671,58 @@ window.addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); inst
 window.addEventListener("appinstalled", () => { installPrompt = null; toast("The app is installed"); render(); });
 let solvedPick = "partly";
 
-const TABS = [
-  { id:"today",    label:"Today",       icon:'<path d="M3 10.4 12 3l9 7.4"/><path d="M5.5 9.6V21h13V9.6"/><path d="M10 21v-5h4v5"/>' },
-  { id:"follow",   label:"Follow",      icon:'<path d="M4 6.5h11"/><path d="M4 12h8"/><path d="M4 17.5h5"/><path d="M16.5 13.5l2.6 2.6-2.6 2.6"/><path d="M19.1 16.1H12"/>' },
-  { id:"courses",  label:"Courses",     icon:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M8.5 7.5h7"/>' },
-  { id:"problems", label:"Problems",     icon:'<path d="M12 3.5 2.8 20h18.4L12 3.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/>' },
-  { id:"weak",     label:"Weak",  icon:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9"/>' },
-  { id:"wins",     label:"Wins",        icon:'<path d="M8 4h8v4.6a4 4 0 0 1-8 0V4Z"/><path d="M8 5.6H5.4v1.3A3.1 3.1 0 0 0 8.5 10"/><path d="M16 5.6h2.6v1.3a3.1 3.1 0 0 1-3.1 3.1"/><path d="M12 12.6V16"/><path d="M8.6 20h6.8"/><path d="M9.8 16.6h4.4L15 20H9l.8-3.4Z"/>' },
-  { id:"needs",    label:"Needs",       icon:'<path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9 8V6.4A3 3 0 0 1 12 3.4a3 3 0 0 1 3 3V8"/>' },
-  { id:"add",      label:"Add",        icon:'<path d="M12 5v14"/><path d="M5 12h14"/>' },
-  { id:"work",     label:"Work",       icon:'<path d="M4 8.5h16v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z"/><path d="M9 8.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5"/><path d="M4 13.5h16"/>' },
-  { id:"jobs",     label:"Jobs",       icon:'<rect x="3" y="7.4" width="18" height="12.6" rx="2.6"/><path d="M8.6 7.4V5.9A1.5 1.5 0 0 1 10.1 4.4h3.8a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M3 13h18"/>' },
-  { id:"reports",  label:"Reports",    icon:'<path d="M4 20V11"/><path d="M10 20V4.5"/><path d="M16 20v-6.5"/><path d="M2.5 20h19"/>' },
-  { id:"chat",     label:"Daily Chat",  icon:'<path d="M20.2 11.6a7.6 7.6 0 0 1-7.6 7.6H8.4L4 22.2V11.6A7.6 7.6 0 0 1 11.6 4h1A7.6 7.6 0 0 1 20.2 11.6Z"/><path d="M8.6 11.4h7"/><path d="M8.6 15h4.2"/>' }
-];
 
+
+/* five places, and the quick add in the middle. Every old section still lives in one of them. */
+const NAV_ICON = {
+  today: '<path d="M3 10.4 12 3l9 7.4"/><path d="M5.5 9.6V21h13V9.6"/><path d="M10 21v-5h4v5"/>',
+  follow: '<path d="M4 6.5h11"/><path d="M4 12h8"/><path d="M4 17.5h5"/><path d="M16.5 13.5l2.6 2.6-2.6 2.6"/><path d="M19.1 16.1H12"/>',
+  add: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  work: '<path d="M4 7.5h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11Z"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/>',
+  growth: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M8.5 7.5h7"/>',
+  more: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'
+};
+const NAV_ITEMS = [
+  { id: "today",  label: "Today" },
+  { id: "follow", label: "Follow" },
+  { id: "add",    label: "" },
+  { id: "work",   label: "Work" },
+  { id: "growth", label: "Growth" },
+  { id: "more",   label: "More" }
+];
+function navGroup() {
+  if (tab === "today") return "today";
+  if (tab === "follow") return "follow";
+  if (tab === "add") return "add";
+  if (tab === "more" || tab === "problems" || tab === "needs" || tab === "reports" || tab === "chat") return "more";
+  if (tab === "courses" || tab === "weak" || tab === "wins") return "growth";
+  return "work";
+}
+function navBar() {
+  const g = navGroup();
+  return NAV_ITEMS.map(function (n) {
+    if (n.id === "add") {
+      return '<button class="tab tab-add' + (g === "add" ? " on" : "") + '" data-act="nav" data-v="add">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + NAV_ICON.add + '</svg><span>Add</span></button>';
+    }
+    return '<button class="tab ' + (g === n.id ? "on" : "") + '" data-act="nav" data-v="' + n.id + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + NAV_ICON[n.id] + '</svg><span>' + n.label + '</span></button>';
+  }).join("");
+}
+function viewMore() {
+  const row = function (id, title, hint) {
+    return '<button class="block" style="width:100%; text-align:left; display:block; background:none; border:0; border-top:1px solid var(--line); padding:14px 2px" data-act="nav2" data-v="' + id + '">' +
+      '<div style="font-weight:700; font-size:15px; color:var(--ink)">' + title + '</div>' +
+      '<div style="font-size:12.5px; color:var(--muted); margin-top:2px">' + hint + '</div></button>';
+  };
+  return card("More", "",
+    row("problems", "Problems", "The fixes in progress") +
+    row("needs", "Needs", "What you need") +
+    row("reports", "Reports", "The report and PDF") +
+    row("chat", "Daily Chat", "Talk it through, or record"));
+}
+/* the five places, and every old section still reachable */
+const NAV_TARGET = { today: "today", follow: "follow", add: "add", work: "work", growth: "courses", more: "more" };
 /* ================= components ================= */
 function card(title, count, body, cls) {
   return '<section class="card ' + (cls || "") + '">' +
@@ -1326,8 +1368,7 @@ function courseRow(c) {
     '<span class="go">Open</span></a>';
 }
 /* ================= Courses ================= */
-/* The English tab grew into Courses: English is the first course, everything it
-   did is inside it untouched, and any course he adds gets its own space. */
+
 let courseOpen = null;
 function courseState() {
   if (!Array.isArray(S.courses)) S.courses = [];
@@ -1543,11 +1584,16 @@ function bioView() {
   return h;
 }
 function viewCourses() {
-  const seg = '<div class="chips" style="margin:0 0 12px">' +
-    '<button class="chip ' + (coursesTab === "courses" ? "on" : "") + '" data-act="coursesSeg" data-v="courses">Courses</button>' +
-    '<button class="chip ' + (coursesTab === "bio" ? "on" : "") + '" data-act="coursesSeg" data-v="bio">Bio</button>' +
+  const seg = '<div class="seg">' +
+    '<button class="' + (coursesTab === "courses" ? "on" : "") + '" data-act="coursesSeg" data-v="courses">Courses</button>' +
+    '<button class="' + (coursesTab === "bio" ? "on" : "") + '" data-act="coursesSeg" data-v="bio">Bio</button>' +
+    '<button class="' + (coursesTab === "weak" ? "on" : "") + '" data-act="coursesSeg" data-v="weak">Weak</button>' +
+    '<button class="' + (coursesTab === "wins" ? "on" : "") + '" data-act="coursesSeg" data-v="wins">Wins</button>' +
   '</div>';
-  return seg + (coursesTab === "bio" ? bioView() : coursesListView());
+  return seg + (coursesTab === "bio" ? bioView()
+    : coursesTab === "weak" ? viewWeak()
+    : coursesTab === "wins" ? viewWins()
+    : coursesListView());
 }
 function coursesListView() {
   const list = courseState();
@@ -1882,8 +1928,7 @@ function jobRow(j) {
 }
 /* ================= work: hand the writing over ================= */
 const WA_NUMBER = "16508702892";
-/* The bridge: the Work tab hands the job straight to Instinct, no second tap.
-   Text only, nothing else of his. The screenshot never leaves the phone. */
+
 const BRIDGE_URL = "https://formsubmit.co/ajax/6337e4e56fee1c447240952fe5a0db3f";
 const BRIDGE_MARK = "rashad-winner-work";
 const WORK_KINDS = [
@@ -2034,8 +2079,7 @@ function workRow(it) {
     (it.shot ? '<button class="chip tiny" data-act="workShotView" data-v="' + it.id + '">Screenshot</button>' : '') +
     '</div></div>';
 }
-/* Work holds two things now: the request he sends, and the plan of his day.
-   The switch keeps his choice, so coming back to Work lands where he left it. */
+
 let workTab = "work";
 try { workTab = localStorage.getItem("rashad.workTab") || "work"; } catch (e) {}
 let planMeetingNew = false;
@@ -2076,11 +2120,12 @@ function planView() {
   return h;
 }
 function viewWork() {
-  const seg = '<div class="chips" style="margin:0 0 12px">' +
-    '<button class="chip ' + (workTab === "work" ? "on" : "") + '" data-act="workSeg" data-v="work">Work</button>' +
-    '<button class="chip ' + (workTab === "plan" ? "on" : "") + '" data-act="workSeg" data-v="plan">Daily Plan</button>' +
+  const seg = '<div class="seg">' +
+    '<button class="' + (workTab === "work" ? "on" : "") + '" data-act="workSeg" data-v="work">Work</button>' +
+    '<button class="' + (workTab === "plan" ? "on" : "") + '" data-act="workSeg" data-v="plan">Daily Plan</button>' +
+    '<button class="' + (workTab === "jobs" ? "on" : "") + '" data-act="workSeg" data-v="jobs">Jobs</button>' +
   '</div>';
-  return seg + (workTab === "plan" ? planView() : workRequestView());
+  return seg + (workTab === "plan" ? planView() : workTab === "jobs" ? viewJobs() : workRequestView());
 }
 function workRequestView() {
   const items = workItems();
@@ -2118,8 +2163,7 @@ document.addEventListener("change", ev => {
 });
 
 /* ================= my documents (top of the Jobs tab) ================= */
-/* The two documents live in the app's own storage on the phone. The PDFs shipped in the repo
-   are only the seed: once seeded he can replace or remove either one himself. */
+
 const DOC_META = {
   cv: { title: "My CV", seed: ["./cv.pdf.b64"], name: "Rashad Atef CV.pdf" },
   portfolio: { title: "Portfolio of Impact", seed: ["./portfolio-1.b64", "./portfolio-2.b64"], name: "Rashad Atef - Portfolio of Impact.pdf" }
@@ -2397,9 +2441,7 @@ function viewJobs() {
 }
 
 /* ================= interview answers + prep ================= */
-/* The Lucid drill of 29 November 2026: the questions as they were put to him, and the
-   answers he would actually use, in his words. The ones he still has to write himself
-   are marked, with an empty answer. */
+
 const DRILL_ANSWERS = [
   { label: "Tell me about yourself, and why you fit this role",
     text: "Senior sales and partnerships professional with 8+ years in consumer finance and fintech. I built merchant acquisition from zero, closing large merchants through my network. That's exactly this role." },
@@ -2526,10 +2568,7 @@ function corpCard() {
     '<div class="chips"><button class="btn small" data-act="addAnswer" data-v="corp">Add it</button></div>');
 }
 /* ================= Daily Chat ================= */
-/* He opens this when he thinks he handled something badly. He writes what
-   happened and what the other person said, and the app offers calm replies in
-   his own words that he can copy or send to Nour on WhatsApp. Nothing leaves
-   the phone unless he taps send, and nothing here judges him. */
+
 function chatEntries() { if (!Array.isArray(S.chat)) S.chat = []; return S.chat; }
 function firstClause(txt, max) {
   let t = String(txt || "").replace(/\s+/g, " ").trim();
@@ -2592,9 +2631,7 @@ function viewChat() {
   return h;
 }
 /* ================= Daily Chat: record it ================= */
-/* He would rather speak than type. The recording stays on the phone: it is
-   shared through the phone's own share sheet, file and all, which is how a
-   recorded file can reach Nour without a server. Nothing is uploaded here. */
+
 let rec = { mr:null, stream:null, chunks:[], blob:null, url:"", started:0, timer:null, secs:0, err:"", stage:"", detail:"" };
 function recMime() {
   const c = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
@@ -3109,8 +3146,7 @@ function weightCard() {
 let addUrgent = false, addTop = false, addToCal = false;
 let pendingRestore = null;
 /* ================= notifications: the alarm reaches the phone ================= */
-/* The alert is carried by the ntfy app, which fires it with this app closed.
-   The channel name below is the only secret in this: leave it as it is. */
+
 const NTFY_TOPIC = "rashad-e54075ad9e627ce9563d";
 const NTFY_BASE = "https://ntfy.sh";
 const NTFY_MAX_MS = 3 * 24 * 3600 * 1000;   /* ntfy's documented maximum delay */
@@ -3540,12 +3576,11 @@ function render() {
     : tab === "follow" ? viewFollow()
     : tab === "add" ? viewAdd()
     : tab === "chat" ? viewChat()
+    : tab === "more" ? viewMore()
     : viewReports();
   const tabsEl = document.getElementById("tabs");
-  tabsEl.className = "tabs" + (TABS.length > 10 ? " many" : "");
-  tabsEl.innerHTML = TABS.map(t =>
-    '<button class="tab ' + (tab === t.id ? "on" : "") + '" data-act="tab" data-v="' + t.id + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true">' + t.icon + '</svg><span>' + t.label + '</span></button>').join("");
+  tabsEl.className = "tabs";
+  tabsEl.innerHTML = navBar();
   const n = new Date();
   document.getElementById("todayLine").textContent = fmtDate(today(), true);
   document.getElementById("appName").textContent = APP_NAME;
@@ -3553,8 +3588,7 @@ function render() {
   document.title = APP_NAME;
   paintDay();
 }
-/* the background and the top ribbon carry today, so opening the app shows him momentum
-   and not a scolding: pale at zero, warmer as the day fills, always the real number */
+
 function paintDay() {
   const k = today(), rest = isRestDay(k);
   const total = scheduledKeys(k).length || 1;
@@ -3582,12 +3616,19 @@ document.addEventListener("click", ev => {
   const act = el.dataset.act, v = el.dataset.v;
 
   switch (act) {
+    case "nav": {
+      tab = NAV_TARGET[v] || "today";
+      savePlace(); render(); window.scrollTo(0, 0); return;
+    }
+    case "nav2": {
+      tab = v; savePlace(); render(); window.scrollTo(0, 0); return;
+    }
     case "coursesSeg":
-      coursesTab = v === "bio" ? "bio" : "courses";
+      coursesTab = (v === "bio" || v === "weak" || v === "wins") ? v : "courses";
       try { localStorage.setItem("rashad.coursesTab", coursesTab); } catch (e) {}
       render(); window.scrollTo(0, 0); return;
     case "workSeg":
-      workTab = v === "plan" ? "plan" : "work";
+      workTab = v === "plan" ? "plan" : v === "jobs" ? "jobs" : "work";
       try { localStorage.setItem("rashad.workTab", workTab); } catch (e) {}
       render(); return;
     case "planMeeting":
@@ -4385,4 +4426,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-    </html>
+</html>
