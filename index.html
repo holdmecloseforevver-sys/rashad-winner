@@ -1417,6 +1417,7 @@ const fbToday = S.feedback.find(f => f.date === k);
 let h = "";
 h += heroCard(done);
 h += istighfarCard();
+h += quranCard();
 const rest = isRestDay(k);
 if (!rest) h += pinnedFollowCard();
 h += trendCard();
@@ -2545,10 +2546,10 @@ function seedDebts(){
 if (Array.isArray(S.inst) && S.inst.length) return;
 S.inst = [
 { id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-01", startNote:"يبدأ يناير ٢٧" },
-{ id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-01" },
+{ id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-01", monthOnly:true },
 { id:"cib", name:"CIB", amount:13500, months:0, paid:0, monthly:1800, nextDue:"", paidThisMonth:true },
-{ id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-01" },
-{ id:"mama", name:"قسط ماما", amount:17500, months:7, paid:0, monthly:2500, nextDue:"2026-12-01" }
+{ id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-01", monthOnly:true },
+{ id:"mama", name:"قسط ماما", amount:17500, months:7, paid:0, monthly:2500, nextDue:"2026-12-01", monthOnly:true }
 ];
 S.fixed = [
 { id:"rent", name:"إيجار", amount:2000 },
@@ -2605,6 +2606,16 @@ const d = new Date(String(k)+"T00:00:00");
 if (isNaN(d.getTime())) return String(k);
 return ar(d.getDate())+" "+MONTHS[d.getMonth()].slice(0,3);
 }
+function dueLabel(it, m0){
+const d = String(it.nextDue || "");
+const ym = d.slice(0,7);
+if (it.monthOnly && ym) {
+if (ym < m0) return "Overdue since " + MONTHS[Number(ym.slice(5,7))-1].slice(0,3);
+if (ym === m0) return "Due this month";
+return "Due " + MONTHS[Number(ym.slice(5,7))-1].slice(0,3);
+}
+return "Due " + fmtArDate(d);
+}
 function viewInst(){
 const t = instTotals();
 const L = instList();
@@ -2625,7 +2636,7 @@ let h = card("This month","",
 '<div style="font-size:26px;font-weight:900;color:#1E7B34;line-height:1.15;margin-top:3px">'+instMoney(t.saved)+'</div>'+
 '<div class="hint" style="margin-top:4px">Everything you saved · separate from the installments, never taken off them</div>'+
 '</div>'+
-'<p class="hint" style="margin-top:10px">The top number drops on its own when you tap Paid on anything due this month. The gold gram stays its own line, not converted to EGP.</p>');
+'<p class="hint" style="margin-top:10px">Drops by itself when you tap Paid on anything due this month.</p>');
 
 h += card("This month's breakdown","",
 '<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--ink)">'+instMoney(t.month)+'</div>'+
@@ -2642,7 +2653,7 @@ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4
 
 h += card("This month's saving","",
 '<p class="hint" style="margin-top:0">How much did you save this month? A separate number, it never reduces the installments.</p>'+
-'<div class="field"><input type="number" id="savAmt" inputmode="numeric" placeholder="مثلاً 1000"></div>'+
+'<div class="field"><input type="number" id="savAmt" inputmode="numeric" placeholder="e.g. 1000"></div>'+
 '<div class="chips"><button class="chip tiny" onclick="instSave()">Save it</button></div>'+
 (srow ? '<p class="hint" style="margin-top:9px">Logged this month: <b>'+instMoney(srow.v)+'</b></p>' : ""));
 
@@ -2676,7 +2687,7 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="height:9px;background:var(--line);border-radius:99px;margin:11px 0 7px"><div style="height:9px;width:'+pct+'%;background:var(--accent);border-radius:99px"></div></div>'+
 '<div style="display:flex;justify-content:space-between;gap:8px">'+
 '<span class="hint">'+ar(pct)+'٪ · Paid '+ar(p)+' of '+ar(months)+'</span>'+
-(startsLater ? '<span class="hint">Starts Jan 27</span>' : (it.nextDue ? '<span class="hint">Due '+esc(fmtArDate(it.nextDue))+'</span>' : ""))+
+(startsLater ? '<span class="hint">Starts Jan 27</span>' : (it.nextDue ? '<span class="hint">'+esc(dueLabel(it, m0))+'</span>' : ""))+
 '</div>'+
 (leftMonths > 0
  ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">Paid this installment</button></div>'
@@ -2698,6 +2709,78 @@ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6
 }).join("")+'<p class="hint" style="margin-top:9px">No monthly installment; counted in the total debt only.</p>');
 return h;
 }
+function quranState(){
+if (!S.quran || typeof S.quran !== "object") S.quran = { d: today(), pages: 0, done: false, level: "" };
+if (S.quran.d !== today()) S.quran = { d: today(), pages: 0, done: false, level: "" };
+return S.quran;
+}
+function quranLogQ(){
+if (!S.quranLog || typeof S.quranLog !== "object") S.quranLog = {};
+return S.quranLog;
+}
+function quranCard(){
+const q = quranState();
+return card("ورد قرآني","",
+'<div style="text-align:center">'+
+'<div class="istNum">'+ar(q.pages)+'</div>'+
+'<div class="hint" style="margin-top:2px">صفحات النهاردة</div>'+
+'<div class="chips" style="justify-content:center;margin-top:12px">'+
+'<button class="btn" onclick="quranAdd(1)">+ صفحة</button>'+
+'<button class="chip tiny" onclick="quranAdd(5)">+٥</button>'+
+'</div>'+
+'<div class="chips" style="justify-content:center;margin-top:8px">'+
+'<button class="chip tiny '+(q.level==="جزء"?"sel":"")+'" onclick="quranLevel(\'جزء\')">جزء</button>'+
+'<button class="chip tiny '+(q.level==="ورد كامل"?"sel":"")+'" onclick="quranLevel(\'ورد كامل\')">ورد كامل</button>'+
+'</div>'+
+'<p class="hint" style="margin-top:10px">'+(q.done ? "خلصت ورد النهاردة ✓" : "لسه. العدد بيتصفّر مع كل يوم جديد.")+'</p>'+
+'</div>');
+}
+window.quranAdd = function(n){
+const q = quranState();
+q.pages = Math.max(0, (Number(q.pages) || 0) + (Number(n) || 0));
+if (q.pages > 0) q.done = true;
+quranLogQ()[today()] = q.pages;
+save(); render();
+};
+window.quranLevel = function(l){
+const q = quranState();
+q.level = (q.level === l ? "" : l);
+if (q.level) q.done = true;
+quranLogQ()[today()] = q.pages;
+save(); render();
+};
+function istighfarState(){
+if (!S.ist || typeof S.ist !== "object") S.ist = { d: today(), n: 0 };
+if (S.ist.d !== today()) S.ist = { d: today(), n: 0 };
+return S.ist;
+}
+function istighfarCard(){
+const st = istighfarState();
+return card("استغفار","",
+'<div style="text-align:center">'+
+'<div class="istNum">'+ar(st.n)+'</div>'+
+'<div class="hint" style="margin-top:2px">النهاردة</div>'+
+'<div class="chips" style="justify-content:center;margin-top:12px">'+
+'<button class="btn" onclick="istighfarAdd(1)">أستغفر الله</button>'+
+'<button class="chip tiny" onclick="istighfarAdd(10)">+١٠</button>'+
+'</div>'+
+'<p class="hint" style="margin-top:10px">بيتصفّر لوحده مع كل يوم جديد، والعدد بيتحفظ على التليفون.</p>'+
+'</div>');
+}
+window.istighfarAdd = function(n){
+const st = istighfarState();
+st.n = Math.max(0, (Number(st.n) || 0) + (Number(n) || 0));
+save(); render();
+};
+window.setBg = function(v){
+S.bgAyahs = String(v || "");
+save();
+const fu = document.getElementById("faithUser");
+if (fu) fu.textContent = S.bgAyahs.trim();
+const fu2 = document.getElementById("faithUser2");
+if (fu2) fu2.textContent = S.bgAyahs.trim();
+toast("اتحفظت");
+};
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const INST_SEED = [["cib","كريدت كارد CIB"],["baraka","كارد بنك البركة"],["egibank","كارد بنك إيجي بنك"],["hala","جمعية هالا"],["mama","قسط ماما"],["rent","إيجار الشقة"],["khala","٣٠٠٠ جنيه لخالته"],["friend","١٣٠٠ جنيه لصاحبه"]];
 let mrevMonth = "";
@@ -3363,8 +3446,47 @@ const openT = openTasks();
 const needsDue = S.needs.filter(n => !n.done);
 const todayDone = habitsDone(k), todayTotal = scheduledKeys(k).length || 1;
 const pd = prayerDay(k);
+const T = instTotals();
+const weekAhead = []; for (let i = 0; i <= 7; i++) weekAhead.push(dkey(addDays(new Date(), i)));
+const dueSoon = instList().filter(function(it){
+const m = String(it.nextDue || "").slice(0,7);
+return Number(it.months) > 0 && m && weekAhead.indexOf(m + "-01") >= 0 && (Number(it.paid)||0) < Number(it.months);
+});
+const qLog = (S.quranLog && typeof S.quranLog === "object") ? S.quranLog : {};
+const qDays = last7.filter(function(d){ return Number(qLog[d]) > 0; }).length;
 text(APP_NAME + " - report", 20, true, "#101E19");
 text(fmtDate(k, true) + "  ·  built on the phone, offline", 10.5, false, "#6C7F77", 6);
+head("This month");
+row("Due this month", instMoney(T.month));
+row("Paid so far", instMoney(T.paid));
+row("Savings", instMoney(T.saved));
+row("Remaining debt", instMoney(T.rem));
+head("This week");
+row("Days logged", st7.logged + " of 7");
+row("Wins", String(wins7.length));
+row("Applications sent", applied.length + " of " + jobs.length + " jobs");
+row("Quran ward", qDays + " of 7 days");
+row("Gym", st7.habits.exercise + " of 7 days");
+row("Diet", st7.habits.diet + " of 7 days");
+head("Due in the next 7 days");
+if (dueSoon.length) dueSoon.forEach(function(it){
+text("- " + it.name + " · " + instMoney(it.monthly) + " · " + dueLabel(it, today().slice(0,7)), 10.5, false, "#101E19"); y += 6;
+});
+else text("Nothing due in the next seven days.", 10.5, false, "#6C7F77");
+head("Total debt, every line");
+instList().forEach(function(it){
+const months = Number(it.months) || 0, p = Math.min(Number(it.paid) || 0, months);
+const monthly = Number(it.monthly) || 0, amount = Number(it.amount) || 0;
+const rem = Math.max(0, amount - p * monthly);
+if (!months) { text("- " + it.name + " · " + instMoney(amount) + " total" + (monthly ? " · " + instMoney(monthly) + " a month" : ""), 10.5, false, "#101E19"); y += 6; return; }
+text("- " + it.name + " · " + instMoney(monthly) + " a month × " + months + " · remaining " + (months - p) + " · " + instMoney(rem) + " left", 10.5, false, "#101E19"); y += 6;
+});
+fixedList().forEach(function(f){ text("- " + f.name + " · " + instMoney(f.amount) + " every month", 10.5, false, "#33463F"); y += 6; });
+personalList().forEach(function(x){
+const gold = String(x.unit || "") === "جرام";
+text("- " + x.name + " · " + (gold ? "gold gram (kept as a gram, not converted)" : instMoney(x.amount) + " EGP, no monthly installment"), 10.5, false, "#33463F"); y += 6;
+});
+row("Total remaining debt", instMoney(T.rem));
 head("Today");
 row("Checklist", todayDone + " of " + todayTotal + " today, " + (todayTotal - todayDone) + " to go");
 row("Prayer", pd.length + " of 5");
