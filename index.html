@@ -1303,12 +1303,15 @@ function courseState() {
   }
   return S.courses;
 }
+function mediaSrc(o) { return (o && (o.photo || o.photoUrl)) || ""; }
 function coursePct(c) { return Math.max(0, Math.min(100, Number(c.progress) || 0)); }
 function courseRow(c) {
   const p = coursePct(c);
   const label = p >= 100 ? "Done" : p <= 0 ? "Not started" : ar(p) + "% complete";
   return '<div class="block">' +
-    '<div class="row" style="border-top:0; padding-top:0"><div class="grow">' +
+    '<div class="row" style="border-top:0; padding-top:0">' +
+      (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:54px; height:54px; object-fit:cover; border-radius:12px; flex:0 0 auto">' : '') +
+      '<div class="grow">' +
       '<div class="t">' + esc(c.name) + '</div>' +
       '<div class="m">' + (c.teacher ? '<span>' + esc(c.teacher) + '</span>' : '') +
         '<span>' + label + '</span>' + (c.certId ? '<span class="badge">In certifications</span>' : '') + '</div>' +
@@ -1339,10 +1342,12 @@ function certsCard() {
         '<div class="field"><input type="text" data-cert="' + c.id + ':issuer" value="' + esc(c.issuer || "") + '" placeholder="Issued by"></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':date" value="' + esc(c.date || "") + '" placeholder="Date"></div>' +
         '<div class="field"><input type="text" data-cert="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Link, if there is one"></div>' +
+        '<div class="field"><input type="text" data-cert="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Image link, if there is one"></div>' +
+        (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin:6px 0">' : '') +
         '<div class="chips" style="margin-top:0">' +
           '<button class="chip tiny" data-act="copyCert" data-v="' + c.id + '">Copy the line</button>' +
-          (c.photo ? '<button class="chip tiny" data-act="showCert" data-v="' + c.id + '">See the photo</button>' : '') +
-          '<label class="chip tiny" style="cursor:pointer">' + (c.photo ? "Replace the photo" : "Add a photo") +
+          (mediaSrc(c) ? '<button class="chip tiny" data-act="showCert" data-v="' + c.id + '">See the photo</button>' : '') +
+          '<label class="chip tiny" style="cursor:pointer">' + (mediaSrc(c) ? "Replace the photo" : "Add a photo") +
             '<input type="file" accept="image/*" data-certphoto="' + c.id + '" style="display:none"></label>' +
         '</div>' +
       '</div>').join("")
@@ -1359,6 +1364,15 @@ function courseSpace(c) {
     '<div class="field"><label>Progress</label><input type="number" min="0" max="100" step="5" data-course="' + c.id + ':progress" value="' + coursePct(c) + '"></div>' +
     '<div class="field"><label>Link to the course</label><input type="text" data-course="' + c.id + ':link" value="' + esc(c.link || "") + '" placeholder="Paste the course link if you want it here"></div>' +
     '<div class="field"><label>What it is</label><textarea data-course="' + c.id + ':note" rows="2" placeholder="One line about this course">' + esc(c.note || "") + '</textarea></div>' +
+    '<div class="field"><label>Photo</label>' +
+      (mediaSrc(c) ? '<img src="' + esc(mediaSrc(c)) + '" alt="" style="width:100%; border-radius:12px; margin-bottom:8px">' : '') +
+      '<div class="chips" style="margin-top:0">' +
+        '<label class="chip tiny" style="cursor:pointer">' + (mediaSrc(c) ? "Replace the photo" : "Upload a photo") +
+          '<input type="file" accept="image/*" data-coursephoto="' + c.id + '" style="display:none"></label>' +
+        (mediaSrc(c) ? '<button class="chip tiny" data-act="rmCoursePhoto" data-v="' + c.id + '">Remove the photo</button>' : '') +
+      '</div>' +
+      '<input type="text" data-course="' + c.id + ':photoUrl" value="' + esc(c.photoUrl || "") + '" placeholder="Or paste an image link" style="margin-top:8px">' +
+    '</div>' +
     (c.fixed ? '' : '<div class="chips"><button class="chip tiny" data-act="delCourse" data-v="' + c.id + '">Delete this course</button></div>'));
   h += card("Lessons", ar(c.lessons.length),
     (c.lessons.length ? c.lessons.map(l =>
@@ -1394,6 +1408,17 @@ function viewCourses() {
 }
 
 document.addEventListener("change", ev => {
+  const cph = ev.target.closest("[data-coursephoto]");
+  if (cph && cph.files && cph.files[0]) {
+    const id = cph.dataset.coursephoto;
+    shrinkImage(cph.files[0], 1400, 0.72).then(function (dataUrl) {
+      const c = courseState().find(x => x.id === id);
+      if (!c) return;
+      c.photo = dataUrl;
+      save(); render(); toast("\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u062a\u062d\u0641\u0638\u062a");
+    }, function () { toast("\u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0634 \u0631\u0627\u0636\u064a\u0629 \u062a\u062a\u062d\u0645\u0644"); });
+    return;
+  }
   const ph = ev.target.closest("[data-certphoto]");
   if (ph && ph.files && ph.files[0]) {
     const id = ph.dataset.certphoto;
@@ -3773,9 +3798,14 @@ document.addEventListener("click", ev => {
       if (c) copyText(certLine(c));
       return;
     }
+    case "rmCoursePhoto": {
+      const c = courseState().find(x => x.id === v);
+      if (c) { delete c.photo; delete c.photoUrl; save(); render(); }
+      return;
+    }
     case "showCert": {
       const c = certState().find(x => x.id === v);
-      if (c && c.photo) showImage(c.photo, c.name || "Certification");
+      if (c && mediaSrc(c)) showImage(mediaSrc(c), c.name || "Certification");
       return;
     }
     case "delCourse": S.courses = courseState().filter(x => x.id !== v || x.fixed); save(); courseOpen = null; render(); return;
@@ -4056,4 +4086,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-      </html>
+  </html>
