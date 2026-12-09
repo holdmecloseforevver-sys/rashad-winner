@@ -1,0 +1,33 @@
+{
+  "updated": "2026-12-09T05:27:00Z",
+  "batch": "2026-12-08",
+  "jobs": [
+    {
+      "id": "dopay-enterprise-sales-representative",
+      "title": "Enterprise Sales Representative",
+      "company": "dopay",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4499870098/",
+      "source": "jobboard",
+      "posted": "2026-12-08"
+    },
+    {
+      "id": "aicontentfy-b2b-sales-team-leader",
+      "title": "B2B Sales Team Leader",
+      "company": "AIContentfy",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4499893249/",
+      "source": "jobboard",
+      "posted": "2026-12-08"
+    },
+    {
+      "id": "hire-and-wire-sales-director",
+      "title": "Sales Director",
+      "company": "Hire & wire",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4499892238/",
+      "source": "jobboard",
+      "posted": "2026-12-08"
+    }
+  ]
+}
