@@ -241,6 +241,9 @@ font-size:10px; font-weight:700; padding:9px 2px 7px; min-width:0; width:100%; b
 .tab svg{width:27px; height:27px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 .tab.on{color:var(--accent); background:transparent}
 .mrow{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:14px 14px; margin:8px 0; color:var(--ink); font:inherit; font-size:15px; font-weight:650; cursor:pointer}
+.miniline{display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); padding:14px 0 6px}
+.mini{background:none; border:0; padding:0; font:inherit; font-size:12.5px; color:var(--muted); font-weight:600; cursor:pointer; text-decoration:underline}
+.mdot{color:var(--line2)}
 .mico{width:22px; height:22px; flex:0 0 auto; color:var(--accent); display:grid; place-items:center}
 .mico svg{width:20px; height:20px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 @media (max-width:400px){ .tab{padding-left:0; padding-right:0} .tab span{font-size:8.5px; letter-spacing:-0.2px} .tab svg{width:20px; height:20px} }
@@ -734,7 +737,7 @@ const col = tot === 0 ? "var(--hint)" : up ? "var(--accent)" : down ? "var(--war
 return '<div style="display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--line); opacity:' + (tot ? 1 : .55) + '">' +
 '<span style="flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--ink)">' + c + '</span>' +
 '<span style="color:' + col + '">' + spark(vals) + '</span>' +
-'<span style="min-width:44px; text-align:right; font-size:11.5px; font-weight:800; color:' + col + '">' + (tot === 0 ? "" : up ? "\u25b2 " : down ? "\u25bc " : "") + word + '</span>' +
+'<span dir="rtl" style="min-width:52px; text-align:left; font-size:11.5px; font-weight:800; color:' + col + '">' + word + (tot === 0 ? "" : up ? " \u2191" : down ? " \u2193" : "") + '</span>' +
 '</div>';
 }).join("");
 return card("Progress", "7 days", '<p class="hint" style="margin:0 0 2px">\u0622\u062e\u0631 \u0667 \u0623\u064a\u0627\u0645\u060c \u0645\u0646 \u0627\u0644\u0644\u064a \u0645\u062a\u0633\u062c\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646.</p>' + rows);
@@ -1379,21 +1382,12 @@ const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
 let h = "";
 h += heroCard(done);
-h += trendCard();
-if (!isRestDay(k)) h += remindersCard();
-if (!isRestDay(k)) h += pushCard();
 const rest = isRestDay(k);
-if (installPrompt && !isStandalone()) {
-h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 4v10"/><path d="M8 10.5 12 14.5l4-4"/><path d="M5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-1.5"/></svg></span>' +
-'<span style="flex:1">Install the app and it opens full screen with no browser bar.</span>' +
-'<button class="btn small" data-act="install">Install</button></div>';
-}
-if (notifState() === "default" && !rest) {
-h += '<div class="callout soft"><span class="ic"><svg class="hicon" viewBox="0 0 24 24" style="width:17px;height:17px">' + EICON.bell + '</svg></span><span style="flex:1">Turn on notifications so the app alerts you when reminders are due.</span>' +
-'<button class="btn small" data-act="askNotif">Turn on</button></div>';
-}
 if (!rest) h += pinnedFollowCard();
 if (!rest) h += top3Card();
+h += trendCard();
+if (!rest) h += remindersCard();
+if (!rest) h += pushCard();
 if (!rest) h += checklistCard(done, c);
 if (!rest) h += prayerCard();
 if (!rest) h += dietCard();
@@ -1474,6 +1468,10 @@ fbToday
 '<button class="chip" data-act="voice">🎤 Speak</button></div>' +
 '<p class="hint" style="margin-top:7px">Voice works in Chrome and needs a connection at that moment. Or use the keyboard mic.</p>'
 );
+const mini = [];
+if (installPrompt && !isStandalone()) mini.push('<button class="mini" data-act="install">Install the app</button>');
+if (notifState() === "default" && !rest) mini.push('<button class="mini" data-act="askNotif">Turn on notifications</button>');
+if (mini.length) h += '<div class="miniline">' + mini.join('<span class="mdot">\u00b7</span>') + '</div>';
 return h;
 }
 function courseRow(c) {
@@ -3624,7 +3622,7 @@ tabsEl.className = "tabs";
 tabsEl.innerHTML = navBar();
 const n = new Date();
 document.getElementById("todayLine").textContent = fmtDate(today(), true);
-document.getElementById("appName").textContent = "Good day, Rashad";
+document.getElementById("appName").textContent = APP_NAME;
 document.getElementById("mark").textContent = (APP_NAME.trim().charAt(0) || "R");
 document.title = APP_NAME;
 paintDay();
@@ -4496,4 +4494,4 @@ setInterval(upd, 800);
 docLoad();</script>
 <div id="printSheet"></div>
 </body>
-</html>
+ </html>
