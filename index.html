@@ -2513,7 +2513,7 @@ h += card("Add a follow-up", "",
 return h;
 }
 function viewJobs() {
-const all = S.jobs.slice().reverse().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)) || String(b.id).localeCompare(String(a.id)));
+const all = S.jobs.slice().reverse().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
 const applied = all.filter(j => j.applied);
 const list = jobFilter === "open" ? all.filter(j => !j.applied) : jobFilter === "applied" ? applied : all;
 let h = card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
