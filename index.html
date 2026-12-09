@@ -67,7 +67,7 @@ box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
 transition:width .5s ease}
 .hero::after{
 content:""; position:absolute; right:-18%; top:-60%; width:70%; height:190%; border-radius:50%;
-background:radial-gradient(circle, color-mix(in srgb, var(--accent) calc(var(--ga,0.05) * 150%), transparent) 0%, transparent 68%);
+background:none;
 pointer-events:none;
 }
 .hero .row-h, .hero .dots, .hero .streak{position:relative; z-index:1}
@@ -473,6 +473,12 @@ const d = parseKey(k);
 return WEEKDAYS[d.getDay()] + " " + ar(d.getDate()) + " " + MONTHS[d.getMonth()] + (withYear ? " " + ar(d.getFullYear()) : "");
 }
 function fmtShort(k) { const d = parseKey(k); return ar(d.getDate()) + " " + MONTHS[d.getMonth()]; }
+function daysSince(k) {
+if (!k) return 0;
+const a = new Date(String(k).slice(0,10) + "T00:00:00");
+const b = new Date(today() + "T00:00:00");
+return Math.round((b - a) / 86400000);
+}
 function relDay(k) {
 const n = diffDays(k, today());
 if (n === 0) return "Today";
@@ -2453,8 +2459,25 @@ return '<div class="block"><div class="row">' +
 function pinnedFollowCard() {
 const p = followPinned();
 if (p.done) return "";
-return card("Pinned follow-up", "Always here", followRow(p) +
-'<p class="hint" style="margin-top:8px">This stays at the top until you tick it. The app only reminds you. It never sends anything.</p>');
+const late = p.next ? daysSince(p.next) : -1;
+const chip = function (text, color, bg) {
+return '<span style="font-size:11px;font-weight:700;color:' + color + ';background:' + bg + ';border-radius:999px;padding:3px 8px">' + text + '</span>';
+};
+const dueChip = p.next ? (late > 0
+? chip('Follow up ' + relDay(p.next), 'var(--due)', 'var(--due-soft)')
+: chip('Follow up ' + relDay(p.next), 'var(--career)', 'var(--career-soft)')) : '';
+return card("Pinned follow-up", "",
+'<div class="row" style="border-top:0;padding-top:0">' +
+'<button class="tick" data-act="followDone" data-v="' + p.id + '" aria-label="Done" style="width:24px;height:24px;flex:0 0 auto">\u2713</button>' +
+'<div class="grow"><div class="t">' + esc(p.note || p.company) + '</div>' +
+'<div class="chips" style="margin-top:7px">' +
+chip(esc(p.company) + ' \u00b7 Career', 'var(--career)', 'var(--career-soft)') +
+(p.last ? chip('Last contact ' + relDay(p.last), 'var(--muted)', 'var(--soft)') : '') +
+dueChip +
+'</div>' +
+(p.waiting ? '<div class="hint" style="margin-top:8px">Waiting for: ' + esc(p.waiting) + '</div>' : '') +
+'</div></div>' +
+'<p style="margin:9px 0 0;font-size:11px;color:var(--hint)">Reminder only \u00b7 No auto-send</p>');
 }
 function viewFollow() {
 const list = followState();
@@ -4526,4 +4549,4 @@ docLoad();
 </script>
 <div id="printSheet"></div>
 </body>
-</html>
+    </html>
