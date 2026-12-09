@@ -3449,8 +3449,12 @@ const pd = prayerDay(k);
 const T = instTotals();
 const weekAhead = []; for (let i = 0; i <= 7; i++) weekAhead.push(dkey(addDays(new Date(), i)));
 const dueSoon = instList().filter(function(it){
-const m = String(it.nextDue || "").slice(0,7);
-return Number(it.months) > 0 && m && weekAhead.indexOf(m + "-01") >= 0 && (Number(it.paid)||0) < Number(it.months);
+const months = Number(it.months) || 0;
+if (!months || (Number(it.paid) || 0) >= months) return false;
+const d = String(it.nextDue || ""); if (!d) return false;
+const m = d.slice(0,7);
+if (it.monthOnly) return m === today().slice(0,7) || weekAhead.some(function(w){ return w.slice(0,7) === m; });
+return weekAhead.indexOf(d) >= 0;
 });
 const qLog = (S.quranLog && typeof S.quranLog === "object") ? S.quranLog : {};
 const qDays = last7.filter(function(d){ return Number(qLog[d]) > 0; }).length;
