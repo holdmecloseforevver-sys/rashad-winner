@@ -367,11 +367,14 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 .calchip{display:block; font-size:7.6px; line-height:1.35; padding:1px 2px; border-radius:4px; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.1px}
 .calmore{display:block; font-size:7.2px; color:var(--muted); font-weight:700; padding-left:2px}
 
-#faithBg{position:fixed; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:26px; text-align:center; pointer-events:none}
-#faithBg .fmain{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:34px; font-weight:700; line-height:1.9; color:var(--ink); opacity:.09}
-#faithBg .fuser{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:19px; font-weight:400; line-height:2; color:var(--ink); opacity:.13; white-space:pre-wrap; max-width:520px}
+#faithBg{position:fixed; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; padding:96px 26px 26px; text-align:center; pointer-events:none}
+#faithBg .fmain{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:30px; font-weight:700; line-height:1.9; color:var(--ink); opacity:.055}
+#faithBg .fuser{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:18px; font-weight:400; line-height:2; color:var(--ink); opacity:.075; white-space:pre-wrap; max-width:520px}
 #faithBg .fuser:empty{display:none}
-.headFaith{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; font-size:13.5px; line-height:1.8; color:var(--ink2); opacity:.85; margin-top:3px}
+.faithStrip{text-align:center; padding:0 4px 8px; font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Times New Roman",serif; color:var(--ink2)}
+.faithStrip .fmain2{font-size:15px; font-weight:700; line-height:1.9; opacity:.9}
+.faithStrip .fuser2{font-size:12.5px; line-height:1.95; opacity:.75; white-space:pre-wrap; margin-top:2px}
+.faithStrip .fuser2:empty{display:none}
 .istNum{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic",serif; font-size:46px; font-weight:700; color:var(--ink); line-height:1.05}
 </style>
 </head>
@@ -390,10 +393,11 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 <div style="min-width:0">
 <h1 id="appName">Rashad Assistant</h1>
 <div class="sub" id="todayLine"></div>
-<div class="headFaith" id="headFaith">إن الله معنا، لن يضيعنا</div>
+
 </div>
 <button class="topcal" data-act="nav2" data-v="cal" aria-label="Calendar"><svg class="hicon" viewBox="0 0 24 24" style="width:19px;height:19px"><rect x="3.5" y="5.5" width="17" height="15" rx="4"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></button>
 </header>
+<div class="faithStrip" id="headFaith"><div class="fmain2">إن الله معنا، لن يضيعنا</div><div class="fuser2" id="faithUser2"></div></div>
 <main id="view"></main>
 <div class="callout warn" id="storeWarn" style="display:none">
 <span class="ic">⚠️</span><span>This browser does not allow storage, so your data will be lost when you close the page. Open the file in Chrome.</span>
@@ -2649,6 +2653,8 @@ S.bgAyahs = String(v || "");
 save();
 const fu = document.getElementById("faithUser");
 if (fu) fu.textContent = S.bgAyahs.trim();
+const fu2 = document.getElementById("faithUser2");
+if (fu2) fu2.textContent = S.bgAyahs.trim();
 toast("اتحفظت");
 };
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -3929,6 +3935,8 @@ document.getElementById("mark").textContent = (APP_NAME.trim().charAt(0) || "R")
 document.title = APP_NAME;
 const fu = document.getElementById("faithUser");
 if (fu) fu.textContent = (S.bgAyahs || "").trim();
+const fu2 = document.getElementById("faithUser2");
+if (fu2) fu2.textContent = (S.bgAyahs || "").trim();
 paintDay();
 }
 function paintDay() {
