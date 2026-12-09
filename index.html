@@ -192,6 +192,18 @@
   .field{margin-top:12px}
   .field > label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; font-weight:700}
   .inline{display:flex; gap:8px; align-items:center}
+  .pray5{display:grid; grid-template-columns:repeat(5,1fr); gap:7px}
+  .pray5 button{
+    border:1px solid var(--line); background:var(--bg); color:var(--ink2); border-radius:14px;
+    padding:9px 2px; font:inherit; font-size:11.5px; font-weight:700; cursor:pointer;
+    min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  }
+  .pray5 button .d{width:15px; height:15px; border-radius:50%; border:2px solid var(--line2); display:block}
+  .pray5 button.on{background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); color:var(--accent)}
+  .pray5 button.on .d{background:var(--accent); border-color:var(--accent)}
+  .fold{margin-top:10px}
+  .fold > summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--accent); padding:4px 0}
+  .fold .sug{margin-top:6px}
   .inline > .btn{flex:0 0 auto}
   .addrow{display:flex; gap:8px; margin-top:12px}
   .addrow .btn{flex:0 0 auto}
@@ -437,7 +449,7 @@ function fmtTime(t) {
 
 /* ================= storage ================= */
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], prayer:{}, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
 let S = blank();
 
 function starter() {
@@ -892,7 +904,7 @@ function heroCard(done) {
     return '<section class="card hero restday">' +
       '<div class="row-h">' +
         '<div class="ring" style="--p:0"><b>\u263E</b></div>' +
-        '<div style="flex:1"><p class="t1">Rest day</p><p class="t2">Friday is a full rest day. No checklist, no score. Rest and come back tomorrow.</p></div>' +
+        '<div style="flex:1"><p class="t1">Rest day</p><p class="t2">Friday is a full rest day. No checklist today. Rest and come back tomorrow.</p></div>' +
       '</div>' +
       (st > 1 ? '<span class="streak"><svg class="hicon" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--gold)">' + EICON.flame + '</svg>' + ar(st) + ' day streak</span>' : '') +
     '</section>';
@@ -900,16 +912,45 @@ function heroCard(done) {
   const total = scheduledKeys(today()).length;
   const pct = Math.round(done / total * 100);
   const st = streak();
-  const line = done === 0 ? "Start with one small thing." : done >= total ? "Today is complete. 👏" : "Left: " + ar(total - done) + " to a full day.";
+  const line = done === 0 ? "Start with one small thing." : done >= total ? "All done." : ar(total - done) + " to go.";
   return '<section class="card hero">' +
     '<div class="row-h">' +
       '<div class="ring" style="--p:' + pct + '"><b>' + ar(pct) + '%</b></div>' +
-      '<div style="flex:1"><p class="t1">Today’s tracking</p><p class="t2">' + ar(done) + ' of ' + ar(total) + ' · ' + line + '</p></div>' +
+      '<div style="flex:1"><p class="t1">Today’s tracking</p><p class="t2">' + ar(done) + ' of ' + ar(total) + ' today · ' + line + '</p></div>' +
     '</div>' +
     '<div class="dots">' + scheduledKeys(today()).map(k => '<i class="' + (checkOf(today())[k] ? "on" : "") + '"></i>').join("") + '</div>' +
     (st > 1 ? '<span class="streak"><svg class="hicon" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--gold)">' + EICON.flame + '</svg>' + ar(st) + ' day streak</span>' : '') +
-    '<span class="streak" style="margin-inline-start:8px; color:var(--accent)">Score <b>' + ar(dailyScore(today())) + '/10</b></span>' +
   '</section>';
+}
+
+const PRAYERS = [["fajr","Fajr"],["dhuhr","Dhuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"]];
+function prayerDay(k) {
+  if (!S.prayer || typeof S.prayer !== "object") S.prayer = {};
+  if (!Array.isArray(S.prayer[k])) S.prayer[k] = [];
+  return S.prayer[k];
+}
+/* a day counts when all five are in; today still open, so it does not break the run */
+function prayerStreak() {
+  let n = 0;
+  for (let i = 0; i < 400; i++) {
+    const k = dkey(addDays(new Date(), -i));
+    const d = (S.prayer || {})[k] || [];
+    if (d.length >= 5) { n++; continue; }
+    if (i === 0) continue;
+    break;
+  }
+  return n;
+}
+function prayerCard() {
+  const k = today(), d = prayerDay(k), st = prayerStreak();
+  return card("Prayer", ar(d.length) + "/5",
+    '<div class="pray5">' + PRAYERS.map(p =>
+      '<button class="' + (d.indexOf(p[0]) >= 0 ? "on" : "") + '" data-act="pray" data-v="' + p[0] + '">' +
+        '<span class="d"></span><span>' + p[1] + '</span></button>').join("") + '</div>' +
+    '<p class="hint" style="margin-top:10px">' +
+      (d.length >= 5 ? "All five today." : "One tap each, nothing else.") +
+      (st > 1 ? " " + ar(st) + " days in a row with all five." : "") + '</p>' +
+    '<p class="hint" style="margin-top:4px">When all five are in, the Prayer line in the daily check ticks itself.</p>');
 }
 
 function habitRow(x, c) {
@@ -1066,6 +1107,7 @@ function viewToday() {
   if (!rest) h += top3Card();
 
   if (!rest) h += checklistCard(done, c);
+  if (!rest) h += prayerCard();
   if (!rest) h += dietCard();
   h += weightCard();
 
@@ -1892,6 +1934,8 @@ function viewJobs() {
         '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">A reply came</button></div>').join("") +
       '<p class="hint" style="margin-top:9px">Seven days after an interview with no reply, the app puts a follow-up reminder in your list. It never sends anything by itself.</p>');
   }
+  h += answersCard();
+  h += prepCard();
   h += card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
     jobsMetaLine() +
     '<div class="chips" style="margin-top:0">' +
@@ -1908,6 +1952,63 @@ function viewJobs() {
       '<label class="chip" style="cursor:pointer">Import a file<input type="file" id="jobsFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>' +
     '<p class="hint" style="margin-top:9px">It also reads plain lines as: company | role | link | date</p>');
   return h;
+}
+
+/* ================= interview answers + prep ================= */
+const SEED_ANSWERS = [
+  { label: "My title line", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth. (draft, put it in your own words)" },
+  { label: "Why I left Klivvr", text: "I joined Klivvr in August 2026. In the first two months the company flow was low, the team was small, and it was not the right fit for what I do, so I left during the probation period. I have nothing bad to say about them. (draft, put it in your own words)" }
+];
+function answersState() {
+  if (!Array.isArray(S.answers)) S.answers = [];
+  if (!S.answersSeeded) {
+    S.answers = S.answers.concat(SEED_ANSWERS.map(a => ({ id: uid(), label: a.label, text: a.text })));
+    S.answersSeeded = true;
+    save();
+  }
+  return S.answers;
+}
+function prepState() { if (!Array.isArray(S.prep)) S.prep = []; return S.prep; }
+function answersCard() {
+  const list = answersState();
+  return card("Interview answers", ar(list.length) + " saved",
+    '<p class="hint">Your ready lines. Read them before any interview, and change any line so it sounds like you.</p>' +
+    (list.length ? list.map(a =>
+      '<div class="block">' +
+        '<div class="row" style="border-top:0; padding-top:0">' +
+          '<div class="grow"><input type="text" data-ans="' + a.id + ':label" value="' + esc(a.label) + '" style="font-weight:700"></div>' +
+          '<button class="del" data-act="delAnswer" data-v="' + a.id + '" aria-label="Delete">✕</button>' +
+        '</div>' +
+        '<div class="field" style="margin-top:6px"><textarea data-ans="' + a.id + ':text" rows="3">' + esc(a.text) + '</textarea></div>' +
+      '</div>').join("")
+      : emptyState("note", "No lines saved yet. Add your title line and why you left Klivvr.")) +
+    '<div class="field"><label>Add a line</label><input type="text" id="ansLabel" placeholder="e.g. My strongest result"></div>' +
+    '<div class="field"><textarea id="ansText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
+    '<div class="chips"><button class="btn small" data-act="addAnswer">Add it</button></div>');
+}
+function prepCard() {
+  const list = prepState(), ans = answersState();
+  return card("Interview prep", list.length ? ar(list.length) : "",
+    '<p class="hint">One card per interview: what they will ask, the numbers you will say, and what you want to ask them.</p>' +
+    (list.length ? list.map(p =>
+      '<div class="block">' +
+        '<div class="row" style="border-top:0; padding-top:0">' +
+          '<div class="grow">' +
+            '<input type="text" data-prep="' + p.id + ':company" value="' + esc(p.company || "") + '" placeholder="Company" style="font-weight:700">' +
+            '<input type="text" data-prep="' + p.id + ':role" value="' + esc(p.role || "") + '" placeholder="Role" style="margin-top:6px">' +
+          '</div>' +
+          '<button class="del" data-act="delPrep" data-v="' + p.id + '" aria-label="Delete">✕</button>' +
+        '</div>' +
+        '<div class="field"><label>Questions they will ask</label><textarea data-prep="' + p.id + ':questions" rows="3" placeholder="One per line">' + esc(p.questions || "") + '</textarea></div>' +
+        '<div class="field"><label>The numbers I will say</label><textarea data-prep="' + p.id + ':numbers" rows="2" placeholder="Growth, accounts, targets, deal sizes">' + esc(p.numbers || "") + '</textarea></div>' +
+        '<div class="field"><label>Questions I will ask them</label><textarea data-prep="' + p.id + ':ask" rows="2" placeholder="One per line">' + esc(p.ask || "") + '</textarea></div>' +
+        '<details class="fold"><summary>Your ready lines (' + ar(ans.length) + ')</summary>' +
+          (ans.length ? ans.map(a => '<div class="sug"><div class="s"><span class="n">•</span><span><b>' + esc(a.label) + '</b><br>' + esc(a.text) + '</span></div></div>').join("")
+            : '<p class="hint">Nothing saved in the answers card yet.</p>') +
+        '</details>' +
+      '</div>').join("")
+      : emptyState("note", "No interview set up yet.")) +
+    '<div class="inline"><input type="text" id="prepCo" placeholder="Company"><button class="btn small" data-act="addPrep">Add an interview</button></div>');
 }
 
 /* ================= wins: anything small, kept for a hard day ================= */
@@ -2473,7 +2574,7 @@ function dayReport(k) {
   const w = weightState();
   const wl = w.log.find(x => x.date === k);
   return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
-    '<p class="sub">' + esc(fmtDate(k, true)) + ' · ' + (isRestDay(k) ? 'Rest day, no score' : 'Score ' + ar(dailyScore(k)) + '/10') + '</p>' +
+    '<p class="sub">' + esc(fmtDate(k, true)) + ' · ' + (isRestDay(k) ? 'Rest day' : ar(habitsDone(k)) + ' of ' + ar(scheduledKeys(k).length) + ' done') + '</p>' +
     '<h2>Checklist</h2><table>' + (isRestDay(k) ? '<tr><td>Rest day</td><td>No checklist</td></tr>' : habitRows) + '</table>' +
     '<h2>Reminders</h2><table>' + taskRows + '</table>' +
     '<h2>Problems</h2><table>' + probRows + '</table>' +
@@ -2912,6 +3013,30 @@ document.addEventListener("click", ev => {
     }
     case "quickWin": winsState().push({ id: uid(), text: v, date: today() }); save(); render(); toast("Logged"); return;
     case "delWin": S.wins = winsState().filter(x => x.id !== v); save(); render(); return;
+    case "pray": {
+      const k = today(), d = prayerDay(k), c = checkOf(k);
+      const i = d.indexOf(v);
+      if (i >= 0) d.splice(i, 1); else d.push(v);
+      if (d.length >= 5) { c.prayer = true; c.prayerAuto = true; }
+      else if (c.prayerAuto) { c.prayer = false; delete c.prayerAuto; }
+      save(); render(); return;
+    }
+    case "addAnswer": {
+      const lab = document.getElementById("ansLabel"), tx = document.getElementById("ansText");
+      const label = ((lab && lab.value) || "").trim(), text = ((tx && tx.value) || "").trim();
+      if (!label && !text) { if (lab) lab.focus(); toast("Write the line first"); return; }
+      answersState().push({ id: uid(), label: label || "A line", text: text });
+      save(); render(); toast("Saved"); return;
+    }
+    case "delAnswer": S.answers = answersState().filter(x => x.id !== v); save(); render(); return;
+    case "addPrep": {
+      const el = document.getElementById("prepCo");
+      const co = ((el && el.value) || "").trim();
+      if (!co) { if (el) el.focus(); toast("Write the company first"); return; }
+      prepState().push({ id: uid(), company: co, role: "", questions: "", numbers: "", ask: "" });
+      save(); render(); toast("Added"); return;
+    }
+    case "delPrep": S.prep = prepState().filter(x => x.id !== v); save(); render(); return;
     case "importJobs": {
       const el = document.getElementById("jobsJson");
       importJobs((el && el.value) || "");
@@ -2961,9 +3086,21 @@ document.addEventListener("click", ev => {
 
 document.addEventListener("input", ev => {
   const el = ev.target.closest("[data-draft]");
-  if (!el) return;
-  const k = el.dataset.draft;
-  if (k in drafts) drafts[k] = el.value;
+  if (el) { const k = el.dataset.draft; if (k in drafts) drafts[k] = el.value; return; }
+  const a = ev.target.closest("[data-ans]");
+  if (a) {
+    const parts = a.dataset.ans.split(":");
+    const x = (S.answers || []).find(y => y.id === parts[0]);
+    if (x) { x[parts[1]] = a.value; save(); }
+    return;
+  }
+  const p = ev.target.closest("[data-prep]");
+  if (p) {
+    const parts = p.dataset.prep.split(":");
+    const x = (S.prep || []).find(y => y.id === parts[0]);
+    if (x) { x[parts[1]] = p.value; save(); }
+    return;
+  }
 });
 
 document.addEventListener("change", ev => {
