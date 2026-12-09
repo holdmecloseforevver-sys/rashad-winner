@@ -1483,7 +1483,73 @@ function courseSpace(c) {
     '<div class="chips"><button class="btn small" data-act="addLesson" data-v="' + c.id + '">Add it</button></div>');
   return h;
 }
+/* Courses holds the courses and his Bio. */
+let coursesTab = "courses";
+try { coursesTab = localStorage.getItem("rashad.coursesTab") || "courses"; } catch (e) {}
+let bioImgs = null, bioLoading = false;
+const BIO_PAGES = ["./bio1.b64", "./bio2.b64"];
+const BIO_JOBS = [
+  { role: "Assistant Manager, Corporate Sales", org: "Klivvr", when: "Aug 2026 \u2013 Nov 2026",
+    what: ["Launched the B2B product end to end and cut the application SLA by 50%, from 30 to 15 minutes."] },
+  { role: "Corporate & Partnerships Acquisition Manager", org: "Waseela Consumer Finance", when: "Aug 2024 \u2013 Jul 2026",
+    what: ["Secured and managed partnerships with Orascom, Atlantic Group, Link Development and Wadi Group."] },
+  { role: "Business Development Manager", org: "X-Pay", when: "Jul 2023 \u2013 Jun 2024",
+    what: ["Won high-impact merchants and corporates, and structured supply chain payment deals."] },
+  { role: "Corporate & Partnerships Sales Manager", org: "Souhoola Consumer Finance", when: "Jan 2023 \u2013 Jun 2023",
+    what: ["Stood up the corporate acquisition department and its sales team from scratch."] }
+];
+function bioLoad() {
+  if (bioImgs || bioLoading) return;
+  bioLoading = true;
+  Promise.all(BIO_PAGES.map(function (u) {
+    return fetch(u, { cache: "force-cache" }).then(function (r) { return r.text(); })
+      .then(function (t) { return JSON.parse(t); }).catch(function () { return []; });
+  })).then(function (groups) {
+    const flat = [].concat.apply([], groups);
+    bioImgs = flat.map(function (b) { return "data:image/jpeg;base64," + b; });
+    render();
+  }).catch(function () {});
+}
+function jobRow(j) {
+  return '<div class="block">' +
+    '<div style="font-weight:700; font-size:15px; color:var(--ink)">' + esc(j.role) + '</div>' +
+    '<div style="font-size:13px; color:var(--muted); margin-top:2px">' + esc(j.org) + ' \u00b7 ' + esc(j.when) + '</div>' +
+    '<ul style="margin:8px 0 0 18px;padding:0;font-size:13.5px;color:var(--ink2);line-height:1.5">' +
+      j.what.map(function (w) { return '<li style="margin-bottom:4px">' + esc(w) + '</li>'; }).join("") +
+    '</ul></div>';
+}
+function bioCarousel() {
+  if (!bioImgs) return '<p class="hint" style="margin-top:0">Loading\u2026</p>';
+  if (!bioImgs.length) return '<p class="hint" style="margin-top:0">Portfolio pages did not load. Open the app once with a connection.</p>';
+  return '<div id="bioTrack" class="bio-track" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;-webkit-overflow-scrolling:touch">' +
+      bioImgs.map(function (u, i) {
+        return '<img src="' + u + '" alt="Portfolio page ' + (i + 1) + '" data-page="' + i + '" style="flex:0 0 100%;width:100%;scroll-snap-align:center;border-radius:14px;background:#fff">';
+      }).join("") +
+    '</div>' +
+    '<div id="bioDots" style="display:flex;gap:8px;justify-content:center;margin-top:10px">' +
+      bioImgs.map(function (u, i) { return '<i data-dot="' + i + '" style="display:block;width:9px;height:9px;border-radius:6px;background:var(--line2)"></i>'; }).join("") +
+    '</div>';
+}
+function bioView() {
+  bioLoad();
+  let h = card("", "",
+    '<div style="display:flex; gap:14px; align-items:center">' +
+      '<img src="' + APP_ICON + '" alt="" style="width:76px;height:76px;border-radius:20px;object-fit:cover;flex:0 0 auto;box-shadow:0 8px 20px rgba(16,25,30,.14)">' +
+      '<div><div style="font-weight:750; font-size:19px; color:var(--ink)">Rashad Atef</div>' +
+      '<div style="font-size:13px; color:var(--muted); margin-top:2px">Corporate Sales &amp; Partnerships Manager</div></div>' +
+    '</div>');
+  h += card("Experience", ar(BIO_JOBS.length), BIO_JOBS.map(jobRow).join(""));
+  h += card("Case studies", bioImgs ? ar(bioImgs.length) : "", bioCarousel());
+  return h;
+}
 function viewCourses() {
+  const seg = '<div class="chips" style="margin:0 0 12px">' +
+    '<button class="chip ' + (coursesTab === "courses" ? "on" : "") + '" data-act="coursesSeg" data-v="courses">Courses</button>' +
+    '<button class="chip ' + (coursesTab === "bio" ? "on" : "") + '" data-act="coursesSeg" data-v="bio">Bio</button>' +
+  '</div>';
+  return seg + (coursesTab === "bio" ? bioView() : coursesListView());
+}
+function coursesListView() {
   const list = courseState();
   if (courseOpen) {
     const c = list.find(x => x.id === courseOpen);
@@ -3516,6 +3582,10 @@ document.addEventListener("click", ev => {
   const act = el.dataset.act, v = el.dataset.v;
 
   switch (act) {
+    case "coursesSeg":
+      coursesTab = v === "bio" ? "bio" : "courses";
+      try { localStorage.setItem("rashad.coursesTab", coursesTab); } catch (e) {}
+      render(); window.scrollTo(0, 0); return;
     case "workSeg":
       workTab = v === "plan" ? "plan" : "work";
       try { localStorage.setItem("rashad.workTab", workTab); } catch (e) {}
@@ -4285,9 +4355,34 @@ document.addEventListener("change", ev => {
   save(); render();
 });
 
+const APP_ICON = (function () {
+  try { const l = document.querySelector('link[rel="apple-touch-icon"]'); return l ? l.href : ""; } catch (e) { return ""; }
+})();
+/* the case-study strip: swipe moves it, the page he is on lights up */
+(function bioStrip() {
+  function upd() {
+    const t = document.getElementById("bioTrack");
+    if (!t) return;
+    const step = t.clientWidth + 10;
+    const i = Math.max(0, Math.min((t.scrollWidth / step) - 1, Math.round(t.scrollLeft / step)));
+    const dots = document.querySelectorAll("[data-dot]");
+    for (let k = 0; k < dots.length; k++) {
+      const on = k === i;
+      dots[k].style.width = on ? "24px" : "9px";
+      dots[k].style.background = on ? "var(--accent)" : "var(--line2)";
+      dots[k].style.boxShadow = on ? "0 0 0 4px var(--accent-soft)" : "none";
+      dots[k].style.opacity = on ? "1" : ".75";
+    }
+    const imgs = t.querySelectorAll("img");
+    for (let k = 0; k < imgs.length; k++) imgs[k].style.opacity = k === i ? "1" : ".5";
+  }
+  document.addEventListener("scroll", upd, true);
+  setInterval(upd, 800);
+})();
+
 docLoad();
 
 </script>
 <div id="printSheet"></div>
 </body>
-      </html>
+    </html>
