@@ -2546,7 +2546,7 @@ if (Array.isArray(S.inst) && S.inst.length) return;
 S.inst = [
 { id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-01", startNote:"يبدأ يناير ٢٧" },
 { id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-01" },
-{ id:"cib", name:"CIB", amount:13500, months:0, paid:0, monthly:0, nextDue:"", unknownMonthly:true },
+{ id:"cib", name:"CIB", amount:13500, months:0, paid:0, monthly:1800, nextDue:"", paidThisMonth:true },
 { id:"hala", name:"حلالة جمعية", amount:9000, months:5, paid:0, monthly:1800, nextDue:"2026-12-01" },
 { id:"mama", name:"قسط ماما", amount:17500, months:7, paid:0, monthly:2500, nextDue:"2026-12-01" }
 ];
@@ -2643,7 +2643,8 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="display:flex;justify-content:space-between;gap:10px">'+
 '<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
 '<div style="font-size:18px;font-weight:900;color:var(--ink)">'+instMoney(amount)+'</div></div>'+
-'<div class="hint" style="margin-top:4px">إجمالي المديونية. القسط الشهري لسه مش معروف.</div></div>';
+'<div class="hint" style="margin-top:4px">'+instMoney(monthly)+' في الشهر · قسط الشهر ده مدفوع خلاص</div>'+
+'<div class="hint" style="margin-top:2px">مش داخل في «الشهر ده»، واخد في إجمالي المديونية.</div></div>';
 }
 return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'+
