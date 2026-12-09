@@ -2589,8 +2589,14 @@ const L=instList(), it=L.filter(function(x){return x.id===id})[0]; if(!it) retur
 const months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
 if(p>=months) return;
 it.paid=p+1;
-const d=it.nextDue?new Date(it.nextDue+"T00:00:00"):new Date();
-d.setMonth(d.getMonth()+1); it.nextDue=d.toISOString().slice(0,10);
+let y, m;
+if(it.nextDue && /^\d{4}-\d{2}-\d{2}$/.test(String(it.nextDue))){
+y=Number(String(it.nextDue).slice(0,4)); m=Number(String(it.nextDue).slice(5,7));
+} else {
+const nd=new Date(); y=nd.getFullYear(); m=nd.getMonth()+1;
+}
+m=m+1; if(m>12){ m=m-12; y=y+1; }
+it.nextDue=String(y)+"-"+String(m<10?"0"+m:m)+"-01";
 save(); render();
 };
 function fmtArDate(k){
