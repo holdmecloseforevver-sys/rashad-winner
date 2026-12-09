@@ -2559,8 +2559,61 @@ function instList(){ if(!Array.isArray(S.inst)) S.inst=[]; return S.inst; }
 function instMoney(n){ return ar(Math.round(Number(n)||0).toLocaleString("en-US")); }
 function fixedList(){ if(!Array.isArray(S.fixed)) S.fixed=[]; return S.fixed; }
 function personalList(){ if(!Array.isArray(S.personal)) S.personal=[]; return S.personal; }
+let editKey = "";
+function editIs(kind,id){ return editKey === kind + ":" + id; }
+function editBtn(kind,id){ return '<button class="chip tiny" onclick="editOpen(\''+kind+'\',\''+id+'\')">تعديل</button>'; }
+function editForm(kind,id){
+let it = null;
+if (kind === "inst") it = instList().filter(function(x){ return x.id === id; })[0];
+else if (kind === "fixed") it = fixedList().filter(function(x){ return x.id === id; })[0];
+else if (kind === "personal") it = personalList().filter(function(x){ return x.id === id; })[0];
+else it = wishList().filter(function(x){ return x.id === id; })[0];
+it = it || {};
+const f = function(n,label,val,type){
+return '<div class="field"><input id="ef_'+n+'" dir="auto" type="'+(type || "text")+'"'+(type === "number" ? ' inputmode="numeric"' : "")+' value="'+esc(val == null ? "" : val)+'" placeholder="'+esc(label)+'"></div>';
+};
+let h = '<div style="margin-top:9px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#F7FAF9">';
+h += f("name","الاسم",it.name);
+if (kind === "inst") { h += f("amount","المبلغ كله",it.amount,"number") + f("months","عدد الشهور",it.months,"number") + f("monthly","القسط في الشهر",it.monthly,"number"); }
+if (kind === "fixed" || kind === "personal") { h += f("amount","المبلغ",it.amount,"number"); }
+if (kind === "wish") { h += f("note","ملاحظة",it.note); }
+h += '<div class="chips" style="margin-top:8px"><button class="chip tiny" onclick="editSave(\''+kind+'\',\''+id+'\')">حفظ</button>'+
+'<button class="chip tiny" onclick="editCancel()">إلغاء</button>'+
+(id === "new" ? "" : '<button class="chip tiny" onclick="editDel(\''+kind+'\',\''+id+'\')">مسح</button>')+'</div></div>';
+return h;
+}
+window.editOpen = function(kind,id){ editKey = kind + ":" + id; render(); };
+window.editCancel = function(){ editKey = ""; render(); };
+window.editSave = function(kind,id){
+const g = function(n){ const el = document.getElementById("ef_"+n); return el ? String(el.value).trim() : ""; };
+const name = g("name");
+if (!name) { toast("اكتب الاسم الأول"); return; }
+const list = kind === "inst" ? instList() : kind === "fixed" ? fixedList() : kind === "personal" ? personalList() : wishList();
+let it = list.filter(function(x){ return x.id === id; })[0];
+if (!it) { it = { id: (id === "new" ? kind + "_" + Date.now() : id) }; list.push(it); }
+it.name = name;
+if (kind === "inst") { it.amount = Number(g("amount")) || 0; it.months = Number(g("months")) || 0; it.monthly = Number(g("monthly")) || 0; }
+else if (kind === "fixed" || kind === "personal") { it.amount = Number(g("amount")) || 0; }
+else if (kind === "wish") { it.note = g("note"); if (!it.status) it.status = "مؤجل"; }
+editKey = ""; save(); render(); toast("اتحفظ");
+};
+window.editDel = function(kind,id){
+if (!confirm("تمسح البند ده؟")) return;
+if (kind === "inst") S.inst = instList().filter(function(x){ return x.id !== id; });
+else if (kind === "fixed") S.fixed = fixedList().filter(function(x){ return x.id !== id; });
+else if (kind === "personal") S.personal = personalList().filter(function(x){ return x.id !== id; });
+else S.wish = wishList().filter(function(x){ return x.id !== id; });
+editKey = ""; save(); render(); toast("اتمسح");
+};
+function instDone(it){ const months = Number(it.months) || 0; return months > 0 && (Number(it.paid) || 0) >= months; }
 function seedDebts(){
-if (Array.isArray(S.inst) && S.inst.length) return;
+if (S.seeded) {
+if (!Array.isArray(S.inst)) S.inst = [];
+if (!Array.isArray(S.fixed)) S.fixed = [];
+if (!Array.isArray(S.personal)) S.personal = [];
+return;
+}
+if (Array.isArray(S.inst) && S.inst.length) { S.seeded = true; return; }
 S.inst = [
 { id:"baraka", name:"قرض بنك البركة", amount:180000, months:36, paid:0, monthly:5000, nextDue:"2027-01-01", startNote:"يبدأ يناير ٢٧" },
 { id:"egbank", name:"قرض EG Bank", amount:63000, months:7, paid:0, monthly:9000, nextDue:"2026-12-01", monthOnly:true },
@@ -2577,6 +2630,7 @@ S.personal = [
 { id:"gold", name:"جرام دهب", amount:0, unit:"جرام" },
 { id:"amir", name:"أمير", amount:1300 }
 ];
+S.seeded = true;
 save();
 }
 function instTotals(){
@@ -2674,7 +2728,9 @@ h += card("This month's saving","",
 '<div class="chips"><button class="chip tiny" onclick="instSave()">Save it</button></div>'+
 (srow ? '<p class="hint" style="margin-top:9px">Logged this month: <b>'+instMoney(srow.v)+'</b></p>' : ""));
 
-h += card("Installments", ar(L.length), L.map(function(it){
+const openL = L.filter(function(it){ return !instDone(it); });
+const doneL = L.filter(function(it){ return instDone(it); });
+h += card("Installments", ar(openL.length), openL.map(function(it){
 const amount = Number(it.amount) || 0, months = Number(it.months) || 0;
 const p = Math.min(Number(it.paid) || 0, months || 0);
 const monthly = Number(it.monthly) || 0;
@@ -2688,7 +2744,9 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
 '<div style="font-size:18px;font-weight:900;color:var(--ink)">'+instMoney(amount)+'</div></div>'+
 '<div class="hint" style="margin-top:4px">'+instMoney(monthly)+' / month · this month is already paid</div>'+
-'<div class="hint" style="margin-top:2px">Not in This month · counted in the total debt.</div></div>';
+'<div class="hint" style="margin-top:2px">Not in This month · counted in the total debt.</div>'+
+'<div class="chips" style="margin-top:8px">'+editBtn("inst",it.id)+'</div>'+
+(editIs("inst",it.id) ? editForm("inst",it.id) : "")+'</div>';
 }
 return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'+
@@ -2707,23 +2765,43 @@ return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
 (startsLater ? '<span class="hint">Starts Jan 27</span>' : (it.nextDue ? '<span class="hint">'+esc(dueLabel(it, m0))+'</span>' : ""))+
 '</div>'+
 (leftMonths > 0
- ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">Paid this installment</button></div>'
- : '<div style="margin-top:10px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">Done ✓</span></div>')+
+ ? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPay(\''+esc(it.id)+'\')">Paid this installment</button>'+editBtn("inst",it.id)+'</div>'
+ : '<div class="chips" style="margin-top:10px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">Done ✓</span>'+editBtn("inst",it.id)+'</div>')+
+(editIs("inst",it.id) ? editForm("inst",it.id) : "")+
 '</div>';
-}).join(""));
+}).join("")+
+'<div class="chips" style="margin-top:14px"><button class="chip tiny" onclick="editOpen(\'inst\',\'new\')">+ بند جديد</button></div>'+
+(editIs("inst","new") ? editForm("inst","new") : ""));
+
+if (doneL.length) {
+h += card("خلصت", ar(doneL.length), doneL.map(function(it){
+const amount = Number(it.amount) || 0;
+return '<div style="padding:10px 0;border-top:1px solid var(--line)">'+
+'<div style="display:flex;justify-content:space-between;gap:10px;align-items:center">'+
+'<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:14px;color:var(--ink)">'+esc(it.name)+'</div>'+
+'<div class="hint" style="margin-top:2px">خلص · '+instMoney(amount)+'</div></div>'+
+'<div class="chips">'+editBtn("inst",it.id)+'</div></div>'+
+(editIs("inst",it.id) ? editForm("inst",it.id) : "")+'</div>';
+}).join("")+'<p class="hint" style="margin-top:9px">اللي بيخلص بيتشال لوحده من فوق وبيظهر هنا لو حبيت تراجعه.</p>');
+}
 
 h += card("Fixed every month","", fixedList().map(function(f){
-return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">'+
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);align-items:center">'+
 '<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(f.name)+'</span>'+
-'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+instMoney(f.amount)+' / month</span></div>';
-}).join(""));
+'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+instMoney(f.amount)+' / month</span>'+
+editBtn("fixed",f.id)+'</div>'+(editIs("fixed",f.id) ? editForm("fixed",f.id) : "");
+}).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'fixed\',\'new\')">+ بند جديد</button></div>'+
+(editIs("fixed","new") ? editForm("fixed","new") : ""));
 
 h += card("Personal debts","", personalList().map(function(x){
 const isGold = String(x.unit||"") === "جرام";
-return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">'+
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);align-items:center">'+
 '<span style="font-size:14px;font-weight:700;color:var(--ink)">'+esc(x.name)+'</span>'+
-'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+(isGold ? "جرام دهب" : instMoney(x.amount)+" جنيه")+'</span></div>';
-}).join("")+'<p class="hint" style="margin-top:9px">No monthly installment; counted in the total debt only.</p>');
+'<span style="font-size:14px;font-weight:800;color:var(--ink)">'+(isGold ? "جرام دهب" : instMoney(x.amount)+" جنيه")+'</span>'+
+editBtn("personal",x.id)+'</div>'+(editIs("personal",x.id) ? editForm("personal",x.id) : "");
+}).join("")+'<div class="chips" style="margin-top:12px"><button class="chip tiny" onclick="editOpen(\'personal\',\'new\')">+ بند جديد</button></div>'+
+(editIs("personal","new") ? editForm("personal","new") : "")+
+'<p class="hint" style="margin-top:9px">No monthly installment; counted in the total debt only.</p>');
 return h;
 }
 function quranState(){
@@ -2863,10 +2941,13 @@ let h = card("آخر الشهر","",
 '<p class="hint" style="margin-top:10px">الرقمين جايين من السايفينج اللي مسجّل في تاب الأقساط. كل شهر ليه شيك ليسته لوحده، واللي بتعلّم عليه بيتحفظ للشهر ده بس.</p>');
 h += card("شيك ليست الشهر", ar(items.length), items.length ? items.map(function(x){
 const on = !!d.c[x.key];
+const ekind = x.key.slice(0,1) === "w" ? "wish" : "inst", eid = x.key.slice(2);
 return '<div class="row">'+
 '<button class="tick '+(on ? "on" : "")+'" onclick="mrevTick(\''+esc(x.key)+'\')" aria-label="Done">✓</button>'+
 '<div class="grow"><div class="t" style="'+(on ? "text-decoration:line-through;opacity:.55" : "")+'">'+esc(x.name)+'</div>'+
-'<div class="m"><span>'+esc(x.meta)+'</span></div></div></div>';
+'<div class="m"><span>'+esc(x.meta)+'</span></div></div>'+
+'<div class="chips">'+editBtn(ekind,eid)+'</div></div>'+
+(editIs(ekind,eid) ? editForm(ekind,eid) : "");
 }).join("") : '<p class="hint">لسه مفيش عناصر.</p>');
 h += card("ملاحظة الشهر","",
 '<div class="field"><input id="mrevNote" dir="auto" value="'+esc(d.note || "")+'" placeholder="اكتب حاجة عن الشهر ده" onchange="mrevNote(this.value)"></div>'+
