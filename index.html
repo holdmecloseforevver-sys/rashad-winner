@@ -914,6 +914,47 @@ function checklistCard(done, c) {
   return card("Daily check", ar(done) + "/" + ar(sched.length), body);
 }
 
+/* ================= the 30-day diet ================= */
+const DIET = [
+  { k:"breakfast", label:"Breakfast", hint:"3 eggs, cottage cheese, cucumber and tomato, half a baladi bread" },
+  { k:"lunch",     label:"Lunch",     hint:"200 g chicken or fish, a big salad, 4 spoons of rice" },
+  { k:"dinner",    label:"Dinner",    hint:"Yogurt and fruit, or tuna and salad" },
+  { k:"snack",     label:"Snack",     hint:"Fruit or a piece of cheese, only if you get hungry" },
+  { k:"walk",      label:"45 minutes walking", hint:"Every day, at a pace you can keep" },
+  { k:"weights",   label:"Weights",   hint:"Saturday, Monday and Wednesday" }
+];
+const WEIGHT_DAYS = [6, 1, 3];
+function dietOf(k) {
+  if (!S.diet || typeof S.diet !== "object") S.diet = {};
+  if (!S.diet[k]) S.diet[k] = {};
+  return S.diet[k];
+}
+function dietKeys(k) {
+  const wd = parseKey(k || today()).getDay();
+  return DIET.filter(x => x.k !== "weights" || WEIGHT_DAYS.indexOf(wd) >= 0).map(x => x.k);
+}
+function dietDone(k) { const c = dietOf(k || today()); return dietKeys(k).filter(x => c[x]).length; }
+function dietCard() {
+  const c = dietOf(today()), keys = dietKeys(today());
+  const done = keys.filter(x => c[x]).length;
+  let inner = "";
+  for (const x of DIET) {
+    if (keys.indexOf(x.k) < 0) continue;
+    inner += '<button class="crow ' + (c[x.k] ? "on" : "") + '" data-act="dietItem" data-v="' + x.k + '">' +
+      '<span class="ico">' + hicon("diet") + '</span>' +
+      '<span class="txt"><b>' + x.label + '</b><span>' + x.hint + '</span></span>' +
+      '<span class="box">✓</span></button>';
+  }
+  const eod = S.eod && S.eod.state === "scheduled" && S.eod.text
+    ? '<p class="hint" style="margin-top:8px">Tonight at ' + EOD_TIME + ' one message names whatever is still not ticked. Right now it would read: <b>' + esc(S.eod.text) + '</b></p>'
+    : '<p class="hint" style="margin-top:8px">Tonight at ' + EOD_TIME + ' one message names whatever is still not ticked.</p>';
+  return card("Diet today", ar(done) + "/" + ar(keys.length),
+    '<p class="ar-hint">\u062e\u0637\u0629\u0020\u0627\u0644\u0640\u0663\u0660\u0020\u064a\u0648\u0645\u003a\u0020\u0639\u0644\u0651\u0645\u0020\u0627\u0644\u0644\u064a\u0020\u0639\u0645\u0644\u062a\u0647\u0020\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647</p>' +
+    '<div class="check">' + inner + '</div>' +
+    '<p class="hint" style="margin-top:10px">1900 to 2000 calories and 170 to 180 g of protein a day. Half the bread, rice and pasta, not none of it. No sugar, no soft drinks, no juice, nothing fried. Friday is the full rest day.</p>' +
+    eod);
+}
+
 /* ================= the daily push ================= */
 /* one quiet line, always on Today, built from his own numbers and rotating daily */
 function pushLines() {
@@ -989,6 +1030,7 @@ function viewToday() {
   if (!rest) h += top3Card();
 
   if (!rest) h += checklistCard(done, c);
+  if (!rest) h += dietCard();
   h += weightCard();
 
   h += priceCard();
@@ -1884,6 +1926,54 @@ async function ntfyCancel(t) {
     return r.ok;
   } catch (e) { return false; }
 }
+
+/* the end-of-day reminder: one message at 21:00 naming what is still not ticked */
+const EOD_TIME = "21:00";
+const EOD_ID = "rweod";
+function eodAt() {
+  const p = today().split("-").map(Number), t = EOD_TIME.split(":").map(Number);
+  return new Date(p[0], p[1] - 1, p[2], t[0], t[1], 0);
+}
+function eodMissing() {
+  const c = checkOf(today()), names = [];
+  for (const h of HABITS) {
+    if (h.k === "learning" && !isLearningDay(today())) continue;
+    if (h.k === "english" && !englishOn(today())) continue;
+    if (!c[h.k]) names.push(h.label);
+  }
+  const d = dietOf(today());
+  for (const k of dietKeys(today())) {
+    const x = DIET.find(y => y.k === k);
+    if (x && !d[k]) names.push(x.label);
+  }
+  return names;
+}
+function eodText() {
+  const miss = eodMissing();
+  return miss.length ? ("Still not ticked today: " + miss.join(", ") + ".") : "";
+}
+async function eodSync(force) {
+  if (new Date().getDay() === REST_DAY) return false;
+  const at = eodAt();
+  if (at.getTime() - Date.now() < 60000) { S.eod = { state: "past" }; save(); return false; }
+  const text = eodText();
+  if (!text) {
+    try { await fetch(NTFY_BASE + "/" + NTFY_TOPIC + "/" + EOD_ID, { method: "DELETE" }); } catch (e) {}
+    S.eod = { state: "clear" }; save(); return false;
+  }
+  if (!force && S.eod && S.eod.state === "scheduled" && S.eod.text === text) return false;
+  try {
+    const r = await fetch(NTFY_BASE + "/" + NTFY_TOPIC + "/" + EOD_ID, {
+      method: "POST",
+      headers: { "X-Delay": at.toISOString(), "X-Priority": "5", "X-Title": "Rashad Assistant", "X-Tags": "alarm_clock" },
+      body: text
+    });
+    if (!r.ok) throw new Error("http " + r.status);
+    S.eod = { state: "scheduled", at: at.toISOString(), text: text };
+  } catch (e) { S.eod = { state: "failed", text: text }; }
+  save();
+  return true;
+}
 async function ntfySweep(force) {
   let changed = false;
   for (const t of S.tasks.filter(x => !x.done)) {
@@ -2198,11 +2288,19 @@ document.addEventListener("click", ev => {
   switch (act) {
     case "tab":
       tab = v; render(); window.scrollTo(0, 0); return;
+    case "dietItem": {
+      const dc = dietOf(today());
+      dc[v] = !dc[v];
+      save(); render();
+      eodSync().then(() => { save(); render(); });
+      return;
+    }
     case "habit": {
       const c = checkOf(today());
       c[v] = !c[v];
       save(); render();
       if (habitsDone(today()) === HABITS.length) toast("Today is complete 👏");
+      eodSync().then(() => { save(); render(); });
       return;
     }
     case "urgentToggle": newUrgent = !newUrgent; render(); return;
@@ -2664,6 +2762,7 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
 }
 setTimeout(checkDue, 900);
 setTimeout(function () { ntfySweep(false); }, 1600);
+setTimeout(function () { eodSync(false).then(function () { save(); render(); }); }, 2600);
 setInterval(checkDue, 30000);
 docLoad();
 
