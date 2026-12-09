@@ -2014,7 +2014,7 @@ return '<div class="block">' +
 (j.location ? '<span>' + esc(j.location) + '</span>' : '') +
 (j.source === "company" ? '<span class="badge">On the company site</span>'
 : (j.source === "jobboard" ? '<span class="badge">Job board only</span>' : '')) +
-'<span>Arrived ' + relDay(j.arrived) + '</span>' +
+'<span>Arrived ' + esc(fmtShort(j.arrived)) + '</span>' +
 (j.applied ? '<span class="badge">Applied</span>' : '') + '</div>' +
 '<div class="chips">' +
 (link ? '<a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open the job</a>' : '') +
@@ -2513,10 +2513,21 @@ h += card("Add a follow-up", "",
 return h;
 }
 function viewJobs() {
-const all = S.jobs.slice().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
+const all = S.jobs.slice().reverse().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)) || String(b.id).localeCompare(String(a.id)));
 const applied = all.filter(j => j.applied);
 const list = jobFilter === "open" ? all.filter(j => !j.applied) : jobFilter === "applied" ? applied : all;
-let h = docsCard();
+let h = card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
+jobsMetaLine() +
+'<div class="chips" style="margin-top:0">' +
+[["all", "All"], ["open", "Not applied"], ["applied", "Applied"]].map(f =>
+'<button class="chip tiny ' + (jobFilter === f[0] ? "sel" : "") + '" data-act="jobFilter" data-v="' + f[0] + '">' + f[1] + '</button>').join("") +
+'</div>' +
+(list.length ? '<div style="margin-top:6px">' + list.map(jobRow).join("") + '</div>'
+: emptyState("note", all.length ? "No jobs in this filter." : "No jobs yet. Import a batch below.")));
+h += answersCard();
+h += corpCard();
+h += prepCard();
+h += docsCard();
 const waiting = interviewWaiting();
 if (waiting.length) {
 h += card("No reply after the interview", ar(waiting.length),
@@ -2528,17 +2539,6 @@ waiting.map(j => '<div class="row"><div class="grow"><div class="t">' + esc(j.ro
 '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">A reply came</button></div>').join("") +
 '<p class="hint" style="margin-top:9px">Seven days after an interview with no reply, the app puts a follow-up reminder in your list. It never sends anything by itself.</p>');
 }
-h += answersCard();
-h += corpCard();
-h += prepCard();
-h += card("Jobs sent to you", ar(all.length) + " total · " + ar(applied.length) + " applied",
-jobsMetaLine() +
-'<div class="chips" style="margin-top:0">' +
-[["all", "All"], ["open", "Not applied"], ["applied", "Applied"]].map(f =>
-'<button class="chip tiny ' + (jobFilter === f[0] ? "sel" : "") + '" data-act="jobFilter" data-v="' + f[0] + '">' + f[1] + '</button>').join("") +
-'</div>' +
-(list.length ? '<div style="margin-top:6px">' + list.map(jobRow).join("") + '</div>'
-: emptyState("note", all.length ? "No jobs in this filter." : "No jobs yet. Import a batch below.")));
 h += card("Import jobs", "From Instinct",
 '<p class="hint">Paste the batch from the chat here, or import a JSON file. Jobs are stored on the phone and work offline.</p>' +
 '<div class="field"><textarea id="jobsJson" dir="ltr" style="text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:13px" placeholder=\'[{"company":"...","role":"...","url":"https://...","date":"2026-12-09"}]\'></textarea></div>' +
