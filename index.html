@@ -586,6 +586,30 @@ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% -
 .ifield{position:relative}
 .ifield-ico{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;opacity:.85}
 .ifield input{padding-right:34px}
+/* --- edit a reminder (sheet) --- */
+.tedit-ovl{position:fixed; inset:0; z-index:75; background:rgba(15,42,74,.45); display:flex; align-items:flex-end; justify-content:center}
+.tedit-card{width:100%; max-width:540px; background:#fff; border-radius:20px 20px 0 0; padding:14px 15px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto; box-shadow:0 -10px 34px rgba(15,42,74,.20)}
+.tedit-h{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.tedit-h h2{margin:0; font-size:17px; font-weight:800; color:var(--ink)}
+.tedit-x{border:0; background:var(--soft); color:var(--ink2); width:32px; height:32px; border-radius:999px; font-size:15px; line-height:1; font-weight:800}
+.tedit-lbl{font-size:12px; font-weight:800; color:var(--muted); margin:13px 0 6px; letter-spacing:.02em; text-transform:uppercase}
+.tedit-in,.tedit-ta{width:100%; font:inherit; font-size:15px; color:var(--ink); background:#F7F9FC; border:1px solid var(--line2); border-radius:12px; padding:11px 12px}
+.tedit-ta{min-height:76px; resize:vertical; line-height:1.5}
+.tedit-in:focus,.tedit-ta:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.tedit-time{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.tedit-time input[type=time]{flex:0 0 auto; width:auto; min-width:136px; font:inherit; font-size:15px; font-weight:800; background:#F7F9FC; border:1px solid var(--line2); border-radius:12px; padding:10px 12px; color:var(--ink)}
+.tedit-time input[type=time]:disabled{opacity:.4}
+.tedit-any{border:1px solid var(--line2); background:#fff; color:var(--ink2); border-radius:999px; padding:10px 15px; font-weight:800; font-size:13.5px}
+.tedit-any.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.tedit-btns{display:flex; align-items:center; gap:8px; margin-top:17px}
+.tedit-save{flex:1; border:0; border-radius:12px; background:var(--accent); color:#fff; font-weight:800; font-size:15px; padding:13px}
+.tedit-cancel{border:1px solid var(--line2); background:#fff; color:var(--ink2); border-radius:12px; font-weight:700; font-size:14px; padding:13px 15px}
+.tedit-del{border:1px solid var(--warn-soft); background:var(--warn-soft); color:var(--warn); border-radius:12px; font-weight:800; font-size:14px; padding:13px 14px}
+.tedit-when{font-size:12.5px; color:var(--hint); margin:5px 0 0; line-height:1.5}
+.tedit-pen{font-size:11px; font-weight:800; color:var(--accent); letter-spacing:.02em}
+.calrow .grow[data-act],.row .grow[data-act]{cursor:pointer}
+.caldesc .caladd{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -979,14 +1003,41 @@ const badge = x.kind === "task"
 : '<span class="calcat cat-' + x.cat + '">' + x.cat + '</span>';
 return '<div class="calrow">' +
 '<div class="caltime ' + (x.time ? "set" : "") + '">' + (x.time ? fmtTime(x.time) : "Anytime") + '</div>' +
-'<div class="grow">' +
-'<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">' + badge + '</div>' +
+'<div class="grow"' + (x.kind === "task" ? ' data-act="taskEdit" data-v="' + x.id + '"' : '') + '>' +
+'<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">' + badge + (x.kind === "task" ? '<span class="tedit-pen">Edit</span>' : '') + '</div>' +
 '<div style="font-weight:700; font-size:14.5px; color:var(--ink); margin-top:3px' + (x.done ? "; text-decoration:line-through; opacity:.55" : "") + '">' + esc(x.title) + '</div>' +
-'<div class="caldesc">' + (x.desc ? esc(x.desc) : (x.kind === "task" ? '<button class="caladd" data-act="calNote" data-v="' + x.id + '">Add a description</button>' : "")) + '</div>' +
-(calNote === x.id ? '<div style="display:flex; gap:6px; margin-top:7px"><input id="calNoteIn" placeholder="What is this about?" style="flex:1"><button class="btn small" data-act="calNoteSave" data-v="' + x.id + '">Save</button></div>' : '') +
+'<div class="caldesc">' + (x.desc ? esc(x.desc) : (x.kind === "task" ? '<span class="caladd">Add a description</span>' : "")) + '</div>' +
 '</div>' +
 (x.kind === "task" ? '<button class="tick ' + (x.done ? "on" : "") + '" data-act="task" data-v="' + x.id + '" aria-label="Done">\u2713</button>' : '') +
 '</div>';
+}
+let editTaskId = "", editAnytime = false;
+function taskEditSheet() {
+if (!editTaskId) return "";
+const t = findTask(editTaskId);
+if (!t) { editTaskId = ""; return ""; }
+const k = t.date || today();
+const when = (k === today() ? "Today" : relDay(k)) + " \u00b7 " + fmtShort(k);
+return '<div class="tedit-ovl" data-act="taskEditClose">' +
+'<div class="tedit-card">' +
+'<div class="tedit-h"><h2>Edit reminder</h2><button class="tedit-x" data-act="taskEditClose" aria-label="Close">\u2715</button></div>' +
+'<p class="tedit-when">' + esc(when) + '</p>' +
+'<div class="tedit-lbl">What it is</div>' +
+'<input class="tedit-in" id="teText" dir="auto" type="text" value="' + esc(t.text || "") + '">' +
+'<div class="tedit-lbl">Description</div>' +
+'<textarea class="tedit-ta" id="teDesc" dir="auto" placeholder="What is this about?">' + esc(t.desc || "") + '</textarea>' +
+'<div class="tedit-lbl">Time</div>' +
+'<div class="tedit-time">' +
+'<input type="time" id="teTime" value="' + esc(t.time || "") + '"' + (editAnytime ? " disabled" : "") + '>' +
+'<button class="tedit-any' + (editAnytime ? " on" : "") + '" id="teAny" data-act="taskEditAny">' + (editAnytime ? "Anytime \u2713" : "Anytime") + '</button>' +
+'</div>' +
+'<p class="tedit-when">Anytime means no clock time. It stays on its day and still shows in the list.</p>' +
+'<div class="tedit-btns">' +
+'<button class="tedit-save" data-act="taskEditSave">Save</button>' +
+'<button class="tedit-cancel" data-act="taskEditClose">Cancel</button>' +
+'<button class="tedit-del" data-act="taskEditDel">Delete</button>' +
+'</div>' +
+'</div></div>';
 }
 function catCounts(k) {
 const c = S.checklist[k] || {};
@@ -1120,7 +1171,7 @@ if (t.date && t.date !== today()) meta.push('<span>' + relDay(t.date) + '</span>
 if (due) meta.push('<span style="color:var(--warn); font-weight:700">Due now</span>');
 return '<div class="row ' + (t.done ? "done" : "") + '">' +
 '<button class="tick ' + (t.done ? "on" : "") + '" data-act="task" data-v="' + t.id + '" aria-label="Done">✓</button>' +
-'<div class="grow"><div class="t">' + esc(t.text) + '</div>' +
+'<div class="grow" data-act="taskEdit" data-v="' + t.id + '"><div class="t">' + esc(t.text) + '</div>' +
 (meta.length ? '<div class="m">' + meta.join(" ") + '</div>' : '') + '</div>' +
 '<button class="del" data-act="star" data-v="' + t.id + '" aria-label="Top three" style="font-size:16px; opacity:' + (t.top ? 1 : .5) + '; color:' + (t.top ? "var(--gold)" : "var(--muted)") + '">' + (t.top ? "★" : "☆") + '</button>' +
 '<button class="del" data-act="delTask" data-v="' + t.id + '" aria-label="Delete">✕</button></div>';
@@ -1676,7 +1727,7 @@ function remindRow(t) {
 const snoozed = t.snoozeUntil && t.snoozeUntil > Date.now();
 return '<div class="block">' +
 '<div class="row" style="border-top:0;padding-top:0">' +
-'<div class="grow"><div style="font-weight:700;font-size:15px;color:var(--ink)">' + esc(t.text) + '</div>' +
+'<div class="grow" data-act="taskEdit" data-v="' + t.id + '"><div style="font-weight:700;font-size:15px;color:var(--ink)">' + esc(t.text) + '</div>' +
 '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">' + esc(fmtTime(t.time)) + (t.deadline ? ' \u00b7 deadline ' + esc(t.deadline) : '') + (snoozed ? ' \u00b7 snoozed' : '') + '</div>' +
 '</div>' +
 '<button class="chip tiny" data-act="remindDone" data-v="' + t.id + '">Done</button></div>' +
@@ -4674,7 +4725,7 @@ const later = open.filter(t => (t.date || k) > k).sort((a, b) => String(a.date).
 const done = S.tasks.filter(t => t.done).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 40);
 const rowOf = (t, mode) =>
 '<div class="row"><button class="tick ' + (t.done ? "on" : "") + '" data-act="allTick" data-v="' + t.id + '" aria-label="Done">\u2713</button>' +
-'<div class="grow"><div class="t">' + esc(t.text) + '</div><div class="m">' +
+'<div class="grow" data-act="taskEdit" data-v="' + t.id + '"><div class="t">' + esc(t.text) + '</div><div class="m">' +
 (t.date ? '<span class="badge mute">' + esc(fmtShort(t.date)) + (t.time ? " · " + fmtTime(t.time) : "") + '</span>' : '<span class="badge mute">No date</span>') +
 (t.eventUid || t.inCal ? '<span class="badge gold">In calendar</span>' : '') +
 ntfyBadge(t) + calBadge(t) +
@@ -4758,7 +4809,7 @@ return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
 function render() {
 const el = document.getElementById("view");
 try {
-el.innerHTML = tab === "today" ? viewToday()
+el.innerHTML = (tab === "today" ? viewToday()
 : tab === "cal" ? viewCal()
 : tab === "courses" ? viewCourses()
 : tab === "problems" ? viewProblems()
@@ -4773,7 +4824,7 @@ el.innerHTML = tab === "today" ? viewToday()
 : tab === "add" ? viewAdd()
 : tab === "chat" ? viewChat()
 : tab === "more" ? viewMore()
-: viewReports();
+: viewReports()) + taskEditSheet();
 } catch (err) {
 el.innerHTML = '<section class="card"><div class="card-h"><h2>الشاشة دي ما فتحتش</h2></div>' +
 '<p class="hint">افتح تاب تاني من تحت، وبياناتك زي ما هي. لو فضلت كده اقفل التطبيق وافتحه تاني.</p></section>';
@@ -4881,6 +4932,55 @@ planMeetingNew = !planMeetingNew; render(); return;
 }
 case "planDone":
 { const t = findTask(v); if (t) { t.done = true; save(); render(); toast("Done"); } return; }
+case "taskEdit": {
+const t0 = findTask(v);
+if (!t0) return;
+editTaskId = v;
+editAnytime = !t0.time;
+render();
+return;
+}
+case "taskEditAny": {
+editAnytime = !editAnytime;
+const tmEl = document.getElementById("teTime"), btEl = document.getElementById("teAny");
+if (tmEl) { tmEl.disabled = editAnytime; if (editAnytime) tmEl.value = ""; }
+if (btEl) { btEl.classList.toggle("on", editAnytime); btEl.textContent = editAnytime ? "Anytime \u2713" : "Anytime"; }
+return;
+}
+case "taskEditClose": {
+if (el.classList.contains("tedit-ovl") && ev.target !== el) return;
+editTaskId = ""; render(); return;
+}
+case "taskEditSave": {
+const t = findTask(editTaskId);
+if (!t) { editTaskId = ""; render(); return; }
+const ti = document.getElementById("teText"), de = document.getElementById("teDesc"), tm = document.getElementById("teTime");
+const text = ((ti && ti.value) || "").trim();
+if (!text) { if (ti) ti.focus(); toast("Give it a name first"); return; }
+const oldTime = t.time || "";
+t.text = text;
+t.desc = ((de && de.value) || "").trim();
+t.time = editAnytime ? "" : ((tm && tm.value) || "");
+editTaskId = "";
+save(); render();
+toast(t.time ? "Saved \u2014 " + fmtTime(t.time) : "Saved \u2014 anytime");
+if (t.time !== oldTime) {
+try { ntfyCancel(t).then(function () { return ntfyPublish(t); }).then(function () { save(); }); } catch (e) {}
+try { calSync(t, "upsert").then(function () { save(); }); } catch (e) {}
+}
+return;
+}
+case "taskEditDel": {
+const gone = findTask(editTaskId);
+editTaskId = "";
+if (!gone) { render(); return; }
+S.tasks = S.tasks.filter(function (x) { return x.id !== gone.id; });
+save(); render();
+try { if (gone.ntfyId) ntfyCancel(gone).then(function () { save(); }); } catch (e) {}
+try { calSync(gone, "delete"); } catch (e) {}
+toast("Deleted");
+return;
+}
 case "calCat": {
 const t = S.tasks.find(x => x.id === v);
 if (t) { const i = CATS.indexOf(catOf(t)); t.cat = CATS[(i + 1) % 3]; save(); render(); toast("Moved to " + t.cat); }
