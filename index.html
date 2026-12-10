@@ -554,6 +554,8 @@ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% -
 /* keep decorative watermark behind cards */
 .card{position:relative;z-index:1}
 #faithBg{z-index:0}
+
+.tileval .cur{font-size:12px;font-weight:700;opacity:.72;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -3023,8 +3025,8 @@ const m0 = today().slice(0,7);
 const srow = (Array.isArray(S.savings) ? S.savings : []).filter(function(x){ return x.m === m0; })[0];
 let h = card("This month","",
 '<div class="tiles">'+
-'<div class="tile"><div class="tileval">'+instMoney(t.monthInst)+'</div><div class="tilelab">Installments</div></div>'+
-'<div class="tile"><div class="tileval big">'+instMoney(t.month)+'</div><div class="tilelab">Total incl. rent &amp; garage</div></div>'+
+'<div class="tile"><div class="tileval">'+instMoney(t.monthInst)+' <span class="cur">EGP</span></div><div class="tilelab">Installments</div></div>'+
+'<div class="tile"><div class="tileval big">'+instMoney(t.month)+' <span class="cur">EGP</span></div><div class="tilelab">Total incl. rent &amp; garage</div></div>'+
 '</div>'+
 '<div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line);text-align:center">'+
 '<div class="hint" style="margin:0">Total remaining debt</div>'+
@@ -3033,12 +3035,12 @@ let h = card("This month","",
 '</div>'+
 '</div>');
 h += card("Total savings","",
-'<div class="tileval big" style="color:#1E7B34">'+instMoney(t.saved)+'</div>'+
+'<div class="tileval big" style="color:#1E7B34">'+instMoney(t.saved)+' <span class="cur">EGP</span></div>'+
 '<div class="tilelab">Everything you saved · separate from the installments</div>'+
 '<div class="tiprow"><span class="tipdot"></span><span>Drops by itself when you tap Paid on anything due this month.</span></div>');
 
 h += card("This month's breakdown","",
-'<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--ink)">'+instMoney(t.month)+'</div>'+
+'<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:var(--ink)">'+instMoney(t.month)+' <span class="cur">EGP</span></div>'+
 '<div class="hint" style="margin-top:3px">Due this month</div></div>'+
 '<div style="margin-top:12px">'+
 L.filter(function(it){ return Number(it.months)>0 && (it.countNow || String(it.nextDue||"").slice(0,7)===m0); }).map(function(it){
