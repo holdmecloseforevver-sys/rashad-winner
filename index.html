@@ -557,7 +557,6 @@ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% -
 
 /* ===== mockup emoji decorations (his five-screen mockup uses real emoji) ===== */
 .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","EmojiOne Color",sans-serif;font-style:normal;font-weight:400;line-height:1;display:inline-block}
-.mico.emo{font-size:19px;line-height:1}
 .duoTitle .emo{font-size:12.5px;vertical-align:-1px;margin-left:4px}
 .duoTop{position:relative}
 .duoArt{position:absolute;left:-5px;top:-7px;font-size:38px;line-height:1}
@@ -1028,22 +1027,22 @@ let bgH = card("خلفية التطبيق","",
 '<div class="chips"><button class="chip tiny" onclick="setBg(document.getElementById(&quot;bgAyahs&quot;).value)">حفظ</button></div>'+
 '<p class="hint" style="margin-top:9px">بيتسجل على التليفون بس، ومحدش بيشوفه غيرك.</p>');
 const rows = [
-["wish", "Wishlist 2027", "🎁", "حاجات ٢٠٢٧ ومراجعة آخر الشهر"],
-["goto:english", "English", "🔤", "The business English path"],
-["problems", "Problems", "⚠️", "The fixes in progress"],
-["goto:weak", "Weak", "🎯", "The weaknesses and their steps"],
-["needs", "Needs", "📋", "What you need"],
-["add", "Add", "➕", "Write a task or a note"],
-["jobs", "Jobs", "💼", "The applications and the interviews"],
-["work", "Work", "✏️", "Hand the writing over"],
-["reports", "Reports", "📊", "The report and the PDF"],
-["courses", "Courses", "📚", "Courses and Bio"],
-["cal", "Calendar", "📅", "Every task for a day"],
-["chat", "Daily Chat", "💬", "Talk it through, or record"]
+["wish", "Wishlist 2027", '<path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/>', "حاجات ٢٠٢٧ ومراجعة آخر الشهر"],
+["goto:english", "English", ICON.english, "The business English path"],
+["problems", "Problems", '<path d="M12 4 21 20H3Z"/><path d="M12 10v4M12 17v.5"/>', "The fixes in progress"],
+["goto:weak", "Weak", EICON.target, "The weaknesses and their steps"],
+["needs", "Needs", EICON.note, "What you need"],
+["add", "Add", '<path d="M12 5v14M5 12h14"/>', "Write a task or a note"],
+["jobs", "Jobs", '<path d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M4 13h16"/>', "The applications and the interviews"],
+["work", "Work", '<path d="M4 20h16"/><path d="M15 4l4 4-9 9H6v-4z"/>', "Hand the writing over"],
+["reports", "Reports", '<path d="M4 20V9M10 20V4M16 20v-7"/>', "The report and the PDF"],
+["courses", "Courses", ICON.learning, "Courses and Bio"],
+["cal", "Calendar", EICON.cal, "Every task for a day"],
+["chat", "Daily Chat", EICON.note, "Talk it through, or record"]
 ];
 return bgH + card("More", "", rows.map(function (r) {
 return '<button class="mrow" data-act="' + (r[0].indexOf("goto:") === 0 ? "goto" : "nav2") + '" data-v="' + (r[0].indexOf("goto:") === 0 ? r[0].slice(5) : r[0]) + '">' +
-'<span class="mico emo">' + r[2] + '</span>' +
+'<span class="mico"><svg class="hicon" viewBox="0 0 24 24" aria-hidden="true">' + r[2] + '</svg></span>' +
 '<span class="mtxt">' + r[1] + '</span></button>';
 }).join(""));
 }
