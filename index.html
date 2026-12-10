@@ -2402,7 +2402,7 @@ location: String(o.location || "").trim(),
 source: String(o.source || "").trim().toLowerCase(),
 arrived: String(o.posted || o.date || data.batch || today()).slice(0, 10)
 };
-if (!row.company) continue;
+if (!row.company && !row.role) continue;
 const k = jobKey(row);
 if (have[k]) continue;
 have[k] = true;

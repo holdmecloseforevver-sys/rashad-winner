@@ -1,420 +1,618 @@
 {
-  "updated": "2026-12-09T17:56:13Z",
-  "batch": "2026-12-09",
-  "jobs": [
-    {
-      "id": "dopay-enterprise-sales-representative",
-      "title": "Enterprise Sales Representative",
-      "company": "dopay",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4499870098/",
-      "source": "jobboard",
-      "posted": "2026-12-08"
-    },
-    {
-      "id": "aicontentfy-b2b-sales-team-leader",
-      "title": "B2B Sales Team Leader",
-      "company": "AIContentfy",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4499893249/",
-      "source": "jobboard",
-      "posted": "2026-12-08"
-    },
-    {
-      "id": "hire-and-wire-sales-director",
-      "title": "Sales Director",
-      "company": "Hire & wire",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4499892238/",
-      "source": "jobboard",
-      "posted": "2026-12-08"
-    },
-    {
-      "id": "elkamash-group-commercial-director",
-      "title": "Commercial Director",
-      "company": "Elkamash Group",
-      "location": "Cairo, Egypt",
-      "url": "https://wuzzuf.net/jobs/p/4nlygxlxpdzz-commercial-director-elkamash-group-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "connect-6-group-director-of-sales",
-      "title": "Director of Sales",
-      "company": "connect 6 group",
-      "location": "Cairo, Egypt",
-      "url": "https://wuzzuf.net/jobs/p/ut9mcdat4zvd-director-of-sales-connect-6-group-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "power-fast-eg-head-of-sales",
-      "title": "Head of Sales",
-      "company": "Power Fast Eg",
-      "location": "Cairo, Egypt",
-      "url": "https://wuzzuf.net/jobs/p/xwrhmocwexta-head-of-sales-power-fast-eg-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "triforce-systems-commercial-manager",
-      "title": "Commercial Manager",
-      "company": "Triforce Systems",
-      "location": "Heliopolis, Cairo",
-      "url": "https://wuzzuf.net/jobs/p/3sqpoada8ei7-commercial-manager-triforce-systems-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "foto-tech-sales-manager",
-      "title": "Sales Manager",
-      "company": "Foto Tech",
-      "location": "Maadi, Cairo",
-      "url": "https://wuzzuf.net/jobs/p/onemsahizz0w-sales-manager-foto-tech-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "club-m-sales-manager",
-      "title": "Sales Manager",
-      "company": "Club M",
-      "location": "Nasr City, Cairo",
-      "url": "https://wuzzuf.net/jobs/p/o6cet5dg26ec-sales-manager-fitness-club-club-m-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "softtrend-key-account-manager",
-      "title": "Key Account Manager (B2B Sales)",
-      "company": "SoftTrend",
-      "location": "Maadi, Cairo",
-      "url": "https://wuzzuf.net/jobs/p/o3nz3t8jmqx9-key-account-manager-b2b-sales-softtrend-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "sinoma-cdi-sales-manager",
-      "title": "Sales Manager",
-      "company": "Sinoma-cdi",
-      "location": "New Cairo, Cairo",
-      "url": "https://wuzzuf.net/jobs/p/ysjfg1nacq3o-sales-manager-sinoma-cdi-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-08"
-    },
-    {
-      "id": "tawfeer-sales-manager-cosmetics",
-      "title": "Sales Manager - Cosmetics & Detergents",
-      "company": "Tawfeer",
-      "location": "Maadi, Cairo",
-      "url": "https://wuzzuf.net/jobs/p/xnm6ebhugonb-sales-manager-cosmetics-detergents-tawfeer-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-04"
-    },
-    {
-      "id": "elsewedy-electric-commercial-director",
-      "title": "Commercial Director",
-      "company": "Elsewedy Electric",
-      "location": "New Alamein, Egypt",
-      "url": "https://www.bayt.com/en/egypt/jobs/commercial-director-75228143/",
-      "source": "jobboard",
-      "posted": "2026-12-03"
-    },
-    {
-      "id": "ssc-business-development-manager",
-      "title": "Business Development Manager - Engineering Software Solutions",
-      "company": "SSC",
-      "location": "Cairo",
-      "url": "https://www.bayt.com/en/egypt/jobs/business-development-manager-engineering-software-solutions-75439290/",
-      "source": "jobboard",
-      "posted": "2026-11-25"
-    },
-    {
-      "id": "orient-group-district-sales-manager",
-      "title": "District Sales Manager - Cairo",
-      "company": "Orient Group",
-      "location": "Cairo, Egypt",
-      "url": "https://wuzzuf.net/jobs/p/ix05i8sqivok-district-sales-manager-cairo-orient-group-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-11-24"
-    },
-    {
-      "id": "gms-sales-director-premium-brand",
-      "title": "Sales Director - Premium Brand",
-      "company": "Global Management Solutions (GMS)",
-      "location": "Cairo",
-      "url": "https://www.bayt.com/en/egypt/jobs/sales-director-premium-brand-egyptian-national-5482567/",
-      "source": "jobboard",
-      "posted": "2026-11-23"
-    },
-    {
-      "id": "aqar-exit-chief-commercial-officer",
-      "title": "Chief Commercial Officer (CCO) - Real Estate",
-      "company": "Aqar Exit",
-      "location": "Sheikh Zayed, Giza",
-      "url": "https://wuzzuf.net/jobs/p/ne60f01mqcs6-chief-commercial-officer-cco-real-estate-aqar-exit-giza-egypt",
-      "source": "jobboard",
-      "posted": "2026-11-22"
-    },
-    {
-      "id": "orient-group-national-sales-manager",
-      "title": "National Sales Manager",
-      "company": "Orient Group",
-      "location": "Cairo, Egypt",
-      "url": "https://wuzzuf.net/jobs/p/syjhxaqrmkpt-national-sales-manager-orient-group-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-11-17"
-    },
-    {
-      "id": "edecs-logistics-commercial-director",
-      "title": "Commercial Director",
-      "company": "EDECS Logistics",
-      "location": "Cairo, Egypt",
-      "url": "https://www.linkedin.com/jobs/view/4497941956/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "rawaj-hcm-sales-account-manager-software-solutions",
-      "title": "Sales Account Manager, Software Solutions",
-      "company": "Rawaj-HCM",
-      "location": "Maadi, Cairo, Egypt",
-      "url": "https://www.linkedin.com/jobs/view/4499346206/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "billqode-senior-sales-account-manager",
-      "title": "Senior Sales Account Manager",
-      "company": "Billqode",
-      "location": "Heliopolis",
-      "url": "https://wuzzuf.net/jobs/p/twbynqe8mmtb-senior-sales-account-manager-billqode-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "jusq-estate-sales-supervisor",
-      "title": "Sales Supervisor",
-      "company": "JUSQ Estate",
-      "location": "New Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4500256984/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "skinium-district-manager",
-      "title": "District Manager",
-      "company": "SKINIUM",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4497964254/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "turris-real-estate-executive-manager",
-      "title": "Executive Manager",
-      "company": "TURRIS Real Estate",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4497486249/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "skinvana-sales-manager",
-      "title": "Sales Manager",
-      "company": "skinvana",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4496352730/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "andalusia-ventures-business-development-manager-nigeria",
-      "title": "Business Development Manager, Nigeria",
-      "company": "Andalusia Ventures",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4500254090/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "connectalents-freight-forwarder-sales-manager",
-      "title": "Freight Forwarder Sales Manager",
-      "company": "connectalents",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4499316918/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "travitell-corporate-sales-representative",
-      "title": "Corporate Sales Representative",
-      "company": "Travitell",
-      "location": "Heliopolis",
-      "url": "https://www.linkedin.com/jobs/view/4500286442/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "mercedes-benz-egypt-parts-sales-marketing-manager",
-      "title": "Parts Sales & Marketing Manager",
-      "company": "Mercedes-Benz Egypt",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4497984232/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "tawzef-english-b2c-sales-teamleader",
-      "title": "English B2C Sales Teamleader",
-      "company": "Tawzef",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4500418160/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "hammer-protection-senior-digital-account-manager",
-      "title": "Senior Digital Account Manager",
-      "company": "Hammer Protection",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4500426008/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "canon-emea-cme-area-sales-manager-egypt",
-      "title": "CME Area Sales Manager, Egypt",
-      "company": "Canon EMEA",
-      "location": "",
-      "url": "https://www.linkedin.com/jobs/view/4446570910/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "irconsult-sales-manager",
-      "title": "Sales Manager",
-      "company": "IRConsult",
-      "location": "Maadi",
-      "url": "https://wuzzuf.net/jobs/p/qiv6zhesghfk-sales-manager-irconsult-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "hp-commercial-account-manager",
-      "title": "Commercial Account Manager",
-      "company": "HP",
-      "location": "Heliopolis",
-      "url": "https://www.linkedin.com/jobs/view/4499294562/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "hp-business-development-manager-defense",
-      "title": "Business Development Manager, Defense",
-      "company": "HP",
-      "location": "Heliopolis",
-      "url": "https://www.linkedin.com/jobs/view/4500025427/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "billqode-senior-sales-account-manager-saas",
-      "title": "Senior Sales Account Manager (SaaS)",
-      "company": "Billqode",
-      "location": "Cairo",
-      "url": "https://wuzzuf.net/jobs/p/xmy6geeh1iha-senior-sales-account-manager-saas-billqode-cairo-egypt",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "quadratech-sr-it-sales-account-manager",
-      "title": "Sr. IT Sales Account Manager",
-      "company": "QuadraTech",
-      "location": "New Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4500239651/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "worex-senior-sales-specialist-enterprise",
-      "title": "Senior Sales Specialist, Enterprise",
-      "company": "WOREX",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4497960200/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "maestro-bii-partnerships-business-development",
-      "title": "Partnerships & Business Development",
-      "company": "Maestro BII",
-      "location": "New Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4497952788/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "nureab-business-developer",
-      "title": "Business Developer",
-      "company": "Nureab",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4497959760/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "compuroots-senior-sales-account-manager-it-hardware",
-      "title": "Senior Sales Account Manager, IT Hardware",
-      "company": "Compuroots",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4500275854/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "tawzef-business-development-specialist",
-      "title": "Business Development Specialist",
-      "company": "Tawzef",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4500299613/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "dubizzle-cars-sales-account-manager",
-      "title": "Sales Account Manager",
-      "company": "Dubizzle Cars",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4500411003/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "amazon-sr-team-lead-mass-vendor-relations",
-      "title": "Sr. Team Lead, Mass Vendor Relations",
-      "company": "Amazon",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4487756350/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "amazon-program-lead-selection-seller-onboarding",
-      "title": "Program Lead: Selection & Seller Onboarding",
-      "company": "Amazon",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4469815948/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    },
-    {
-      "id": "kantar-account-director",
-      "title": "Account Director",
-      "company": "Kantar",
-      "location": "Cairo",
-      "url": "https://www.linkedin.com/jobs/view/4499368839/",
-      "source": "jobboard",
-      "posted": "2026-12-09"
-    }
-  ]
+ "updated": "2026-12-10T18:13:31Z",
+ "batch": "2026-12-10",
+ "jobs": [
+  {
+   "id": "dopay-enterprise-sales-representative",
+   "title": "Enterprise Sales Representative",
+   "company": "dopay",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499870098/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "aicontentfy-b2b-sales-team-leader",
+   "title": "B2B Sales Team Leader",
+   "company": "AIContentfy",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499893249/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "hire-and-wire-sales-director",
+   "title": "Sales Director",
+   "company": "Hire & wire",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499892238/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "elkamash-group-commercial-director",
+   "title": "Commercial Director",
+   "company": "Elkamash Group",
+   "location": "Cairo, Egypt",
+   "url": "https://wuzzuf.net/jobs/p/4nlygxlxpdzz-commercial-director-elkamash-group-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "connect-6-group-director-of-sales",
+   "title": "Director of Sales",
+   "company": "connect 6 group",
+   "location": "Cairo, Egypt",
+   "url": "https://wuzzuf.net/jobs/p/ut9mcdat4zvd-director-of-sales-connect-6-group-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "power-fast-eg-head-of-sales",
+   "title": "Head of Sales",
+   "company": "Power Fast Eg",
+   "location": "Cairo, Egypt",
+   "url": "https://wuzzuf.net/jobs/p/xwrhmocwexta-head-of-sales-power-fast-eg-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "triforce-systems-commercial-manager",
+   "title": "Commercial Manager",
+   "company": "Triforce Systems",
+   "location": "Heliopolis, Cairo",
+   "url": "https://wuzzuf.net/jobs/p/3sqpoada8ei7-commercial-manager-triforce-systems-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "foto-tech-sales-manager",
+   "title": "Sales Manager",
+   "company": "Foto Tech",
+   "location": "Maadi, Cairo",
+   "url": "https://wuzzuf.net/jobs/p/onemsahizz0w-sales-manager-foto-tech-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "club-m-sales-manager",
+   "title": "Sales Manager",
+   "company": "Club M",
+   "location": "Nasr City, Cairo",
+   "url": "https://wuzzuf.net/jobs/p/o6cet5dg26ec-sales-manager-fitness-club-club-m-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "softtrend-key-account-manager",
+   "title": "Key Account Manager (B2B Sales)",
+   "company": "SoftTrend",
+   "location": "Maadi, Cairo",
+   "url": "https://wuzzuf.net/jobs/p/o3nz3t8jmqx9-key-account-manager-b2b-sales-softtrend-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "sinoma-cdi-sales-manager",
+   "title": "Sales Manager",
+   "company": "Sinoma-cdi",
+   "location": "New Cairo, Cairo",
+   "url": "https://wuzzuf.net/jobs/p/ysjfg1nacq3o-sales-manager-sinoma-cdi-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "tawfeer-sales-manager-cosmetics",
+   "title": "Sales Manager - Cosmetics & Detergents",
+   "company": "Tawfeer",
+   "location": "Maadi, Cairo",
+   "url": "https://wuzzuf.net/jobs/p/xnm6ebhugonb-sales-manager-cosmetics-detergents-tawfeer-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-04"
+  },
+  {
+   "id": "elsewedy-electric-commercial-director",
+   "title": "Commercial Director",
+   "company": "Elsewedy Electric",
+   "location": "New Alamein, Egypt",
+   "url": "https://www.bayt.com/en/egypt/jobs/commercial-director-75228143/",
+   "source": "jobboard",
+   "posted": "2026-12-03"
+  },
+  {
+   "id": "ssc-business-development-manager",
+   "title": "Business Development Manager - Engineering Software Solutions",
+   "company": "SSC",
+   "location": "Cairo",
+   "url": "https://www.bayt.com/en/egypt/jobs/business-development-manager-engineering-software-solutions-75439290/",
+   "source": "jobboard",
+   "posted": "2026-11-25"
+  },
+  {
+   "id": "orient-group-district-sales-manager",
+   "title": "District Sales Manager - Cairo",
+   "company": "Orient Group",
+   "location": "Cairo, Egypt",
+   "url": "https://wuzzuf.net/jobs/p/ix05i8sqivok-district-sales-manager-cairo-orient-group-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-11-24"
+  },
+  {
+   "id": "gms-sales-director-premium-brand",
+   "title": "Sales Director - Premium Brand",
+   "company": "Global Management Solutions (GMS)",
+   "location": "Cairo",
+   "url": "https://www.bayt.com/en/egypt/jobs/sales-director-premium-brand-egyptian-national-5482567/",
+   "source": "jobboard",
+   "posted": "2026-11-23"
+  },
+  {
+   "id": "aqar-exit-chief-commercial-officer",
+   "title": "Chief Commercial Officer (CCO) - Real Estate",
+   "company": "Aqar Exit",
+   "location": "Sheikh Zayed, Giza",
+   "url": "https://wuzzuf.net/jobs/p/ne60f01mqcs6-chief-commercial-officer-cco-real-estate-aqar-exit-giza-egypt",
+   "source": "jobboard",
+   "posted": "2026-11-22"
+  },
+  {
+   "id": "orient-group-national-sales-manager",
+   "title": "National Sales Manager",
+   "company": "Orient Group",
+   "location": "Cairo, Egypt",
+   "url": "https://wuzzuf.net/jobs/p/syjhxaqrmkpt-national-sales-manager-orient-group-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-11-17"
+  },
+  {
+   "id": "edecs-logistics-commercial-director",
+   "title": "Commercial Director",
+   "company": "EDECS Logistics",
+   "location": "Cairo, Egypt",
+   "url": "https://www.linkedin.com/jobs/view/4497941956/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "rawaj-hcm-sales-account-manager-software-solutions",
+   "title": "Sales Account Manager, Software Solutions",
+   "company": "Rawaj-HCM",
+   "location": "Maadi, Cairo, Egypt",
+   "url": "https://www.linkedin.com/jobs/view/4499346206/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "billqode-senior-sales-account-manager",
+   "title": "Senior Sales Account Manager",
+   "company": "Billqode",
+   "location": "Heliopolis",
+   "url": "https://wuzzuf.net/jobs/p/twbynqe8mmtb-senior-sales-account-manager-billqode-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "jusq-estate-sales-supervisor",
+   "title": "Sales Supervisor",
+   "company": "JUSQ Estate",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500256984/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "skinium-district-manager",
+   "title": "District Manager",
+   "company": "SKINIUM",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4497964254/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "turris-real-estate-executive-manager",
+   "title": "Executive Manager",
+   "company": "TURRIS Real Estate",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4497486249/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "skinvana-sales-manager",
+   "title": "Sales Manager",
+   "company": "skinvana",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4496352730/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "andalusia-ventures-business-development-manager-nigeria",
+   "title": "Business Development Manager, Nigeria",
+   "company": "Andalusia Ventures",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4500254090/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "connectalents-freight-forwarder-sales-manager",
+   "title": "Freight Forwarder Sales Manager",
+   "company": "connectalents",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4499316918/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "travitell-corporate-sales-representative",
+   "title": "Corporate Sales Representative",
+   "company": "Travitell",
+   "location": "Heliopolis",
+   "url": "https://www.linkedin.com/jobs/view/4500286442/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "mercedes-benz-egypt-parts-sales-marketing-manager",
+   "title": "Parts Sales & Marketing Manager",
+   "company": "Mercedes-Benz Egypt",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4497984232/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "tawzef-english-b2c-sales-teamleader",
+   "title": "English B2C Sales Teamleader",
+   "company": "Tawzef",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4500418160/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "hammer-protection-senior-digital-account-manager",
+   "title": "Senior Digital Account Manager",
+   "company": "Hammer Protection",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4500426008/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "canon-emea-cme-area-sales-manager-egypt",
+   "title": "CME Area Sales Manager, Egypt",
+   "company": "Canon EMEA",
+   "location": "",
+   "url": "https://www.linkedin.com/jobs/view/4446570910/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "irconsult-sales-manager",
+   "title": "Sales Manager",
+   "company": "IRConsult",
+   "location": "Maadi",
+   "url": "https://wuzzuf.net/jobs/p/qiv6zhesghfk-sales-manager-irconsult-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "hp-commercial-account-manager",
+   "title": "Commercial Account Manager",
+   "company": "HP",
+   "location": "Heliopolis",
+   "url": "https://www.linkedin.com/jobs/view/4499294562/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "hp-business-development-manager-defense",
+   "title": "Business Development Manager, Defense",
+   "company": "HP",
+   "location": "Heliopolis",
+   "url": "https://www.linkedin.com/jobs/view/4500025427/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "billqode-senior-sales-account-manager-saas",
+   "title": "Senior Sales Account Manager (SaaS)",
+   "company": "Billqode",
+   "location": "Cairo",
+   "url": "https://wuzzuf.net/jobs/p/xmy6geeh1iha-senior-sales-account-manager-saas-billqode-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "quadratech-sr-it-sales-account-manager",
+   "title": "Sr. IT Sales Account Manager",
+   "company": "QuadraTech",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500239651/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "worex-senior-sales-specialist-enterprise",
+   "title": "Senior Sales Specialist, Enterprise",
+   "company": "WOREX",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4497960200/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "maestro-bii-partnerships-business-development",
+   "title": "Partnerships & Business Development",
+   "company": "Maestro BII",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4497952788/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "nureab-business-developer",
+   "title": "Business Developer",
+   "company": "Nureab",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4497959760/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "compuroots-senior-sales-account-manager-it-hardware",
+   "title": "Senior Sales Account Manager, IT Hardware",
+   "company": "Compuroots",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500275854/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "tawzef-business-development-specialist",
+   "title": "Business Development Specialist",
+   "company": "Tawzef",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500299613/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "dubizzle-cars-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "Dubizzle Cars",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500411003/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "amazon-sr-team-lead-mass-vendor-relations",
+   "title": "Sr. Team Lead, Mass Vendor Relations",
+   "company": "Amazon",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4487756350/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "amazon-program-lead-selection-seller-onboarding",
+   "title": "Program Lead: Selection & Seller Onboarding",
+   "company": "Amazon",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4469815948/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "kantar-account-director",
+   "title": "Account Director",
+   "company": "Kantar",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499368839/",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "valmore-holding-merchant-acquisition-specialist",
+   "title": "Merchant Acquisition Specialist",
+   "company": "Valmore Holding",
+   "location": "المعادي",
+   "url": "https://wuzzuf.net/jobs/p/yzueh5grlimq-merchant-acquisition-specialist-valmore-holding-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "menthum-relationship-manager",
+   "title": "Relationship Manager",
+   "company": "Menthum (فينتك)",
+   "location": "المعادي",
+   "url": "https://wuzzuf.net/jobs/p/yxke8r3vy03g-relationship-manager-menthum-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "djd-holdings-head-of-institutional-sales",
+   "title": "Head of Institutional Sales",
+   "company": "Djd Holdings",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/2cbgqtvqqswa-head-of-institutional-sales-asset",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "microsystems-egypt-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "microsystems egypt",
+   "location": "المقطم",
+   "url": "https://wuzzuf.net/jobs/p/vi8jyqjkqsqn-sales-account-manager-microsystems-egypt-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "soemi-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "SOEMI",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/u03krf7livww-sales-account-manager-soemi-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "majentik-key-account-manager-accessories",
+   "title": "Key Account Manager Accessories",
+   "company": "MAJENTIK",
+   "location": "مدينة نصر",
+   "url": "https://wuzzuf.net/jobs/p/wvhciwrnvhl3-or-key-account-manager-accessories-mobile-majentik-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "softtrend-named-account-manager",
+   "title": "Named Account Manager",
+   "company": "SoftTrend",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/jrfnpmk1enwq-named-account-manager-softtrend-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "sure-international-senior-software-sales-executive",
+   "title": "Senior Software Sales Executive",
+   "company": "SURE International",
+   "location": "مدينة نصر",
+   "url": "https://wuzzuf.net/jobs/p/w4exfxfuew83-senior-software-sales-executive-sure-international-technology-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "company-not-named-b2b-sales-agent-it",
+   "title": "B2B Sales Agent IT",
+   "company": "",
+   "location": "٦ أكتوبر",
+   "url": "https://wuzzuf.net/jobs/p/lg6h229txygy-b2b-sales-agent-it-software-solutions-giza-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "samsung-sds-commercial-director",
+   "title": "Commercial Director",
+   "company": "Samsung SDS",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/5pi5ucb0ybkf-commercial-director-samsung-sds-global-scl-egypt-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "itgoals-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "ITGoals",
+   "location": "القاهرة الجديدة",
+   "url": "https://wuzzuf.net/jobs/p/l3l8uaedufmx-business-development-manager-itgoals-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "company-not-named-bd-strategic-partnerships-manager",
+   "title": "BD & Strategic Partnerships Manager",
+   "company": "",
+   "location": "هليوبوليس",
+   "url": "https://wuzzuf.net/jobs/p/vdltd3yhhwi7-business-development-strategic-partnerships-ma",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "a1softech-software-sales-specialist",
+   "title": "Software Sales Specialist",
+   "company": "A1Softech",
+   "location": "المعادي",
+   "url": "https://wuzzuf.net/jobs/p/0xck2xn135pe-software-sales-specialist-a1softech-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "e-s-sales-manager",
+   "title": "Sales Manager",
+   "company": "E&S",
+   "location": "الإسكندرية",
+   "url": "https://wuzzuf.net/jobs/p/at4jg8sst5or-sales-manager-alexandria-es-alexandria-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "superior-head-of-brokerage-sales-director",
+   "title": "Head of Brokerage / Sales Director",
+   "company": "Superior",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/xlraea9ranh6-head-of-brokerage-sales-director-superior-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "almorad-amc-account-manager",
+   "title": "Account Manager",
+   "company": "Almorad AMC",
+   "location": "سموحة",
+   "url": "https://wuzzuf.net/jobs/p/xdbfq9wbvtts-account-manager-almorad-amc-alexandria-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "sega-m-business-developer",
+   "title": "Business Developer",
+   "company": "Sega_m",
+   "location": "مدينة نصر",
+   "url": "https://wuzzuf.net/jobs/p/g3ilvpnldsd7-business-developer-segam-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "al-shamal-chem-sales-manager",
+   "title": "Sales Manager",
+   "company": "Al Shamal chem",
+   "location": "٦ أكتوبر",
+   "url": "https://wuzzuf.net/jobs/p/whpflxiqqoo5-sales-manager-al-shamal-chem-giza-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "egyvital-key-account-manager",
+   "title": "Key Account Manager",
+   "company": "EgyVital",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/51ybbgyjwt7w-key-account-manager-cairo-egyvital-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "company-not-named-sales-director-bpo",
+   "title": "Sales Director BPO",
+   "company": "",
+   "location": "مدينة نصر",
+   "url": "https://wuzzuf.net/jobs/p/rte9rmiqpcgi-sales-director-bpo-customer-service-solutions-cair",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "evion-head-of-sales-bd",
+   "title": "Head of Sales & BD",
+   "company": "Evion",
+   "location": "القاهرة",
+   "url": "https://wuzzuf.net/jobs/p/wznenqjwhdvx-head-of-sales-business-development-evion-inc-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "special-ink-b2b-sales-manager",
+   "title": "B2B Sales Manager",
+   "company": "Special ink",
+   "location": "الإسكندرية",
+   "url": "https://wuzzuf.net/jobs/p/ftttcazoy2jg-b2b-sales-manager-special-ink-alexandria-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  }
+ ]
 }
