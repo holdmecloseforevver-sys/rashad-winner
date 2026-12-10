@@ -2796,9 +2796,9 @@ return '<div class="block"><div class="row">' +
 '<button class="tick ' + (f.done ? "on" : "") + '" data-act="followDone" data-v="' + f.id + '" aria-label="Done">✓</button>' +
 '<div class="grow"><div class="t">' + esc(head) + '</div>' +
 '<div class="m">' + (sub ? '<span>' + esc(sub) + '</span>' : '') +
-(f.last ? '<span>' + EMO("\U0001F4C5") + ' Last contact ' + relDay(f.last) + '</span>' : '') +
-(f.next ? '<span>' + EMO("\u23F1") + ' Follow up ' + relDay(f.next) + '</span>' : '') + '</div>' +
-(f.waiting ? '<div class="hint" style="margin-top:6px">' + EMO("\U0001F464") + ' Waiting for: ' + esc(f.waiting) + '</div>' : '') +
+(f.last ? '<span>' + EMO("📅") + ' Last contact ' + relDay(f.last) + '</span>' : '') +
+(f.next ? '<span>' + EMO("⏱") + ' Follow up ' + relDay(f.next) + '</span>' : '') + '</div>' +
+(f.waiting ? '<div class="hint" style="margin-top:6px">' + EMO("👤") + ' Waiting for: ' + esc(f.waiting) + '</div>' : '') +
 '</div>' +
 (f.pinned ? '' : '<button class="del" data-act="delFollow" data-v="' + f.id + '" aria-label="Delete">✕</button>') +
 '</div></div>';
@@ -3202,7 +3202,7 @@ let h = '<div class="duo">';
 h += cell("استغفار" + DICON.beads, st.n, "النهاردة",
 '<button class="btn" onclick="istighfarAdd(1)">+ أستغفر الله</button>'+
 '<button class="chip tiny plus" onclick="istighfarAdd(10)">+١٠</button>', "",
-"بيتصفّر لوحده كل يوم", "📿");
+"بيتصفّر لوحده كل يوم", false, "📿");
 h += cell("ورد قرآني" + DICON.book, q.pages, "صفحات النهاردة",
 '<button class="btn teal" onclick="quranAdd(1)">+ صفحة</button>'+
 '<button class="chip tiny plus teal" onclick="quranAdd(5)">+٥</button>',
