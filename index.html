@@ -2595,7 +2595,7 @@ const seg = '<div class="seg">' +
 '</div>';
 return seg + (workTab === "plan" ? planView() : workTab === "jobs" ? viewJobs() : workRequestView());
 }
-let micRec = null, micOn = false, micLang = "ar-EG", micBase = "", micTimer = null, micT0 = 0;
+let micRec = null, micOn = false, micLang = "ar-EG", micBase = "", micInterim = "", micTimer = null, micT0 = 0;
 function micCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 function micFmt(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
 function micNote(msg) {
@@ -2630,14 +2630,21 @@ micSetUI(true);
 const t = document.getElementById("micTime");
 if (t) t.textContent = micFmt(Date.now() - micT0);
 }
-function micStart() {
+function micStart(keepBase) {
 const Ctor = micCtor();
 const ta = document.querySelector('textarea[data-draft="work"]');
 if (!Ctor) { micNote("التسجيل الصوتي مش مدعوم على المتصفح ده. اكتب عادي."); return; }
 if (!ta) return;
 micNote("");
+if (keepBase) {
+micInterim = "";
+ta.value = micBase;
+ta.dispatchEvent(new Event("input", { bubbles: true }));
+} else {
 const cur = ta.value || "";
 micBase = cur && !/\s$/.test(cur) ? cur + " " : cur;
+micInterim = "";
+}
 let rec;
 try { rec = new Ctor(); } catch (e) { micNote("مقدرتش أبدأ التسجيل على المتصفح ده."); return; }
 rec.lang = micLang;
@@ -2654,10 +2661,13 @@ else interim += txt;
 }
 const live = document.getElementById("micLive");
 if (live) { live.textContent = interim || ""; live.hidden = !interim; }
+micInterim = interim;
 const box = document.querySelector('textarea[data-draft="work"]');
 if (box) {
-box.value = micBase + interim;
+box.__micWriting = true;
+box.value = micBase + micInterim;
 box.dispatchEvent(new Event("input", { bubbles: true }));
+box.__micWriting = false;
 }
 };
 rec.onerror = function (ev) {
@@ -2679,6 +2689,12 @@ micSetUI(true);
 if (micTimer) clearInterval(micTimer);
 micTimer = setInterval(micTick, 500);
 }
+document.addEventListener("input", function (ev) {
+const el = ev.target;
+if (!el || !el.dataset || el.dataset.draft !== "work" || !micOn || el.__micWriting) return;
+micBase = el.value;
+micInterim = "";
+});
 function micStop() {
 micOn = false;
 if (micRec) { try { micRec.stop(); } catch (e) { } }
@@ -4810,7 +4826,7 @@ switch (act) {
     case "micLang": {
 micLang = v;
 document.querySelectorAll('[data-act="micLang"]').forEach(function (x) { x.classList.toggle("on", x.dataset.v === micLang); });
-if (micOn) { micStop(); setTimeout(micStart, 350); }
+if (micOn) { micStop(); setTimeout(function () { micStart(true); }, 350); }
 return;
 }
     case "remindDone": {
