@@ -1923,15 +1923,15 @@ return '<div class="block">' +
 '</div></div>';
 }
 const SEED_CERTS = [
-{ name:"Business Analysis & Process Management", issuer:"Coursera", link:"https://coursera.org/share/0994055f994541d67d22134c4d965c3a", photoUrl:"https://s3.amazonaws.com/coursera_assets/meta_images/generated/CERTIFICATE_LANDING_PAGE/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4.jpeg" },
-{ name:"Business Development For Startups", issuer:"Udemy", link:"https://www.udemy.com/certificate/UC-9c65c633-5a23-46d8-a941-8effaccef150/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-9c65c633-5a23-46d8-a941-8effaccef150.jpg?v=1701023803000" },
-{ name:"SME\u2019s & Enterprise Relationship Management", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=43029&downloadown=1", photoUrl:"", date:"14/11/23" },
-{ name:"Introductory program about credit in banks", issuer:"Egyptian Banking Institute", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=41997&downloadown=1", photoUrl:"" },
-{ name:"Business Strategy Development", issuer:"Udemy", link:"https://www.udemy.com/certificate/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a.jpg?v=1696115306000" },
-{ name:"Business Development (B2B Sales Planning)", issuer:"Nile University - NilePreneurs", link:"https://guru.np.eg/members/rashadatef/courses/", photoUrl:"" },
-{ name:"Banking Products and Services", issuer:"Corporate Finance Institute\u00ae (CFI)", link:"http://credentials.corporatefinanceinstitute.com/7b2806d9-5712-40f1-9eb8-df0ab1a4f114", photoUrl:"https://api.accredible.com/v1/frontend/credential_opengraph_seo_image/61485959" },
-{ name:"International Computer Drivers License (ICDL,)", issuer:"Cisco", link:"", photoUrl:"" },
-{ name:"Sales Course", issuer:"Tamkeen Foundation", link:"", photoUrl:"" },
+{ name:"Business Analysis & Process Management", issuer:"Coursera", date:"May 2024", link:"https://coursera.org/share/0994055f994541d67d22134c4d965c3a", photoUrl:"https://s3.amazonaws.com/coursera_assets/meta_images/generated/CERTIFICATE_LANDING_PAGE/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4/CERTIFICATE_LANDING_PAGE~9SRB9UZXVVD4.jpeg" },
+{ name:"Business Development For Startups", issuer:"Udemy", date:"Sep 2023", link:"https://www.udemy.com/certificate/UC-9c65c633-5a23-46d8-a941-8effaccef150/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-9c65c633-5a23-46d8-a941-8effaccef150.jpg?v=1701023803000" },
+{ name:"SME\u2019s & Enterprise Relationship Management", issuer:"Egyptian Banking Institute", date:"Oct 2023", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=43029&downloadown=1", photoUrl:"" },
+{ name:"Introductory program about credit in banks", issuer:"Egyptian Banking Institute", date:"Oct 2023", link:"https://lms.ebi.gov.eg/mod/customcert/view.php?id=41997&downloadown=1", photoUrl:"" },
+{ name:"Business Strategy Development", issuer:"Udemy", date:"Oct 2023", link:"https://www.udemy.com/certificate/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a/", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-c98a7828-71b5-4a22-a4c0-bef5a347a96a.jpg?v=1696115306000" },
+{ name:"Business Development (B2B Sales Planning)", issuer:"Nile University - NilePreneurs", date:"Oct 2022", link:"https://guru.np.eg/members/rashadatef/courses/", photoUrl:"" },
+{ name:"Banking Products and Services", issuer:"Corporate Finance Institute\u00ae (CFI)", date:"Nov 2022", link:"http://credentials.corporatefinanceinstitute.com/7b2806d9-5712-40f1-9eb8-df0ab1a4f114", photoUrl:"https://api.accredible.com/v1/frontend/credential_opengraph_seo_image/61485959" },
+{ name:"International Computer Drivers License (ICDL,)", issuer:"Cisco", date:"Sep 2016", link:"", photoUrl:"" },
+{ name:"Sales Course", issuer:"Tamkeen Foundation", date:"Feb 2017", link:"", photoUrl:"" },
 { name:"The Complete Guide to B2B Partnerships Masterclass", issuer:"Udemy", link:"https://ude.my/UC-e9ef6e36-f30c-44f6-9608-1b431dbfb00e", photoUrl:"https://udemy-certificate.s3.amazonaws.com/image/UC-e9ef6e36-f30c-44f6-9608-1b431dbfb00e.jpg?v=1748913798000" },
 { name:"Fintech : Deep Dive Buy Now Pay Later (BNPL)", issuer:"Udemy", link:"https://ude.my/UC-8928a4fa-62dd-4a7c-a109-8f4d52b95618", photoUrl:"https://media.licdn.com/dms/image/v2/D4D22AQEwR3RBcINttg/feedshare-shrink_800/B4DZRQ_ugzHMAg-/0/1736525671397?e=1798675200&v=beta&t=atJ-rz4hnsixx_fT109pz3XVDA9IaV3gRFLejfE8ep0" }
 ];
@@ -1988,6 +1988,24 @@ if (!S.certsResult1) {
 var spc = S.certs.find(function (x) { return /Strategic Partnerships and Collaborations/i.test(x.name || ""); });
 if (spc && /first attempt/i.test(spc.result || "")) spc.result = "100%";
 S.certsResult1 = true;
+save();
+}
+if (!S.certsSeed4) {
+var liDates = {
+"Business Analysis & Process Management": "May 2024",
+"Business Development For Startups": "Sep 2023",
+"Introductory program about credit in banks": "Oct 2023",
+"Business Strategy Development": "Oct 2023",
+"Business Development (B2B Sales Planning)": "Oct 2022",
+"Banking Products and Services": "Nov 2022",
+"International Computer Drivers License (ICDL,)": "Sep 2016",
+"Sales Course": "Feb 2017"
+};
+S.certs.forEach(function (c) {
+var d = liDates[String(c.name || "").trim()];
+if (d && !String(c.date || "").trim()) c.date = d;
+});
+S.certsSeed4 = true;
 save();
 }
 if (!S.certsPhoto1) {
@@ -2119,6 +2137,9 @@ let h = card("", "",
 '<div style="font-size:13px; color:var(--muted); margin-top:2px">Corporate Sales &amp; Partnerships Manager</div></div>' +
 '</div>');
 h += card("Experience", ar(BIO_JOBS.length), BIO_JOBS.map(bioJobRow).join(""));
+h += card("Education", "",
+'<div class="block"><div style="font-weight:700; font-size:15px; color:var(--ink)">Bachelor\u2019s degree, Business/Commerce, General</div>' +
+'<div style="font-size:13px; color:var(--muted); margin-top:2px">Zagazig University</div></div>');
 h += card("Case studies", bioImgs ? ar(bioImgs.length) : "", bioCarousel());
 return h;
 }
