@@ -4166,10 +4166,6 @@ const last7 = []; for (let i = 6; i >= 0; i--) last7.push(dkey(addDays(new Date(
 const set7 = new Set(last7);
 const st7 = windowStats(last7);
 const wins7 = winsState().filter(w => set7.has(w.date));
-const jobs = S.jobs || [];
-const applied = jobs.filter(j => j.applied);
-const interviews = jobs.filter(j => j.interview);
-const waiting = interviewWaiting();
 const follow = followState ? followState() : [];
 const followDue = follow.filter(f => f.next && f.next <= k);
 const openT = openTasks();
@@ -4198,7 +4194,6 @@ row("Remaining debt", instMoney(T.rem));
 head("This week");
 row("Days logged", st7.logged + " of 7");
 row("Wins", String(wins7.length));
-row("Applications sent", applied.length + " of " + jobs.length + " jobs");
 row("Quran ward", qDays + " of 7 days");
 row("Gym", st7.habits.exercise + " of 7 days");
 row("Diet", st7.habits.diet + " of 7 days");
@@ -4232,8 +4227,6 @@ row("Problems logged", st7.probs + " (solved " + st7.solved + ")");
 row("Days on weaknesses", String(st7.weakDays));
 row("Learning days", String(st7.learn));
 row("Wins", String(wins7.length));
-row("Applications sent", applied.length + " of " + jobs.length + " jobs");
-row("Interviews", String(interviews.length));
 DAILY.forEach(function (key) {
 const h = HABITS.find(function (z) { return z.k === key; });
 row(h.label, st7.habits[key] + " of 7 days");
@@ -4241,18 +4234,6 @@ row(h.label, st7.habits[key] + " of 7 days");
 head("Wins in the last 7 days");
 if (wins7.length) wins7.forEach(function (w) { text(relDay(w.date) + " - " + w.text, 10.5, false, "#101E19"); y += 6; });
 else text("Nothing logged in the last seven days.", 10.5, false, "#6C7F77");
-head("Applications and interviews");
-if (jobs.length) {
-jobs.forEach(function (j) {
-const bits = [];
-bits.push(j.role || j.company || "Job");
-if (j.role && j.company) bits.push(j.company);
-bits.push(j.applied ? "applied" : "not applied yet");
-if (j.interview) bits.push("interview " + fmtShort(j.interview) + (j.replied ? ", a reply came" : ", no reply yet"));
-text("- " + bits.join(" · "), 10.5, false, "#101E19");
-y += 6;
-});
-} else text("No jobs saved yet.", 10.5, false, "#6C7F77");
 head("Follow-ups");
 if (follow.length) {
 follow.forEach(function (f) {
@@ -4264,10 +4245,6 @@ y += 6;
 head("Still outstanding");
 if (openT.length) openT.forEach(function (t) { text("- " + t.text, 10.5, false, "#101E19"); y += 6; });
 else text("No open reminders.", 10.5, false, "#6C7F77");
-if (waiting.length) waiting.forEach(function (j) {
-text("- No reply from " + (j.company || j.role || "a company") + " after the interview " + fmtShort(j.interview), 10.5, false, "#B23A2A");
-y += 6;
-});
 if (followDue.length) followDue.forEach(function (f) {
 text("- Follow up with " + (f.company || "them") + " (due " + fmtShort(f.next) + ")", 10.5, false, "#9A6B12");
 y += 6;
@@ -4275,7 +4252,7 @@ y += 6;
 if (needsDue.length) needsDue.forEach(function (n) {
 text("- To get: " + n.text, 10.5, false, "#33463F"); y += 6;
 });
-if (!openT.length && !waiting.length && !followDue.length && !needsDue.length) {
+if (!openT.length && !followDue.length && !needsDue.length) {
 text("Nothing outstanding.", 10.5, false, "#6C7F77");
 }
 rule();
@@ -4332,7 +4309,7 @@ const monthDays = [];
 for (let d = 1; d <= now.getDate(); d++) monthDays.push(dkey(new Date(now.getFullYear(), now.getMonth(), d)));
 let h = trendCard();
 h += card("Download a PDF report", "On the phone",
-'<p class="hint">A real PDF file built from what is already saved here: today, the last 7 days, wins, applications, interviews, follow-ups and what is still outstanding. It opens offline and nothing is sent anywhere.</p>' +
+'<p class="hint">A real PDF file built from what is already saved here: today, the last 7 days, wins, follow-ups and what is still outstanding. It opens offline and nothing is sent anywhere.</p>' +
 '<div class="chips"><button class="btn" data-act="pdfReport">Download the report</button></div>');
 h += card("Weekly report", "Last 7 days", statBlock(last7));
 h += card("Monthly report", MONTHS[now.getMonth()] + " " + ar(now.getFullYear()), statBlock(monthDays));
