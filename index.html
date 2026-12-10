@@ -437,7 +437,7 @@ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% -
 .home .duo{gap:11px;margin-top:12px}
 .home .duo .card{padding:15px 11px 13px;border-radius:18px;margin:0}
 .home .duoTitle{font-size:14.5px;font-weight:800;color:#12294A}
-.home .duoTitle .de{font-size:12px}
+.home .duoTitle .de{font-size:10px}
 .home .duoNum{font-size:35px;color:#12294A;margin-top:4px;line-height:1.05}
 .home .duoSub{font-size:11px;color:#7C8896;margin-top:2px}
 .home .duoBtns{gap:7px;margin-top:11px;align-items:stretch;flex-wrap:nowrap}
@@ -473,7 +473,8 @@ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% -
 
 body.homeTab #faithBg{padding-top:158px}
 body.homeTab .top h1{font-size:22px;white-space:nowrap}
-.home .duoTitle .de{width:12px;height:12px;stroke:#12294A;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:1px;margin-inline-start:3px}
+.home .duoTitle .de{width:10px;height:10px;stroke:#12294A;fill:#12294A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:1px;margin-inline-start:3px;opacity:.85}
+.home .duoTitle .de.book{fill:none;stroke-width:2.6}
 .home .pinCard .card-h .pinico{width:18px;height:18px;stroke:#1B4FD8;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .home .qpage{font-size:11px;padding:8px 9px;white-space:nowrap;gap:4px}
 .home .qpage b{font-size:12px}
@@ -3117,8 +3118,8 @@ if (!S.quranLog || typeof S.quranLog !== "object") S.quranLog = {};
 return S.quranLog;
 }
 const DICON = {
-beads: '<svg class="de" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.7" r="1.5"/><circle cx="17.5" cy="6.6" r="1.5"/><circle cx="19.5" cy="11.8" r="1.5"/><circle cx="17.9" cy="17.2" r="1.5"/><circle cx="13" cy="19.6" r="1.5"/><circle cx="7.4" cy="18.2" r="1.5"/><circle cx="4.9" cy="13.2" r="1.5"/><circle cx="6.1" cy="7.6" r="1.5"/></svg>',
-book: '<svg class="de" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6c-1.7-1.3-3.8-1.9-6.2-1.9v11.8c2.4 0 4.5.6 6.2 1.9 1.7-1.3 3.8-1.9 6.2-1.9V4.7c-2.4 0-4.5.6-6.2 1.9Z"/><path d="M12 6.6v11.8"/></svg>'
+beads: '<svg class="de" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.6"/><circle cx="18.1" cy="8.6" r="2.6"/><circle cx="18.1" cy="15.4" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="5.9" cy="15.4" r="2.6"/><circle cx="5.9" cy="8.6" r="2.6"/></svg>',
+book: '<svg class="de book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10.2 5.1 8 4.4 5.4 4.4v12.4c2.6 0 4.8.7 6.6 2 1.8-1.3 4-2 6.6-2V4.4c-2.6 0-4.8.7-6.6 2Z"/><path d="M12 6.4v12.4"/></svg>'
 };
 function faithDuo(){
 const q = quranState(), st = istighfarState();
