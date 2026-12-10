@@ -387,6 +387,100 @@ body.printing .wrap, body.printing .tabs, body.printing .toast, body.printing #s
 .duo .chip{min-height:36px; font-size:11.5px; padding:5px 8px}
 .duoFoot{font-size:10px; color:var(--muted); text-align:center; margin-top:7px; line-height:1.3}
 @media (max-width:359px){ .duo{grid-template-columns:1fr} }
+/* ===== Home screen design (applied from his three screenshots, 10 Dec 2026) ===== */
+body.homeTab{
+background:
+ radial-gradient(130% 42% at 50% -8%, #FBF0DC 0%, rgba(251,240,220,0) 64%),
+ radial-gradient(70% 34% at 100% 0%, #FDF4E6 0%, rgba(253,244,230,0) 62%),
+ linear-gradient(180deg,#FCF8F1 0%, #FEFCF8 44%, #FFFFFF 78%);
+background-attachment:fixed;
+}
+body.homeTab .top{padding:22px 0 4px; gap:13px}
+body.homeTab .mark{width:50px;height:50px;border-radius:50%;font-size:21px;background:#12294A;box-shadow:0 0 0 2.5px #FFFFFF, 0 0 0 4px #E2CE9C}
+body.homeTab .top h1{font-size:25px;font-weight:800;color:#12294A;letter-spacing:-.6px}
+body.homeTab .top .sub{font-size:14px;color:#6E7B8C;margin-top:3px;display:flex;align-items:center;gap:7px}
+body.homeTab .top .sub::before{content:"";width:7px;height:7px;border-radius:50%;background:#22C55E;flex:0 0 auto}
+body.homeTab .topcal{width:46px;height:46px;border-radius:15px;background:#FFFFFF;border:1px solid #EFE7DA;box-shadow:0 1px 3px rgba(18,41,74,.07);position:relative}
+body.homeTab .topcal .hicon{stroke:#12294A}
+.calBadge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:999px;background:#E1443B;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff;line-height:1}
+.calBadge.on{display:flex}
+body.homeTab .faithStrip{padding:4px 6px 12px}
+body.homeTab .faithStrip .fmain2{font-size:17px;font-weight:700;color:#12294A;opacity:1;line-height:1.85}
+body.homeTab .faithStrip .fuser2{font-size:13.5px;color:#8B95A5;opacity:1;line-height:1.9;margin-top:3px}
+body.homeTab .tabs{background:#FFFFFF;border-top:1px solid #EFEAE1;box-shadow:0 -1px 0 rgba(18,41,74,.02)}
+body.homeTab .tab{color:#8B95A5}
+body.homeTab .tab.on{color:#1B4FD8}
+body.homeTab .tab.on svg{stroke:#1B4FD8}
+.home{--card:#FFFFFF; --line:#EFEAE1; --line2:#E3DCCF; --bg:#F7F3EC; --accent:#1B4FD8; --accent-soft:#EAF0FB; --muted:#7C8896; --ink:#12294A; --ink2:#33415C; --soft:#F3F5F9; --career:#1B4FD8; --career-soft:#EAF0FB; --due:#B45309; --due-soft:#FDF0DC; --hint:#8B95A5}
+.home .card{background:#FFFFFF;border:1px solid #EFEAE1;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 1px 2px rgba(18,41,74,.05)}
+.home .card-h{margin-bottom:12px}
+.home .card-h h2{font-size:17px;font-weight:800;color:#12294A}
+.home .card-h .count{background:#F6F2EA;border:1px solid #EFE7DA;color:#5A6779;font-weight:700}
+/* hero / tracking */
+.home .card.hero{background:radial-gradient(130% 130% at 0% 0%, #16406F 0%, #0C2A50 56%, #0A2344 100%);border:0;border-radius:20px;padding:18px 16px 16px;color:#fff;box-shadow:0 10px 24px rgba(10,36,68,.20)}
+.home .hero .row-h{gap:16px;align-items:center}
+.home .hero .ring{width:82px;height:82px;background:rgba(255,255,255,.20)}
+.home .hero .ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+background:conic-gradient(from -90deg,#7DE3F4 calc(var(--p)*1%), rgba(255,255,255,.20) 0);
+-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 9px));
+mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 9px))}
+.home .hero .ring::after{display:none}
+.home .hero .ring b{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.home .hero .t1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.home .hero .t2{font-size:14.5px;color:rgba(255,255,255,.82);margin-top:5px}
+.home .hero .dots{gap:7px;margin-top:15px}
+.home .hero .dots i{height:8px;background:rgba(255,255,255,.24)}
+.home .hero .dots i.on{background:#EAF9FD}
+.home .hero .streak{background:rgba(255,255,255,.14);color:#CFE7F5}
+.home .hero.restday{background:#12294A}
+/* istighfar + quran duo */
+.home .duo{gap:11px;margin-top:12px}
+.home .duo .card{padding:15px 11px 13px;border-radius:18px;margin:0}
+.home .duoTitle{font-size:14.5px;font-weight:800;color:#12294A}
+.home .duoTitle .de{font-size:15px}
+.home .duoNum{font-size:35px;color:#12294A;margin-top:4px;line-height:1.05}
+.home .duoSub{font-size:11px;color:#7C8896;margin-top:2px}
+.home .duoBtns{gap:7px;margin-top:11px;align-items:stretch;flex-wrap:nowrap}
+.home .duo .btn{flex:1 1 62%;border-radius:12px;min-height:43px;font-size:13px;font-weight:800;border-color:#1B4FD8;background:#1B4FD8;box-shadow:0 3px 8px rgba(27,79,216,.20);white-space:nowrap}
+.home .duo .btn.teal{border-color:#2C9C8C;background:#2C9C8C;box-shadow:0 3px 8px rgba(44,156,140,.20)}
+.home .duo .chip.plus{flex:0 0 auto;min-height:43px;border:0;background:#EEF2FB;color:#1B4FD8;font-size:13px;font-weight:800;border-radius:12px;padding:0 11px}
+.home .duo .chip.plus.teal{background:#E7F4F1;color:#1F8577}
+.home .duoBtns2{gap:7px;margin-top:8px;flex-wrap:nowrap}
+.home .duoBtns2 .chip{min-height:34px;border:1px solid #E3DCCF;background:#FFFFFF;color:#33415C;font-size:12px;font-weight:700;padding:0 10px}
+.home .duoBtns2 .chip.sel{background:#12294A;border-color:#12294A;color:#fff}
+.home .duoFoot{font-size:10.5px;color:#8B95A5;margin-top:8px}
+.home .duoFoot.ok{color:#1F8577;font-weight:700}
+/* daily quran page */
+.home .qpage{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;padding:8px 10px;border-radius:12px;background:#F1F8F6;border:1px solid #DCEDE8;color:#1F8577;text-decoration:none;font-size:11.5px;font-weight:800}
+.home .qpage b{font-size:13px}
+.home .qpage .qgo{font-size:10.5px;font-weight:700;opacity:.9}
+/* pinned follow-up */
+.home .pinCard .card-h h2{color:#12294A}
+.home .pinCard .card-h .count{background:none;border:0;padding:0;font-size:16px;line-height:1}
+.home .pinCard .row .t{font-size:15.5px;font-weight:800;color:#12294A}
+.home .pinCard .tick{width:26px;height:26px;border-radius:8px;border-color:#CBD5E1;margin-top:2px}
+.home .pinCard .tick.on{background:#1B4FD8;border-color:#1B4FD8}
+.home .pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.home .pchip{font-size:11.5px;font-weight:800;color:#1B4FD8;background:#EAF0FB;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.home .pchip.mute{background:#F1F3F7;color:#5A6779}
+.home .pchip.due{background:#FDF0DC;color:#B45309}
+.home .pinCard .hint{font-size:14px;color:#33415C}
+.home .pinFoot{margin:12px 0 0;padding-top:10px;border-top:1px solid #EFEAE1;font-size:11.5px;color:#8B95A5}
+/* progress */
+.home .progCard .count{background:#FFFFFF;border:1px solid #E3DCCF;border-radius:999px;font-size:12px;font-weight:800;color:#33415C;padding:4px 11px}
+.home .progCard .row{border-top:1px solid #F1EDE5}
+@media (max-width:359px){ .home .duoBtns{flex-wrap:wrap} }
+
+body.homeTab #faithBg{padding-top:158px}
+body.homeTab .top h1{font-size:22px;white-space:nowrap}
+.home .duoTitle .de{width:15px;height:15px;stroke:#12294A;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-2px;margin-inline-start:4px}
+.home .pinCard .card-h .pinico{width:18px;height:18px;stroke:#1B4FD8;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.home .qpage{font-size:11px;padding:8px 9px;white-space:nowrap;gap:4px}
+.home .qpage b{font-size:12px}
+
+.home .duo .card{display:flex;flex-direction:column}
+.home .duoFoot{margin-top:9px}
+.home .qpage .qgo{color:#1F8577}
 </style>
 </head>
 <body>
@@ -412,7 +506,7 @@ setTimeout(function(){var v=document.getElementById("view");if(!v)return;if(!v.i
 <div class="sub" id="todayLine"></div>
 
 </div>
-<button class="topcal" data-act="nav2" data-v="cal" aria-label="Calendar"><svg class="hicon" viewBox="0 0 24 24" style="width:19px;height:19px"><rect x="3.5" y="5.5" width="17" height="15" rx="4"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></button>
+<button class="topcal" data-act="nav2" data-v="cal" aria-label="Calendar"><svg class="hicon" viewBox="0 0 24 24" style="width:20px;height:20px"><rect x="3.5" y="5.5" width="17" height="15" rx="4"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg><span class="calBadge" id="calBadge"></span></button>
 </header>
 <div class="faithStrip" id="headFaith"><div class="fmain2">إن الله معنا، لن يضيعنا</div><div class="fuser2" id="faithUser2"></div></div>
 <main id="view"></main>
@@ -800,7 +894,7 @@ return '<div style="display:flex; align-items:center; gap:9px; padding:9px 0; bo
 '<span style="font-size:13px; font-weight:700; color:' + col + '">' + word + '</span>' +
 '</div>';
 }).join("");
-return card("Progress", "7 days", '<p class="hint" style="margin:0 0 2px">\u0622\u062e\u0631 \u0667 \u0623\u064a\u0627\u0645\u060c \u0645\u0646 \u0627\u0644\u0644\u064a \u0645\u062a\u0633\u062c\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646.</p>' + rows);
+return card("Progress", "7 days", '<p class="hint" style="margin:0 0 2px">\u0622\u062e\u0631 \u0667 \u0623\u064a\u0627\u0645\u060c \u0645\u0646 \u0627\u0644\u0644\u064a \u0645\u062a\u0633\u062c\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646.</p>' + rows, "progCard");
 }
 function dayCard(k) {
 const its = itemsOn(k);
@@ -1225,7 +1319,7 @@ const line = done === 0 ? "Start with one small thing." : done >= total ? "All d
 return '<section class="card hero">' +
 '<div class="row-h">' +
 '<div class="ring" style="--p:' + pct + '"><b>' + ar(done) + '/' + ar(total) + '</b></div>' +
-'<div style="flex:1"><p class="t1">Today’s tracking</p><p class="t2">' + ar(done) + ' of ' + ar(total) + ' done</p></div>' +
+'<div style="flex:1"><p class="t1">Today’s tracking</p><p class="t2">' + ar(done) + ' of ' + ar(total) + ' completed today</p></div>' +
 '</div>' +
 '<div class="dots">' + scheduledKeys(today()).map(k => '<i class="' + (checkOf(today())[k] ? "on" : "") + '"></i>').join("") + '</div>' +
 (st > 1 ? '<span class="streak"><svg class="hicon" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:var(--gold)">' + EICON.flame + '</svg>' + ar(st) + ' day streak</span>' : '') +
@@ -1505,7 +1599,7 @@ const urgent = openTasks().filter(t => t.urgent && !isDue(t));
 const normal = openTasks().filter(t => !t.urgent && !isDue(t));
 const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
-let h = "";
+let h = '<div class="home">';
 h += heroCard(done);
 h += faithDuo();
 const rest = isRestDay(k);
@@ -1598,7 +1692,7 @@ const mini = [];
 if (installPrompt && !isStandalone()) mini.push('<button class="mini" data-act="install">Install the app</button>');
 if (notifState() === "default" && !rest) mini.push('<button class="mini" data-act="askNotif">Turn on notifications</button>');
 if (mini.length) h += '<div class="miniline">' + mini.join('<span class="mdot">\u00b7</span>') + '</div>';
-return h;
+return h + '</div>';
 }
 function courseRow(c) {
 return '<a class="course" href="' + c.url + '" target="_blank" rel="noopener noreferrer">' +
@@ -2616,24 +2710,22 @@ function pinnedFollowCard() {
 const p = followPinned();
 if (p.done) return '<div class="card" style="padding:9px 12px;font-size:12.5px;color:var(--muted)">\u2713 Follow-up done \u00b7 ' + esc(p.company) + '</div>';
 const late = p.next ? daysSince(p.next) : -1;
-const chip = function (text, color, bg) {
-return '<span style="font-size:11px;font-weight:700;color:' + color + ';background:' + bg + ';border-radius:999px;padding:3px 8px">' + text + '</span>';
+const chip = function (text, cls) {
+return '<span class="pchip' + (cls ? " " + cls : "") + '">' + text + '</span>';
 };
-const dueChip = p.next ? (late > 0
-? chip('Follow up ' + relDay(p.next), 'var(--due)', 'var(--due-soft)')
-: chip('Follow up ' + relDay(p.next), 'var(--career)', 'var(--career-soft)')) : '';
-return card("Pinned follow-up", "",
+const dueChip = p.next ? chip('Follow up ' + relDay(p.next), late > 0 ? "due" : "") : '';
+return card("Pinned follow-up", '<svg class="pinico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 3.6h5.6l-.7 5.1 2.9 3.2v1.3H6.9v-1.3l2.9-3.2Z"/><path d="M12 13.2V20"/></svg>',
 '<div class="row" style="border-top:0;padding-top:0">' +
-'<button class="tick" data-act="followDone" data-v="' + p.id + '" aria-label="Done" style="width:24px;height:24px;flex:0 0 auto">\u2713</button>' +
+'<button class="tick" data-act="followDone" data-v="' + p.id + '" aria-label="Done">\u2713</button>' +
 '<div class="grow"><div class="t">' + esc(p.note || p.company) + '</div>' +
-'<div class="chips" style="margin-top:7px">' +
-chip(esc(p.company) + ' \u00b7 Career', 'var(--career)', 'var(--career-soft)') +
-(p.last ? chip('Last contact ' + relDay(p.last), 'var(--muted)', 'var(--soft)') : '') +
+'<div class="pchips">' +
+chip(esc(p.company) + ' \u00b7 Career') +
+(p.last ? chip('Last contact ' + relDay(p.last), "mute") : '') +
 dueChip +
 '</div>' +
-(p.waiting ? '<div class="hint" style="margin-top:8px">Waiting for: ' + esc(p.waiting) + '</div>' : '') +
+(p.waiting ? '<div class="hint" style="margin-top:9px">Waiting for: ' + esc(p.waiting) + '</div>' : '') +
 '</div></div>' +
-'<p style="margin:9px 0 0;font-size:11px;color:var(--hint)">Reminder only \u00b7 No auto-send</p>').replace("<h2>", '<h2 style="color:var(--accent)">');
+'<p class="pinFoot">Reminder only \u00b7 No auto-send</p>', "pinCard");
 }
 function viewFollow() {
 const list = followState();
@@ -2982,35 +3074,53 @@ if (!S.quran || typeof S.quran !== "object") S.quran = { d: today(), pages: 0, d
 if (S.quran.d !== today()) S.quran = { d: today(), pages: 0, done: false, level: "" };
 return S.quran;
 }
+const QURAN_PAGES = 604;
+function quranDaily(){
+if (!S.quranDaily || typeof S.quranDaily !== "object") { S.quranDaily = { start: today() }; save(); }
+if (!S.quranDaily.start) { S.quranDaily.start = today(); save(); }
+let n = diffDays(today(), S.quranDaily.start);
+if (!isFinite(n) || n < 0) n = 0;
+return { page: (n % QURAN_PAGES) + 1, day: n + 1, start: S.quranDaily.start };
+}
+function quranPageLink(){
+const qd = quranDaily();
+return '<a class="qpage" dir="rtl" href="https://quran.com/page/' + qd.page + '" target="_blank" rel="noopener noreferrer">' +
+'<span>\u0635\u0641\u062d\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 <b>' + ar(qd.page) + '</b></span>' +
+'<span class="qgo">\u0627\u0641\u062a\u062d \u2190</span></a>';
+}
 function quranLogQ(){
 if (!S.quranLog || typeof S.quranLog !== "object") S.quranLog = {};
 return S.quranLog;
 }
+const DICON = {
+beads: '<svg class="de" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.7" r="1.5"/><circle cx="17.5" cy="6.6" r="1.5"/><circle cx="19.5" cy="11.8" r="1.5"/><circle cx="17.9" cy="17.2" r="1.5"/><circle cx="13" cy="19.6" r="1.5"/><circle cx="7.4" cy="18.2" r="1.5"/><circle cx="4.9" cy="13.2" r="1.5"/><circle cx="6.1" cy="7.6" r="1.5"/></svg>',
+book: '<svg class="de" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6c-1.7-1.3-3.8-1.9-6.2-1.9v11.8c2.4 0 4.5.6 6.2 1.9 1.7-1.3 3.8-1.9 6.2-1.9V4.7c-2.4 0-4.5.6-6.2 1.9Z"/><path d="M12 6.6v11.8"/></svg>'
+};
 function faithDuo(){
 const q = quranState(), st = istighfarState();
-const cell = function(title, num, sub, btns, extra, foot){
+const cell = function(title, num, sub, btns, extra, foot, footOk){
 return '<div class="card">'+
 '<div class="duoTitle">'+title+'</div>'+
 '<div class="duoNum">'+ar(num)+'</div>'+
 '<div class="duoSub">'+sub+'</div>'+
 '<div class="duoBtns">'+btns+'</div>'+
 (extra || "")+
-(foot ? '<div class="duoFoot">'+foot+'</div>' : "")+
+(foot ? '<div class="duoFoot'+(footOk?" ok":"")+'">'+foot+'</div>' : "")+
 '</div>';
 };
 let h = '<div class="duo">';
-h += cell("استغفار", st.n, "النهاردة",
-'<button class="btn" onclick="istighfarAdd(1)">أستغفر الله</button>'+
-'<button class="chip tiny" onclick="istighfarAdd(10)">+١٠</button>', "",
+h += cell("استغفار" + DICON.beads, st.n, "النهاردة",
+'<button class="btn" onclick="istighfarAdd(1)">+ أستغفر الله</button>'+
+'<button class="chip tiny plus" onclick="istighfarAdd(10)">+١٠</button>', "",
 "بيتصفّر لوحده كل يوم");
-h += cell("ورد قرآني", q.pages, "صفحات النهاردة",
-'<button class="btn" onclick="quranAdd(1)">+ صفحة</button>'+
-'<button class="chip tiny" onclick="quranAdd(5)">+٥</button>',
+h += cell("ورد قرآني" + DICON.book, q.pages, "صفحات النهاردة",
+'<button class="btn teal" onclick="quranAdd(1)">+ صفحة</button>'+
+'<button class="chip tiny plus teal" onclick="quranAdd(5)">+٥</button>',
 '<div class="duoBtns2">'+
 '<button class="chip tiny '+(q.level==="جزء"?"sel":"")+'" onclick="quranLevel(\'جزء\')">جزء</button>'+
 '<button class="chip tiny '+(q.level==="ورد كامل"?"sel":"")+'" onclick="quranLevel(\'ورد كامل\')">ورد كامل</button>'+
-'</div>',
-q.done ? "خلصت ورد النهاردة ✓" : "لسه");
+'</div>' + quranPageLink(),
+q.done ? "خلصت ورد النهاردة \u2713" : "لسه", q.done);
 h += '</div>';
 return h;
 }
@@ -4421,6 +4531,13 @@ const nb = navBar(); if (tabsEl._h !== nb) { tabsEl.innerHTML = nb; tabsEl._h = 
 const n = new Date();
 document.getElementById("todayLine").textContent = fmtDate(today(), true);
 document.getElementById("appName").textContent = "Good day, Rashad";
+document.body.classList.toggle("homeTab", tab === "today");
+const calB = document.getElementById("calBadge");
+if (calB) {
+const nEv = upcomingEvents(0).filter(o => o.n === 0).length;
+calB.textContent = ar(nEv);
+calB.classList.toggle("on", nEv > 0);
+}
 document.getElementById("mark").textContent = (APP_NAME.trim().charAt(0) || "R");
 document.title = APP_NAME;
 const fu = document.getElementById("faithUser");
