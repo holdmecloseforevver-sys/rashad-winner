@@ -246,6 +246,15 @@ input,textarea,select{box-sizing:border-box; max-width:100%}
 .mico svg{width:20px; height:20px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 .mico-art{background:none}
 .mico-art img{width:38px; height:38px; display:block}
+.wk-voice{display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap}
+.micbtn{display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:12px; border:1px solid var(--line2); background:var(--bg2); color:var(--ink); font:inherit; font-size:14px; font-weight:700; cursor:pointer}
+.micbtn svg{width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.micbtn.rec{background:#E5484D; border-color:#E5484D; color:#fff; animation:micpulse 1.3s ease-out infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.42)}70%{box-shadow:0 0 0 12px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.mictime{font-variant-numeric:tabular-nums; font-size:12px; font-weight:600; opacity:.92}
+.miclang{display:inline-flex; gap:6px}
+.mic-live{margin-top:8px; font-size:13.5px; font-style:italic; color:var(--hint)}
+.mic-hint{margin-top:8px; font-size:12.5px; font-weight:600; color:var(--warn)}
 @media (max-width:400px){ .tab{padding-left:0; padding-right:0} .tab svg{width:20px; height:20px} .tab span{font-size:9.8px} }
 @media (max-width:345px){ .tab svg{width:19px; height:19px} }
 .card-h h2{font-size:17px; font-weight:800}
@@ -2586,6 +2595,95 @@ const seg = '<div class="seg">' +
 '</div>';
 return seg + (workTab === "plan" ? planView() : workTab === "jobs" ? viewJobs() : workRequestView());
 }
+let micRec = null, micOn = false, micLang = "ar-EG", micBase = "", micTimer = null, micT0 = 0;
+function micCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function micFmt(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+function micNote(msg) {
+const p = document.getElementById("micHint");
+if (!p) return;
+p.textContent = msg || "";
+p.hidden = !msg;
+}
+function micSetUI(on) {
+const b = document.getElementById("micBtn");
+if (!b) return;
+b.classList.toggle("rec", !!on);
+b.setAttribute("aria-pressed", on ? "true" : "false");
+const l = document.getElementById("micLbl");
+if (l) l.textContent = on ? "إيقاف" : "سجّل";
+const t = document.getElementById("micTime");
+if (t && !on) t.textContent = "";
+const live = document.getElementById("micLive");
+if (live && !on) { live.textContent = ""; live.hidden = true; }
+}
+function micFinish() {
+micOn = false;
+micRec = null;
+if (micTimer) { clearInterval(micTimer); micTimer = null; }
+micSetUI(false);
+}
+function micTick() {
+const ta = document.querySelector('textarea[data-draft="work"]');
+if (micOn && !ta) { micStop(); return; }
+if (!micOn) return;
+micSetUI(true);
+const t = document.getElementById("micTime");
+if (t) t.textContent = micFmt(Date.now() - micT0);
+}
+function micStart() {
+const Ctor = micCtor();
+const ta = document.querySelector('textarea[data-draft="work"]');
+if (!Ctor) { micNote("التسجيل الصوتي مش مدعوم على المتصفح ده. اكتب عادي."); return; }
+if (!ta) return;
+micNote("");
+const cur = ta.value || "";
+micBase = cur && !/\s$/.test(cur) ? cur + " " : cur;
+let rec;
+try { rec = new Ctor(); } catch (e) { micNote("مقدرتش أبدأ التسجيل على المتصفح ده."); return; }
+rec.lang = micLang;
+rec.continuous = true;
+rec.interimResults = true;
+rec.maxAlternatives = 1;
+rec.onresult = function (ev) {
+let interim = "";
+for (let i = ev.resultIndex; i < ev.results.length; i++) {
+const r = ev.results[i];
+const txt = r[0] ? r[0].transcript : "";
+if (r.isFinal) { const clean = String(txt).trim(); if (clean) micBase += clean + " "; }
+else interim += txt;
+}
+const live = document.getElementById("micLive");
+if (live) { live.textContent = interim || ""; live.hidden = !interim; }
+const box = document.querySelector('textarea[data-draft="work"]');
+if (box) {
+box.value = micBase + interim;
+box.dispatchEvent(new Event("input", { bubbles: true }));
+}
+};
+rec.onerror = function (ev) {
+const e = ev && ev.error ? ev.error : "";
+if (e === "not-allowed" || e === "service-not-allowed") micNote("المتصفح مش سامح بالميكروفون. اسمح له من إعدادات المتصفح وجرب تاني.");
+else if (e === "audio-capture") micNote("مش لاقي ميكروفون شغال.");
+else if (e === "no-speech") micNote("مسمعتش صوت. قرّب من الميك وجرب تاني.");
+else if (e === "network") micNote("التحويل الصوتي محتاج إنترنت. جرب تاني.");
+else if (e !== "aborted") micNote("التسجيل وقف. جرب تاني.");
+if (e !== "no-speech") micFinish();
+};
+rec.onend = function () {
+if (micOn) { try { rec.start(); return; } catch (e) { } }
+micFinish();
+};
+try { rec.start(); } catch (e) { micNote("مقدرتش أبدأ التسجيل. جرب تاني."); return; }
+micRec = rec; micOn = true; micT0 = Date.now();
+micSetUI(true);
+if (micTimer) clearInterval(micTimer);
+micTimer = setInterval(micTick, 500);
+}
+function micStop() {
+micOn = false;
+if (micRec) { try { micRec.stop(); } catch (e) { } }
+micFinish();
+}
 function workRequestView() {
 const items = workItems();
 let h = card("Say what you want", "",
@@ -2594,6 +2692,16 @@ let h = card("Say what you want", "",
 '<button class="chip tiny ' + (workKindSel === k.id ? "on" : "") + '" data-act="workKind" data-v="' + k.id + '">' + k.title + '</button>').join("") + '</div>' +
 '<div class="field" style="margin-top:12px"><label>What you need, and the story</label>' +
 '<textarea data-draft="work" placeholder="I have a meeting tomorrow at 10 with the buyer from Carrefour. Tell him I will be there.">' + esc(drafts["work"] || "") + '</textarea></div>' +
+'<div class="wk-voice">' +
+'<button class="micbtn" id="micBtn" data-act="micToggle" aria-label="Record">' +
+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3Z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3"/><path d="M9 20h6"/></svg>' +
+'<span id="micLbl">سجّل</span><span class="mictime" id="micTime"></span></button>' +
+'<div class="miclang">' +
+'<button class="chip tiny ' + (micLang === "ar-EG" ? "on" : "") + '" data-act="micLang" data-v="ar-EG">عربي</button>' +
+'<button class="chip tiny ' + (micLang === "en-US" ? "on" : "") + '" data-act="micLang" data-v="en-US">EN</button>' +
+'</div></div>' +
+'<p class="mic-live" id="micLive" hidden></p>' +
+'<p class="mic-hint" id="micHint" hidden></p>' +
 '<div class="wr-shot" style="margin-top:12px">' + (workShot
 ? '<img src="' + workShot + '" alt="The screenshot">' +
 '<div class="chips"><button class="chip tiny" data-act="workViewShotCur">Look at it</button>' +
@@ -4698,6 +4806,13 @@ const el = ev.target.closest("[data-act]");
 if (!el) return;
 const act = el.dataset.act, v = el.dataset.v;
 switch (act) {
+    case "micToggle": { if (micOn) micStop(); else micStart(); return; }
+    case "micLang": {
+micLang = v;
+document.querySelectorAll('[data-act="micLang"]').forEach(function (x) { x.classList.toggle("on", x.dataset.v === micLang); });
+if (micOn) { micStop(); setTimeout(micStart, 350); }
+return;
+}
     case "remindDone": {
 const t = findTask(v);
 if (t) { t.done = true; S.remDone = S.remDone || {}; const kk = today(); S.remDone[kk] = (S.remDone[kk] || 0) + 1; save(); render(); toast("Done"); }
@@ -4836,7 +4951,7 @@ case "docSave": docOpen(v, true); return;
 case "docReplace": { docPending = v; const inp = document.getElementById("docFile"); if (inp) { inp.value = ""; inp.click(); } return; }
 case "docRemove": docRemove(v); return;
 case "workKind": { workKindSel = v; render(); return; }
-case "workSend": workSend(drafts["work"], workKindSel, workShot, true); return;
+case "workSend": if (micOn) micStop(); workSend(drafts["work"], workKindSel, workShot, true); return;
 case "workPick": { const f = document.getElementById("workFile"); if (f) { f.value = ""; f.click(); } return; }
 case "workShare": workShare(); return;
 case "workViewShotCur": if (workShot) showImage(workShot, "The screenshot"); return;
