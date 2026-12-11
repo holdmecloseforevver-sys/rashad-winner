@@ -611,6 +611,66 @@ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% -
 .caldesc .caladd{cursor:pointer}
 
 </style>
+
+<style>
+.chw{direction:rtl; text-align:right}
+.chTop{background:#12294A; border-color:#12294A; color:#fff}
+.chEyebrow{font-size:11.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#E2CE9C}
+.chTitle{font-family:var(--font-heading); font-size:26px; font-weight:800; margin:3px 0 7px; color:#fff; letter-spacing:-.4px}
+.chSub{font-size:13.5px; line-height:1.65; color:#C9D4E4; margin:0}
+.chBar{height:9px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; margin:14px 0 8px}
+.chBar i{display:block; height:100%; width:0; border-radius:99px; background:#E2CE9C; transition:width .35s ease}
+.chPct{display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:#C9D4E4; font-weight:700}
+.chPct b{color:#fff; font-size:16px; font-weight:800}
+.chHome .chBar{background:#EFEAE1}
+.chHome .chBar i{background:#12294A}
+.chStage{margin:20px 0 4px}
+.chStageH{display:block; margin:0 2px 7px}
+.chMetric{background:#FFFDFA; border:1px solid #EFEAE1; border-radius:14px; padding:10px 12px; margin:8px 0}
+.chMetricH{display:flex; direction:rtl; justify-content:space-between; align-items:baseline; gap:8px}
+.chMetricH b{font-size:13.5px; font-weight:800; color:#12294A}
+.chRange{font-size:12px; font-weight:800; color:#12294A; background:#FBF8F3; border:1px solid #E3DCCF; border-radius:999px; padding:2px 9px; white-space:nowrap}
+.chMetricM{font-size:12.5px; color:#33415C; line-height:1.6; margin-top:4px}
+.chMetricS{font-size:11.5px; color:#8B95A5; margin-top:3px}
+.chStageH h3{font-size:16.5px; font-weight:800; color:#12294A; margin:0; line-height:1.35}
+.chNum{font-size:11px; font-weight:800; color:#8B95A5; letter-spacing:.06em; margin-inline-start:3px}
+.chLead{font-size:13px; line-height:1.65; color:#7C8896; margin:0 2px 9px}
+.chSubH{font-size:13px; font-weight:800; color:#12294A; margin:16px 2px 4px}
+.chStep{display:flex; direction:rtl; gap:11px; width:100%; text-align:right; align-items:flex-start; background:#FFFFFF;
+border:1px solid #EFEAE1; border-radius:14px; padding:12px 13px; margin:8px 0; font:inherit; color:#12294A; cursor:pointer;
+box-shadow:0 1px 2px rgba(18,41,74,.04)}
+.chStep:active{transform:scale(.995)}
+.chBox{width:22px; height:22px; flex:0 0 auto; border-radius:7px; border:2px solid #DCD3C4; background:#FFFDFA;
+margin-top:1px; display:grid; place-items:center; color:#fff; font-size:13px; font-weight:900; line-height:1}
+.chStep.on .chBox{background:#1E7B34; border-color:#1E7B34}
+.chStep.on .chBox::after{content:"\2713"}
+.chBody{display:block; flex:1; min-width:0}
+.chBody b{display:block; font-size:14.5px; font-weight:800; line-height:1.5}
+.chBody span{display:block; font-size:13px; line-height:1.65; color:#33415C; margin-top:3px}
+.chStep.on .chBody b{color:#7C8896; text-decoration:line-through}
+.chStep.on .chBody span{color:#8B95A5}
+.chWeek{background:#FFFDFA; border:1px solid #EFEAE1; border-radius:16px; padding:12px 12px 4px; margin:12px 0}
+.chWeekH h4{font-size:14.5px; font-weight:800; color:#12294A; margin:0 0 5px}
+.chGoal{font-size:12.5px; line-height:1.65; color:#33415C; margin:0 0 8px}
+.chDeliver{font-size:12px; line-height:1.65; color:#6C7F77; background:#F7F9F6; border-radius:11px; padding:9px 11px; margin:6px 0 10px}
+.chList{margin:6px 2px 0; padding-inline-start:18px; font-size:13.5px; line-height:1.75; color:#33415C}
+.chList li{margin:6px 0}
+.chQuote{font-size:13px; line-height:1.75; color:#33415C; background:#FBF8F3; border-right:3px solid #E2CE9C; border-radius:12px; padding:11px 13px; margin:10px 0 0}
+.chTable{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:9px}
+.chTable th{text-align:right; font-weight:800; color:#12294A; background:#FBF8F3; padding:8px; border:1px solid #EFEAE1}
+.chTable td{padding:8px; border:1px solid #EFEAE1; color:#33415C; vertical-align:top; line-height:1.6}
+.chNumList{margin-top:4px}
+.chNumItem{display:flex; gap:10px; align-items:flex-start; background:#FFFFFF; border:1px solid #EFEAE1; border-radius:14px; padding:11px 13px; margin:8px 0; font-size:13.5px; line-height:1.7; color:#33415C}
+.chNo{flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:#12294A; color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center}
+.chFields{display:grid; direction:rtl; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.chTable{direction:rtl}
+.chMsg{direction:rtl}
+.chField{display:block; font-size:11.5px; font-weight:700; color:#7C8896}
+.chField input{margin-top:4px; background:#FBF8F3; border:1px solid #E7E0D4; border-radius:12px; width:100%; font:inherit; font-size:14px; padding:10px 12px; color:#12294A}
+.chMsg{background:#FBF8F3; border:1px dashed #E3DCCF; border-radius:13px; padding:11px 13px; font-size:13px; line-height:1.8; color:#33415C; margin-top:8px}
+.chSrc{font-size:11.5px; line-height:1.7; color:#8B95A5; margin:10px 2px 0}
+@media (max-width:400px){ .chFields{grid-template-columns:1fr} }
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -904,7 +964,7 @@ function stepFor(w) {
 for (const r of WEAK_STEPS) if (r.re.test(w.name)) return r.step;
 return "Ten minutes on this, then write what happened";
 }
-const PLACE_TABS = ["inst","wish","today","cal","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","more"];
+const PLACE_TABS = ["inst","wish","today","cal","follow","courses","problems","weak","wins","needs","add","work","jobs","reports","chat","challenge","more"];
 function navKind() {
 try {
 const e = performance.getEntriesByType("navigation")[0];
@@ -1777,6 +1837,72 @@ return card("Weekly review", "",
 (stuck.slice(0, 4).map(function (f) { return '<div class="hint">' + esc(f.company) + ' \u00b7 ' + ar(daysSince(f.last)) + ' \u062f\u0627\u064a\u0631\u064a\u0646</div>'; }).join("")) +
 '<div class="chips" style="margin-top:8px"><button class="chip tiny" data-act="weekDone">I looked at it</button></div>');
 }
+const CH_HTML = "\n<section class=\"card chTop\">\n<div class=\"chEyebrow\">Next Job Challenge</div>\n<h2 class=\"chTitle\">steps to pass</h2>\n<p class=\"chSub\">الدروس اللي طلعت من التجربة، وخطة الـ٩٠ يوم، في مسار واحد. علّم على اللي خلصته، والتقدم بيتحفظ على التليفون.</p>\n<div class=\"chBar\"><i id=\"chBar\"></i></div>\n<div class=\"chPct\"><b id=\"chPct\">0%</b><span id=\"chCount\">0 من 0</span></div>\n</section>\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">المرحلة ٠</span> الدروس اللي بتفصل</h3></div>\n<p class=\"chLead\">كل واحدة فيهم جت من موقف حصل. علّم عليها كإنها خطوة، مش نصيحة.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"l1\" data-ch=\"l1\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>الوعود الشفوية ما بتتحسبش</b><span>قبل التوقيع اطلب مكتوب: الـtitle، المرتب، الـprobation، الفريق، الأدوات، والـtarget. واسأل الـtarget متحسب على أنهي أرقام. وأي وعد شفوي ابعته إيميل تأكيد بعد الكلام على طول.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"l2\" data-ch=\"l2\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>الـfeedback الشفوي مش حماية</b><span>recap بسطرين بعد كل اجتماع مهم، وتقييم مكتوب كل شهر، واجتماع تقييم رسمي قبل نهاية الـprobation بـ٣ أسابيع.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"l3\" data-ch=\"l3\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اعرف مين صاحب القرار الحقيقي</b><span>في أول أسبوع اقعد مع مديرك، واللي فوقه، والـHR. واسأل على طول: «مين بيقيّم الـprobation؟» ومتعتمدش على شخص واحد.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"l4\" data-ch=\"l4\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>ما تغطيش الفجوة بمجهودك لوحدك</b><span>سجّل أسبوعيًا إيه اللي ناقص وكلّفك كام، وابعته مكتوب مع اقتراح حل: «محتاج X عشان أحقق Y». الجهد الزايد بعد التوثيق مش بداله.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"l5\" data-ch=\"l5\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اتأكد من أرقام البداية</b><span>في أول أسبوعين تحقق من الـheadcount أو القاعدة اللي الـtarget مبني عليها، وابعت الأرقام الحقيقية مكتوبة، واتفق على إزاي الـtarget بيتعدّل.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"l6\" data-ch=\"l6\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>جهّز جملتك قبل ما تتسأل</b><span>جملة محايدة وصادقة جاهزة زي «القرار ده كان على مستوى الإدارة»، بدل «ما أعرفش».</span></span></button>\n<div class=\"chSubH\">وفي البحث نفسه</div>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"s1\" data-ch=\"s1\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>ارفض اللي مش مقتنع بيه بسطر في ٢٤ ساعة</b></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"s2\" data-ch=\"s2\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>سبب واحد صادق لأي تغيير موعد</b></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"s3\" data-ch=\"s3\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>سؤالين قبل أي قبول</b><span>الشركة بتعمل إيه؟ والدور بيديك إيه جديد؟</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"s4\" data-ch=\"s4\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>متقبلش أول عرض لمجرد الضغط المالي</b></span></button>\n</section>\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">01</span> الفكرة في 5 سطور</h3></div>\n<ul class=\"chList\">\n<li>أول 90 يوم مش بتتحاسب على عدد العقود اللي وقّعتها. بتتحاسب على عدد التجار اللي <b>بيشتغلوا فعلاً</b> وبيعملوا GMV. العقد من غير transaction مش رقم.</li>\n<li>الشهر الأول تأسيس: انت لسه مش عارف الـ pricing الحقيقي، ولا سرعة الـ onboarding، ولا مين بيعطّل. الشهر التاني توسع. الشهر التالت تثبيت وأرقام تعرضها.</li>\n<li>الـ pipeline بتاعك هو هيكل الخطة: sprint كل شهر (~99 براند)، والأولوية للبراندات اللي عندها contact جاهز وفرع واحد أو اتنين، عشان قرارها بياخد وقت أقل.</li>\n<li>الـ partnerships ماشية بالتوازي من الأسبوع التاني، مش بعد ما تخلص التجار. كل aggregator بتفتحه بيجيبلك تجار من غير زيارة.</li>\n<li>فيه 3 حاجات بس بتحدد لو هتكمل بعد 6 شهور. مكتوبين في القسم 7 بصراحة، من غير تجميل.</li>\n</ul>\n</section>\n\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">02</span> الأرقام اللي بتحكم على الـ 90 يوم</h3></div>\n<table class=\"chTable\"><thead><tr><th style=\"width:34%\">الرقم</th><th>معناه</th></tr></thead><tbody>\n<tr><td>60–70</td><td>تاجر متوقع (sign) خلال 90 يوم، منهم 45–50 active</td></tr>\n<tr><td>70%</td><td>activation: أول transaction خلال 14 يوم من التوقيع</td></tr>\n<tr><td>2</td><td>partnerships live (pilot على الأقل) قبل نهاية الشهر التالت</td></tr>\n<tr><td>GMV</td><td>بيتحسب من متوسط ticket الشركة، مش رقم من دماغي</td></tr>\n</tbody></table>\n<div class=\"chQuote\">الأرقام دي لو انت لوحدك في الميدان. لو معاك 2–3 hunters، الـ signed يتضاعف والزيارات تتوزع. ولو الشركة حطت target مكتوب، رقمها هو اللي يمشي، والخطة تتظبط عليه في أول أسبوع. متوعدش برقم مش بتاعك.</div>\n</section>\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">03</span> الشهر الأول — أسبوع بأسبوع</h3></div>\n<div class=\"chWeek\"><div class=\"chWeekH\"><h4>أسبوع 1 — الورق والأرض</h4></div>\n<p class=\"chGoal\"><b>الهدف:</b> تخرج من الأسبوع وانت عارف بتتحاسب على إيه، ومين بيعطّل الشغل جوه الشركة، وعندك لستة أول 60 تاجر.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w1a\" data-ch=\"w1a\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اقعد مع مديرك وقفل 5 حاجات مكتوبة</b><span>التارجت، طريقة الـ commission، صلاحياتك في الـ pricing، شكل التقرير الأسبوعي، واسم المسؤول عن الـ onboarding في risk/ops/compliance. (الأسئلة جاهزة في القسم 8.)</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w1b\" data-ch=\"w1b\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>Audit للـ base الحالي</b><span>كام تاجر active، كام dormant، أعلى 20 في GMV، وأنهي categories فيها فراغ.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w1c\" data-ch=\"w1c\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>امشي الـ onboarding خطوة خطوة</b><span>وامسك الوقت الحقيقي لكل خطوة، مش اللي مكتوب في الـ process. الرقم ده هو اللي هيحدد كل حاجة بعد كده.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w1d\" data-ch=\"w1d\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اختار 60 براند من الـ pipeline لأول شهر</b><span>اللي عندهم contact جاهز، واللي مش محتاجين موافقة مقر.</span></span></button>\n<p class=\"chDeliver\"><b>التسليم:</b> ملف واحد فيه 60 تاجر + خريطة الـ onboarding بالأيام + التارجت المكتوب + فراغات الـ categories.</p></div>\n<div class=\"chWeek\"><div class=\"chWeekH\"><h4>أسبوع 2 — أول ميدان</h4></div>\n<p class=\"chGoal\"><b>الهدف:</b> أول عقود، وأول اعتراضات حقيقية بدل الاعتراضات اللي متوقعها.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w2a\" data-ch=\"w2a\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>20–25 زيارة، 10 اجتماعات أولى، 3–5 توقيعات</b></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w2b\" data-ch=\"w2b\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اختبر الـ pitch على category واحدة أو اتنين بس</b><span>وسجل الاعتراضات بنفس كلام التاجر.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w2c\" data-ch=\"w2c\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>ابدأ كلام الـ partnerships مع 3 aggregators من اللي تعرفهم</b><span>Paymob، Geidea، Kashier، Paytabs، Basata.</span></span></button>\n<p class=\"chDeliver\"><b>التسليم:</b> أول 5 عقود + log بالاعتراضات + نسخة معدّلة من الـ pitch.</p></div>\n<div class=\"chWeek\"><div class=\"chWeekH\"><h4>أسبوع 3 — التشغيل</h4></div>\n<p class=\"chGoal\"><b>الهدف:</b> اللي وقّع يشتغل. ده الأسبوع اللي بيسقط فيه أغلب الناس.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w3a\" data-ch=\"w3a\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>امشي ورا كل عقد لحد أول transaction</b><span>كلم risk/ops كل يوم لحد ما يخلص. التاجر اللي بيقعد أسبوعين مستني مش هيرجع يوصّي بيك.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w3b\" data-ch=\"w3b\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>20–25 زيارة و5–7 توقيعات كمان</b></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w3c\" data-ch=\"w3c\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>جهّز proposal لحملة activation مشتركة (co-funded)</b><span>أول transaction بمكافأة، أو عمولة مخفضة أول شهر.</span></span></button>\n<p class=\"chDeliver\"><b>التسليم:</b> 8–10 تاجر live وعملوا transaction + proposal الحملة.</p></div>\n<div class=\"chWeek\"><div class=\"chWeekH\"><h4>أسبوع 4 — الإقفال والمراجعة</h4></div>\n<p class=\"chGoal\"><b>الهدف:</b> تقفل الشهر على رقم، وتخرج بقرار مش بإحساس.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w4a\" data-ch=\"w4a\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اقفل على 15 توقيع و10 active</b></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w4b\" data-ch=\"w4b\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>مراجعة مع مديرك</b><span>conversion لكل category، أنهي category فيها الفرصة أكبر، وأنهي واحدة بتضيع وقت.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"w4c\" data-ch=\"w4c\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>خطط شهر 2 بالداتا</b><span>مين هتشيله، ومين هتزود عليه، وأنهي 3 categories هتكون أولوية.</span></span></button>\n<p class=\"chDeliver\"><b>التسليم:</b> تقرير الشهر الأول (أرقام + قرارات) + خطة شهر 2.</p></div>\n</section>\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">04</span> الشهر التاني — التوسع</h3></div>\n<p class=\"chGoal\"><b>النتيجة اللي بتدور عليها:</b> 25 توقيع جديد (التراكمي 40)، activation 70%، أول chain متعددة الفروع في التفاوض، وأول partnership في pilot.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m2a\" data-ch=\"m2a\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>Sprint تاني كامل من الـ pipeline (99 براند)</b><span>مع تركيز على الـ categories اللي أثبتت conversion في الشهر الأول، مش على اللي بتحبها.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m2b\" data-ch=\"m2b\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>ابدأ recovery للـ dormant</b><span>10–15% منهم يرجعوا يعملوا transaction. التاجر القديم أرخص من الجديد.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m2c\" data-ch=\"m2c\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اقفل الـ pilot مع aggregator</b><span>تجار من شبكته، عمولة متفق عليها، ومدة تجربة واضحة.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m2d\" data-ch=\"m2d\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>جهّز playbook</b><span>pitch لكل category، ردود الاعتراضات، وchecklist للـ onboarding — عشان لو الفريق كبر أو انت سبت الشغل لحد يوم، الشغل ميقفش.</span></span></button>\n<div class=\"chQuote\">الأرقام: 90–100 زيارة، 40 اجتماع أول، 25 توقيع. لو الأرقام دي مش جاية، المشكلة في الـ pitch أو في الـ pricing مش في مجهودك — وده اللي تراجعه مع مديرك.</div>\n</section>\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">05</span> الشهر التالت — التثبيت</h3></div>\n<p class=\"chGoal\"><b>النتيجة اللي بتدور عليها:</b> 30 توقيع (التراكمي 70)، 45–50 active، 2 partnerships live، وGMV run-rate تعرضه بثقة.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m3a\" data-ch=\"m3a\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>Sprint تالت</b><span>والأولوية للبراندات الكبيرة اللي بدأت كلام معاها من الشهر الأول (الـ chains بتاخد 6–10 أسابيع، عشان كده بدأت بدري).</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m3b\" data-ch=\"m3b\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>اقفل 1–2 chain deals</b><span>دول اللي بيغيّروا الرقم، ومش بيجوا في شهر واحد.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m3c\" data-ch=\"m3c\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>مراجعة الـ 90 يوم</b><span>كل رقم جنبه الرقم اللي وعدت بيه، والفرق وسببه. ده اللي بيبني الثقة، مش الأرقام الحلوة لوحدها.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"m3d\" data-ch=\"m3d\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>خطة Q2 بأرقام حقيقية</b><span>من الـ conversion بتاعك، مش توقعات، وتوصية بالفريق اللي محتاجه.</span></span></button>\n<p class=\"chDeliver\"><b>التسليم:</b> مراجعة 90 يوم + خطة Q2 + توصية بالفريق.</p>\n</section>\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">06</span> المقاييس اللي بتتحاسب عليها</h3></div>\n<div class=\"chMetric\"><div class=\"chMetricH\"><b>زيارات / أسبوع</b><span class=\"chRange\">20–25</span></div><div class=\"chMetricM\">زيارات ميدانية مسجلة باسم التاجر</div><div class=\"chMetricS\">الرقم من: CRM أو visit log</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>اجتماعات أولى / شهر</b><span class=\"chRange\">30–45</span></div><div class=\"chMetricM\">أول meeting مع صاحب القرار</div><div class=\"chMetricS\">الرقم من: CRM</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>توقيعات / شهر</b><span class=\"chRange\">15 ثم 25 ثم 30</span></div><div class=\"chMetricM\">عقود موقعة</div><div class=\"chMetricS\">الرقم من: العقود</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Activation</b><span class=\"chRange\">60–70%</span></div><div class=\"chMetricM\">أول transaction خلال 14 يوم من التوقيع</div><div class=\"chMetricS\">الرقم من: داشبورد الشركة</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Active rate</b><span class=\"chRange\">65–75%</span></div><div class=\"chMetricM\">تاجر بيعمل transaction كل شهر</div><div class=\"chMetricS\">الرقم من: داشبورد الشركة</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Sign → live</b><span class=\"chRange\">7 أيام عمل أو أقل</span></div><div class=\"chMetricM\">من التوقيع لأول transaction</div><div class=\"chMetricS\">الرقم من: تتبعك انت</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Conversion</b><span class=\"chRange\">20–30%</span></div><div class=\"chMetricM\">من lead لتوقيع</div><div class=\"chMetricS\">الرقم من: الـ tracker بتاعك</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>GMV لكل تاجر</b><span class=\"chRange\">من داتا الشركة</span></div><div class=\"chMetricM\">متوسط شهري لكل تاجر active</div><div class=\"chMetricS\">الرقم من: finance / dashboard</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Dormant بعد 60 يوم</b><span class=\"chRange\">أقل من 10–15%</span></div><div class=\"chMetricM\">تاجر وقف بعد ما كان شغال</div><div class=\"chMetricS\">الرقم من: داشبورد الشركة</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Chain deals</b><span class=\"chRange\">1–2 في 90 يوم</span></div><div class=\"chMetricM\">براند متعدد الفروع موقّع</div><div class=\"chMetricS\">الرقم من: العقود</div></div><div class=\"chMetric\"><div class=\"chMetricH\"><b>Partnerships</b><span class=\"chRange\">2</span></div><div class=\"chMetricM\">integration أو pilot شغال فعلاً</div><div class=\"chMetricS\">الرقم من: انت</div></div>\n</section>\n\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">07</span> التلات حاجات اللي بتحدد لو هتكمل بعد 6 شهور</h3></div>\n<div class=\"chNumList\">\n<div class=\"chNumItem\"><span class=\"chNo\">1</span><div><b>التاجر اللي بيعمل transaction.</b> مفيش شركة بتسيب حد بيجيب تجار شغالين، ومفيش شركة بتسيب حد بيجيب عقود على الورق. الورق بيتنسى، الـ GMV بيفضل.</div></div>\n<div class=\"chNumItem\"><span class=\"chNo\">2</span><div><b>سرعة الـ onboarding جوه الشركة.</b> لو التاجر بيقعد 3 أسابيع مستني approval، شغلك الميداني بيموت وانت مش غلطان. عشان كده ملكش رفاهية تسيبها: مسؤول واحد بالاسم من risk/ops، تقرير SLA أسبوعي، وتصعيد مكتوب أول ما يتأخر. اللي بيقول «مش شغلي» بيتحاسب في الآخر.</div></div>\n<div class=\"chNumItem\"><span class=\"chNo\">3</span><div><b>مفيش مفاجآت مع مديرك.</b> تارجت مكتوب آخر الأسبوع التاني، ومراجعة أرقام كل شهر، وأي شهر وحش تقوله انت الأول، مش هو اللي يكتشفه من الـ dashboard.</div></div>\n</div>\n</section>\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">08</span> اللي محتاجه من مديرك والشركة في أول أسبوع</h3></div>\n<p class=\"chLead\">اسأل عليهم في أول اجتماع. لو مردش شفهي، ابعتهم مكتوب — اللي مش مكتوب مش موجود.</p>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q1\" data-ch=\"q1\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>التارجت المكتوب</b><span>كام تاجر، كام GMV، وإيه اللي بتتحاسب عليه بالظبط.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q2\" data-ch=\"q2\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>طريقة الـ commission</b><span>على التوقيع ولا على الـ GMV ولا الاتنين.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q3\" data-ch=\"q3\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>Pricing matrix وصلاحياتك</b><span>أقصى discount تقدر تديه لوحدك، ومين بيوقّع العقد.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q4\" data-ch=\"q4\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>داتا الـ base الحالي</b><span>active، dormant، GMV آخر 3 شهور، والـ categories.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q5\" data-ch=\"q5\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>الـ onboarding</b><span>الـ SLA المتفق عليه، أسماء مسؤولين risk/ops/compliance، وطريق التصعيد.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q6\" data-ch=\"q6\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>CRM وداشبورد</b><span>وشكل التقرير الأسبوعي اللي عايزه منك.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q7\" data-ch=\"q7\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>الفريق</b><span>كام hunter / account manager معاك، وصلاحية تعيين أو استبدال.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q8\" data-ch=\"q8\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>Budget</b><span>حملات co-funded، incentives للتجار، بنزين ومواصلات، materials، events.</span></span></button>\n<button class=\"chStep\" data-act=\"chToggle\" data-v=\"q9\" data-ch=\"q9\"><span class=\"chBox\" aria-hidden=\"true\"></span><span class=\"chBody\"><b>الـ integration</b><span>POS/checkout، ومين متكامل، والـ API docs جاهزة ولا لأ.</span></span></button>\n\n<div class=\"chSubH\">رسالة جاهزة على النسخ — أول رسالة لمديرك</div>\n<div class=\"chMsg\">مساء الخير [الاسم]، عشان أبدأ صح من الأسبوع الأول، محتاج 5 حاجات: (1) التارجت المكتوب وطريقة الـ commission، (2) داتا الـ merchants الحالية active/dormant وGMV، (3) الـ pricing matrix وصلاحياتي في الـ discount ومين بيوقّع العقد، (4) اسم المسؤول في risk/ops للـ onboarding والـ SLA المتفق عليه، (5) الـ CRM والداشبورد. لو أي حاجة من دول محتاجة موافقة حد تاني، قولي مين وأنا أمشي وراها.</div>\n<button class=\"chip\" style=\"margin-top:9px\" data-act=\"chCopy\">انسخ الرسالة</button>\n\n</section>\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">09</span> الأماكن اللي الخطة بتتغير فيها لو الأوفر مختلف</h3></div>\n<p class=\"chLead\"><b>املاها يوم الأوفر.</b> الخانات فاضية لحد ما الأوفر يبان، وبتتحفظ زي الشيك ليست.</p>\n<div class=\"chFields\"><label class=\"chField\"><span>الشركة</span><input type=\"text\" dir=\"auto\" data-n=\"company\" onchange=\"chNote(this)\"></label><label class=\"chField\"><span>الوظيفة</span><input type=\"text\" dir=\"auto\" data-n=\"role\" onchange=\"chNote(this)\"></label><label class=\"chField\"><span>المنتج</span><input type=\"text\" dir=\"auto\" data-n=\"product\" onchange=\"chNote(this)\"></label><label class=\"chField\"><span>التارجت</span><input type=\"text\" dir=\"auto\" data-n=\"target\" onchange=\"chNote(this)\"></label><label class=\"chField\"><span>الـ commission</span><input type=\"text\" dir=\"auto\" data-n=\"commission\" onchange=\"chNote(this)\"></label><label class=\"chField\"><span>الفريق</span><input type=\"text\" dir=\"auto\" data-n=\"team\" onchange=\"chNote(this)\"></label><label class=\"chField\"><span>الجغرافيا</span><input type=\"text\" dir=\"auto\" data-n=\"geo\" onchange=\"chNote(this)\"></label></div>\n<table class=\"chTable\" style=\"margin-top:12px\"><thead><tr><th style=\"width:42%\">لو الأوفر كده</th><th>الخطة تتغير إزاي</th></tr></thead><tbody>\n<tr><td>Product مختلف (payments/PSP بدل BNPL)</td><td>المقياس الرئيسي يبقى TPV وعدد الـ terminals، مش GMV. الـ take rate 1–3% بدل 4–6%. الـ activation يعني أول transaction على الجهاز.</td></tr><tr><td>الوظيفة partnerships بس</td><td>الشهر الأول خريطة partners مش merchants. النتيجة 2–3 integrations live وpartner-sourced GMV. مفيش تارجت زيارات ميدانية.</td></tr><tr><td>Team lead / Head of</td><td>التارجت بتاع الفريق. أول أسبوعين قياس أداء كل واحد وتقسيم territories. زوّد hiring وHR في الشهر الأول.</td></tr><tr><td>شركة established وعندها base كبير</td><td>الشهر الأول audit وactivation/recovery بدل hunting من الصفر. الأرقام تزيد في الـ active وتقل في الـ signed الجديد.</td></tr><tr><td>شركة جديدة تماماً</td><td>زوّد شهر للـ brand والثقة وتعليم التاجر. نزّل الأرقام 30–40% في أول 90 يوم، ومتخبيش السبب.</td></tr><tr><td>الـ commission على الـ GMV</td><td>ركّز من الأول على أعلى ticket categories (electronics، home appliances) مش على أسهل توقيع.</td></tr><tr><td>جغرافيا أوسع (Delta / Upper Egypt)</td><td>عدد الزيارات ينزل ~30% والوقت لكل زيارة يزيد. احسب بنزين ووقت من الأول وحطه في الـ budget.</td></tr><tr><td>فريق موجود جاهز</td><td>أول أسبوع تعرف كفاءة كل واحد بالأرقام قبل ما تحط تارجت. متحطش رقم على فريق مش عارفه.</td></tr>\n</tbody></table>\n</section>\n\n\n<section class=\"chStage\">\n<div class=\"chStageH\"><h3><span class=\"chNum\">10</span> ملاحظات على الأرقام</h3></div>\n<ul class=\"chList\">\n<li>الأرقام اللي في الخطة مقترحة على أساس الـ pipeline بتاعك (3 sprints × ~99 براند) وعلى معدلات field sales المعتادة في السوق. مش أرقام الشركة، والشركة هي اللي تحط الرقم النهائي.</li>\n<li>عمولة BNPL في السوق 2–9% حسب القطاع (Wamda، أغسطس 2023). يعني take rate في نطاق 3–6% منطقي لمعظم الـ categories، وأعلى في fashion وأقل في electronics.</li>\n<li>سوق BNPL في مصر ~1.6 مليار دولار في 2026، وتمويل consumer finance نما 58% في 2025 (FRA). يعني السوق مش المشكلة — التنفيذ هو المشكلة.</li>\n<li>GMV مش رقم ثابت: بيتحسب من متوسط ticket كل category من داتا الشركة. مثال حسابي (مش هدف): 50 تاجر active × 150 ألف جنيه شهرياً = 7.5 مليون جنيه GMV شهرياً، وعلى 4.5% ≈ 340 ألف جنيه عمولة.</li>\n</ul>\n<p class=\"chSrc\">المصادر: Wamda — «How do Mena merchants view buy now pay later?» (28 أغسطس 2023) · Al-Ahram Weekly — «Assessing consumer finance» (24 فبراير 2026، بيانات FRA) · PayNXT360 — Egypt BNPL Databook Q2 2026.</p>\n<div class=\"chQuote\">الخطة دي ورق شغل، مش عرض. الأرقام اللي جواها مقترحة وتتظبط على اللي الشركة هتقوله في أول أسبوع.</div>\n</section>\n";
+const CH_IDS = ["l1", "l2", "l3", "l4", "l5", "l6", "s1", "s2", "s3", "s4", "w1a", "w1b", "w1c", "w1d", "w2a", "w2b", "w2c", "w3a", "w3b", "w3c", "w4a", "w4b", "w4c", "m2a", "m2b", "m2c", "m2d", "m3a", "m3b", "m3c", "m3d", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9"];
+const CH_MSG = "مساء الخير [الاسم]، عشان أبدأ صح من الأسبوع الأول، محتاج 5 حاجات: (1) التارجت المكتوب وطريقة الـ commission، (2) داتا الـ merchants الحالية active/dormant وGMV، (3) الـ pricing matrix وصلاحياتي في الـ discount ومين بيوقّع العقد، (4) اسم المسؤول في risk/ops للـ onboarding والـ SLA المتفق عليه، (5) الـ CRM والداشبورد. لو أي حاجة من دول محتاجة موافقة حد تاني، قولي مين وأنا أمشي وراها.";
+function chState() {
+if (!S.challenge || typeof S.challenge !== "object") S.challenge = { done:{}, notes:{} };
+if (!S.challenge.done || typeof S.challenge.done !== "object") S.challenge.done = {};
+if (!S.challenge.notes || typeof S.challenge.notes !== "object") S.challenge.notes = {};
+return S.challenge;
+}
+function chCount() {
+const st = chState();
+let done = 0;
+for (let i = 0; i < CH_IDS.length; i++) if (st.done[CH_IDS[i]]) done++;
+const total = CH_IDS.length;
+return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function paintChallenge() {
+const st = chState(), c = chCount();
+const nodes = document.querySelectorAll("[data-ch]");
+for (let i = 0; i < nodes.length; i++) nodes[i].classList.toggle("on", !!st.done[nodes[i].getAttribute("data-ch")]);
+const bar = document.getElementById("chBar");
+if (bar) bar.style.width = c.pct + "%";
+const pct = document.getElementById("chPct");
+if (pct) pct.textContent = ar(c.pct) + "%";
+const cnt = document.getElementById("chCount");
+if (cnt) cnt.textContent = ar(c.done) + " من " + ar(c.total) + " خطوة";
+const ins = document.querySelectorAll("[data-n]");
+for (let i = 0; i < ins.length; i++) {
+const k = ins[i].getAttribute("data-n");
+if (document.activeElement !== ins[i]) ins[i].value = st.notes[k] || "";
+}
+}
+function chToggle(id) {
+const st = chState();
+if (st.done[id]) delete st.done[id]; else st.done[id] = true;
+save();
+if (tab === "challenge") paintChallenge();
+}
+function chNote(el) {
+const st = chState();
+st.notes[el.getAttribute("data-n")] = el.value;
+save();
+}
+function chCopy() {
+try {
+if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(CH_MSG); toast("اتنسخت"); return; }
+} catch (e) {}
+const ta = document.createElement("textarea");
+ta.value = CH_MSG; document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); toast("اتنسخت"); } catch (e) {}
+document.body.removeChild(ta);
+}
+function challengeHomeCard() {
+const c = chCount();
+return '<section class="card chHome">' +
+'<div class="card-h"><h2>Next Job Challenge</h2><span class="count">' + ar(c.pct) + '%</span></div>' +
+'<p class="hint" style="margin:0 0 10px">الدروس اللي طلعت من التجربة وخطة الـ٩٠ يوم، في مسار واحد بتعلّم عليه.</p>' +
+'<div class="chBar"><i style="width:' + c.pct + '%"></i></div>' +
+'<button class="btn" style="width:100%; margin-top:12px" data-act="nav2" data-v="challenge">Next Job Challenge</button>' +
+'<p class="hint" style="margin:8px 0 0">' + ar(c.done) + ' من ' + ar(c.total) + ' خطوة خلصت</p>' +
+'</section>';
+}
+function viewChallenge() {
+return '<div class="chw" dir="rtl">' + CH_HTML + '</div>';
+}
+
 function viewToday() {
 const k = today(), c = checkOf(k), done = habitsDone(k);
 const due = dueTasks();
@@ -1786,6 +1912,7 @@ const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
 let h = '<div class="home">';
 h += heroCard(done);
+h += challengeHomeCard();
 h += faithDuo();
 const rest = isRestDay(k);
 if (!rest) h += pinnedFollowCard();
@@ -4821,12 +4948,14 @@ el.innerHTML = (tab === "today" ? viewToday()
 : tab === "follow" ? viewFollow()
 : tab === "add" ? viewAdd()
 : tab === "chat" ? viewChat()
+: tab === "challenge" ? viewChallenge()
 : tab === "more" ? viewMore()
 : viewReports()) + taskEditSheet();
 } catch (err) {
 el.innerHTML = '<section class="card"><div class="card-h"><h2>الشاشة دي ما فتحتش</h2></div>' +
 '<p class="hint">افتح تاب تاني من تحت، وبياناتك زي ما هي. لو فضلت كده اقفل التطبيق وافتحه تاني.</p></section>';
 }
+if (tab === "challenge") paintChallenge();
 const tabsEl = document.getElementById("tabs");
 tabsEl.className = "tabs";
 const nb = navBar(); if (tabsEl._h !== nb) { tabsEl.innerHTML = nb; tabsEl._h = nb; }
@@ -4910,6 +5039,8 @@ return;
 tab = NAV_TARGET[v] || "today";
 savePlace(); render(); window.scrollTo(0, 0); return;
 }
+case "chToggle": chToggle(v); return;
+case "chCopy": chCopy(); return;
 case "nav2": {
 tab = v; savePlace(); render(); window.scrollTo(0, 0); return;
 }
