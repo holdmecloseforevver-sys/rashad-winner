@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-11T15:30:00Z",
- "batch": "2026-12-11",
+ "updated": "2026-12-12T15:25:00Z",
+ "batch": "2026-12-12",
  "jobs": [
   {
    "id": "dopay-enterprise-sales-representative",
@@ -829,6 +829,240 @@
    "url": "https://www.linkedin.com/jobs/view/4484464096/",
    "source": "jobboard",
    "posted": "2026-12-09"
+  },
+  {
+   "id": "visa-sr-director-client-consulting",
+   "title": "Sr. Director, Client Consulting",
+   "company": "Visa",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501509054/",
+   "source": "jobboard",
+   "posted": "2026-12-11"
+  },
+  {
+   "id": "efinance-investment-group-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "eFinance Investment Group",
+   "location": "6th of October, Giza",
+   "url": "https://www.linkedin.com/jobs/view/4496459172/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "crif-egypt-dun-and-bradstreet-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "CRIF Egypt (Dun & Bradstreet)",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4496467457/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "alphax-business-development-manager-arabic-speakers",
+   "title": "Business Development Manager (Arabic Speakers)",
+   "company": "AlphaX",
+   "location": "Egypt",
+   "url": "https://www.linkedin.com/jobs/view/4496485671/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "remotestar-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "RemoteStar",
+   "location": "Egypt",
+   "url": "https://www.linkedin.com/jobs/view/4496460530/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "andalusia-ventures-software-business-development-manager-international-his",
+   "title": "Software Business Development Manager - International HIS",
+   "company": "Andalusia Ventures",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501727081/",
+   "source": "jobboard",
+   "posted": "2026-12-12"
+  },
+  {
+   "id": "dubizzle-egypt-senior-business-development-manager-display-advertising",
+   "title": "Senior Business Development Manager - Display Advertising",
+   "company": "dubizzle Egypt",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4483456154/",
+   "source": "jobboard",
+   "posted": "2026-12-12"
+  },
+  {
+   "id": "bayut-egypt-sales-account-manager-giza-nile",
+   "title": "Sales Account Manager - Giza-Nile",
+   "company": "Bayut Egypt",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4337203654/",
+   "source": "jobboard",
+   "posted": "2026-12-12"
+  },
+  {
+   "id": "ttec-sales-operations-manager",
+   "title": "Sales Operations Manager",
+   "company": "TTEC",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4492972464/",
+   "source": "jobboard",
+   "posted": "2026-12-12"
+  },
+  {
+   "id": "midis-group-key-account-manager",
+   "title": "Key Account Manager",
+   "company": "Midis Group",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4491121158/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "nok-human-capital-senior-erp-sales-account-manager-odoo",
+   "title": "Senior ERP Sales Account Manager - Odoo",
+   "company": "NOK Human Capital",
+   "location": "Maadi, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499814954/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "acg-world-sales-lead-mea-sales-acg-inspection",
+   "title": "Sales Lead, MEA Sales, ACG Inspection",
+   "company": "ACG World",
+   "location": "Egypt",
+   "url": "https://www.linkedin.com/jobs/view/4497423693/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "lenovo-isg-sales-specialist-egypt-and-levant",
+   "title": "ISG Sales Specialist - Egypt & Levant",
+   "company": "Lenovo",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4498628263/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "bevatel-enterprise-sales-executive",
+   "title": "Enterprise Sales Executive",
+   "company": "Bevatel",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499275527/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "breadfast-key-partner-growth-manager",
+   "title": "Key Partner Growth Manager",
+   "company": "Breadfast",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499222859/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "bevatel-business-development-specialist-telecom-and-saas",
+   "title": "Business Development Specialist - Telecom & SaaS",
+   "company": "Bevatel",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4498983220/",
+   "source": "jobboard",
+   "posted": "2026-12-06"
+  },
+  {
+   "id": "rinnit-sales-representative-remote-30-commission",
+   "title": "Sales Representative (Remote, 30% Commission)",
+   "company": "Rinnit",
+   "location": "Sharqia",
+   "url": "https://wuzzuf.net/jobs/p/hjyvgcm3et0v-sales-representative-rinnit-for-clinics-remote-30-commission-rinnit-sharqia-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-09"
+  },
+  {
+   "id": "confidential-sales-specialist-sales-engineer-remote",
+   "title": "Sales Specialist (Sales Engineer) - Remote",
+   "company": "",
+   "location": "Cairo",
+   "url": "https://wuzzuf.net/jobs/p/azalx8cbii5c-sales-specialist-sales-engineer-remote-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-11-29"
+  },
+  {
+   "id": "confidential-sales-and-business-development-specialist-remote-from-egypt",
+   "title": "Sales & Business Development Specialist (Remote from Egypt)",
+   "company": "",
+   "location": "Cairo",
+   "url": "https://wuzzuf.net/jobs/p/a1pdauqgagx0-akhsayy-mbyaaat-ottoyr-aaamal-aan-baad-mn-msr-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-11-10"
+  },
+  {
+   "id": "stm-consultancy-marketing-and-business-development-executive-part-time",
+   "title": "Marketing & Business Development Executive (Part-Time)",
+   "company": "STM Consultancy",
+   "location": "Cairo",
+   "url": "https://wuzzuf.net/jobs/p/mjfjfa2tua02-marketing-business-development-executive-part-time-uk-company-stm-consultancy-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-11-10"
+  },
+  {
+   "id": "magnet-national-sales-manager",
+   "title": "National Sales Manager",
+   "company": "Magnet",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499865909/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "danone-key-accounts-manager",
+   "title": "Key Accounts Manager",
+   "company": "Danone",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4488800916/",
+   "source": "jobboard",
+   "posted": "2026-12-08"
+  },
+  {
+   "id": "green-option-head-of-sales-automotive-evs",
+   "title": "Head of Sales - Automotive EVs",
+   "company": "Green Option",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4489949028/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "converge-sales-director-6-month-project-egypt",
+   "title": "Sales Director - 6-month Project (Egypt)",
+   "company": "Converge",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4496462417/",
+   "source": "jobboard",
+   "posted": "2026-12-07"
+  },
+  {
+   "id": "your-parts-head-of-corporate-sales",
+   "title": "Head of Corporate Sales",
+   "company": "Your Parts",
+   "location": "Maadi, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4498953832/",
+   "source": "jobboard",
+   "posted": "2026-12-06"
+  },
+  {
+   "id": "kinetic-business-solutions-country-manager",
+   "title": "Country Manager",
+   "company": "Kinetic Business Solutions",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4496186774/",
+   "source": "jobboard",
+   "posted": "2026-12-06"
   }
  ]
 }
