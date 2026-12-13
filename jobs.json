@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-12T15:25:00Z",
- "batch": "2026-12-12",
+ "updated": "2026-12-13T14:40:00Z",
+ "batch": "2026-12-13",
  "jobs": [
   {
    "id": "dopay-enterprise-sales-representative",
@@ -1063,6 +1063,204 @@
    "url": "https://www.linkedin.com/jobs/view/4496186774/",
    "source": "jobboard",
    "posted": "2026-12-06"
+  },
+  {
+   "id": "mashreq-cash-management-sales-manager",
+   "title": "Cash Management Sales Manager",
+   "company": "Mashreq",
+   "location": "Egypt",
+   "url": "https://hcld.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/7331/",
+   "source": "company",
+   "posted": "2026-11-25"
+  },
+  {
+   "id": "cib-payment-acceptance-sales-representative",
+   "title": "Payment Acceptance Sales Representative",
+   "company": "CIB",
+   "location": "Egypt",
+   "url": "https://cibeg.taleo.net/careersection/cib_ex/jobdetail.ftl?job=2100001L&tz=GMT%2B02%3A00&tzname=Africa%2FCairo",
+   "source": "company",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "temenos-partner-operations-executive",
+   "title": "Partner Operations Executive",
+   "company": "Temenos",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4477677558/",
+   "source": "jobboard",
+   "posted": "2026-12-12"
+  },
+  {
+   "id": "visa-client-consulting-manager",
+   "title": "Client Consulting Manager",
+   "company": "Visa",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500874590/",
+   "source": "jobboard",
+   "posted": "2026-12-10"
+  },
+  {
+   "id": "tsc-chief-growth-officer",
+   "title": "Chief Growth Officer",
+   "company": "TSC",
+   "location": "Kafr El Sheikh",
+   "url": "https://www.linkedin.com/jobs/view/4499278810/",
+   "source": "jobboard",
+   "posted": "2026-12-11"
+  },
+  {
+   "id": "ashtar-app-business-development-manager-software-sales",
+   "title": "Business Development Manager - Software Sales",
+   "company": "ashtar.app",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4500264756/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "beacon-fintrain-senior-sales-business-development",
+   "title": "Senior Sales Business Development",
+   "company": "Beacon FinTrain",
+   "location": "Maadi, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499908401/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "beacon-fintrain-senior-business-developer",
+   "title": "Senior Business Developer",
+   "company": "Beacon FinTrain",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501778397/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "americana-restaurants-senior-associate-e-commerce-and-digital-partnerships",
+   "title": "Senior Associate - E-Commerce & Digital Partnerships",
+   "company": "Americana Restaurants",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499593847/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "marketeers-research-business-development-executive-b2b-sales",
+   "title": "Business Development Executive (B2B Sales)",
+   "company": "Marketeers Research",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501753884/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "tot-platform-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "TOT Platform",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4499910046/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "b-tech-corporate-sales-department-manager-it-hardware",
+   "title": "Corporate Sales Department Manager - IT Hardware",
+   "company": "B.TECH",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499588936/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "eaton-channel-sales-manager-low-voltage",
+   "title": "Channel Sales Manager - Low Voltage",
+   "company": "Eaton",
+   "location": "New Heliopolis, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4475238239/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "login-hr-system-business-development-executive",
+   "title": "Business Development Executive",
+   "company": "LOGIN HR System",
+   "location": "Nasr City, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501784151/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "ewa-business-development-specialist",
+   "title": "Business Development Specialist",
+   "company": "EWA",
+   "location": "Heliopolis, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501766494/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "ritual-coffee-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "Ritual Coffee",
+   "location": "Cairo",
+   "url": "https://wuzzuf.net/jobs/p/zcpgmjemqmsz-sales-account-manager-ritual-coffee-company-cairo-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "kinetic-business-solutions-country-manager-2",
+   "title": "Country Manager",
+   "company": "Kinetic Business Solutions",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499900810/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "medinza-pharma-trade-sales-manager",
+   "title": "Trade Sales Manager",
+   "company": "Medinza pharma",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4487276724/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "talentaat-sales-team-leader-medical-and-aesthetic-devices",
+   "title": "Sales Team Leader - Medical & Aesthetic Devices",
+   "company": "Talentaat",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4498551228/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "yalla-souq-sales-specialist",
+   "title": "Sales Specialist",
+   "company": "Yalla Souq",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4501759802/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "coldwell-banker-platinum-team-leader",
+   "title": "Team Leader",
+   "company": "Coldwell Banker Platinum",
+   "location": "Alexandria",
+   "url": "https://www.linkedin.com/jobs/view/4501757936/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "furniture-of-egypt-salesperson",
+   "title": "Salesperson",
+   "company": "Furniture of Egypt",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501780043/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
   }
  ]
 }
