@@ -3199,6 +3199,7 @@ function instMoney(n){ return ar(Math.round(Number(n)||0).toLocaleString("en-US"
 function fixedList(){ if(!Array.isArray(S.fixed)) S.fixed=[]; return S.fixed; }
 function personalList(){ if(!Array.isArray(S.personal)) S.personal=[]; return S.personal; }
 let editKey = "";
+let partKey = "";
 function editIs(kind,id){ return editKey === kind + ":" + id; }
 function editBtn(kind,id){ return '<button class="chip tiny" onclick="editOpen(\''+kind+'\',\''+id+'\')">تعديل</button>'; }
 function editForm(kind,id){
@@ -3244,7 +3245,13 @@ else if (kind === "personal") S.personal = personalList().filter(function(x){ re
 else S.wish = wishList().filter(function(x){ return x.id !== id; });
 editKey = ""; save(); render(); toast("اتمسح");
 };
-function instDone(it){ const months = Number(it.months) || 0; return months > 0 && (Number(it.paid) || 0) >= months; }
+function instPaidAmt(it){ const v = Number(it && it.paidAmt); return isFinite(v) && v > 0 ? v : 0; }
+function instLeftAmt(it){ const amount = Number(it && it.amount) || 0; return Math.max(0, amount - instPaidAmt(it)); }
+function instDone(it){
+const months = Number(it.months) || 0;
+if (months > 0) return (Number(it.paid) || 0) >= months;
+return (Number(it.amount) || 0) > 0 && instLeftAmt(it) <= 0;
+}
 function seedDebts(){
 if (S.seeded) {
 if (!Array.isArray(S.inst)) S.inst = [];
@@ -3293,10 +3300,12 @@ function instTotals(){
 seedDebts();
 const L=instList(), m0=today().slice(0,7); let rem=0,paid=0,saved=0,month=0,monthInst=0;
 L.forEach(function(it){
-const amount=Number(it.amount)||0, months=Number(it.months)||1, p=Math.min(Number(it.paid)||0,months);
+const amount=Number(it.amount)||0, mcount=Number(it.months)||0, months=mcount||1;
+const p=Math.min(Number(it.paid)||0,months);
 const monthly=Number(it.monthly)||(amount/months);
-paid+=p*monthly; rem+=Math.max(0,amount-p*monthly);
-if(months && p<months && (it.countNow || String(it.nextDue||"").slice(0,7)===m0)){ month+=monthly; monthInst+=monthly; }
+const paidHere = mcount ? p*monthly : Math.min(instPaidAmt(it), amount);
+paid+=paidHere; rem+=Math.max(0,amount-paidHere);
+if(mcount && p<months && (it.countNow || String(it.nextDue||"").slice(0,7)===m0)){ month+=monthly; monthInst+=monthly; }
 });
 personalList().forEach(function(x){ rem += Number(x.amount)||0; });
 fixedList().forEach(function(f){ month += Number(f.amount)||0; });
@@ -3357,6 +3366,36 @@ if(!Array.isArray(S.savings)) S.savings=[];
 const row=S.savings.filter(function(x){return x.m===m})[0];
 if(row) row.v=Number(row.v)+v; else S.savings.push({m:m,v:v});
 save(); render(); toast("اتسجل");
+};
+window.instPart=function(id){ partKey=id; editKey=""; render(); };
+window.instPartCancel=function(){ partKey=""; render(); };
+function instRecordPay(id, v){
+const it=instList().filter(function(x){return x.id===id})[0]; if(!it) return 0;
+const amount=Number(it.amount)||0;
+const left=Math.max(0,amount-instPaidAmt(it));
+const pay=Math.min(Math.round(Number(v)||0), left);
+if(!(pay>0)) return 0;
+it.paidAmt=instPaidAmt(it)+pay;
+if(!Array.isArray(it.pays)) it.pays=[];
+it.pays.push({ d: today(), v: pay });
+save();
+return pay;
+}
+window.instPartSave=function(id){
+const el=document.getElementById("instPart_"+id);
+const v=Number(el&&el.value);
+if(!(v>0)){ toast("اكتب المبلغ الأول"); return; }
+const pay=instRecordPay(id,v);
+partKey=""; render();
+if(pay>0) toast("اتسجلت دفعة "+instMoney(pay));
+};
+window.instPayAll=function(id){
+const it=instList().filter(function(x){return x.id===id})[0]; if(!it) return;
+const left=Math.max(0,(Number(it.amount)||0)-instPaidAmt(it));
+if(!(left>0)) return;
+if(!confirm("تسجل إنك دفعت "+instMoney(left)+" الباقيين كلهم؟")) return;
+instRecordPay(id,left);
+partKey=""; render(); toast("اتقفلت بالكامل");
 };
 window.instPay=function(id){
 const L=instList(), it=L.filter(function(x){return x.id===id})[0]; if(!it) return;
@@ -3421,7 +3460,7 @@ fixedList().map(function(f){
 return '<div class="brow"><span class="bname">'+esc(f.name)+'</span><span class="bamt">\u2212 '+instMoney(f.amount)+'</span></div>';
 }).join("")+
 '</div>'+
-'<p class="hint" style="margin-top:9px">Al Baraka starts 5 January and is counted in this month. CIB is already paid this month.</p>');
+'<p class="hint" style="margin-top:9px">Al Baraka starts 5 January and is counted in this month. '+(function(){ const c=L.filter(function(x){ return x.id==="cib"; })[0]; if(!c) return "CIB is already paid this month."; const tot=Number(c.amount)||0; if(instDone(c)) return "CIB is cleared."; const pp=Math.min(instPaidAmt(c),tot); return pp>0 ? "CIB: "+instMoney(pp)+" of "+instMoney(tot)+" already paid." : "CIB is already paid this month."; })()+'</p>');
 
 h += card("This month's saving","",
 '<p class="hint" style="margin-top:0">How much did you save this month? A separate number, it never reduces the installments.</p>'+
@@ -3441,13 +3480,35 @@ const leftMonths = Math.max(0, months - p);
 const pct = months ? Math.round(p / months * 100) : 0;
 const startsLater = String(it.nextDue||"").slice(0,7) > m0 && !p;
 if (!months) {
+const paidSoFar = Math.min(instPaidAmt(it), amount);
+const leftAmt = Math.max(0, amount - paidSoFar);
+const pays = Array.isArray(it.pays) ? it.pays : [];
+const lastPay = pays.length ? pays[pays.length-1] : null;
+const openPart = partKey === it.id;
 return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
-'<div style="display:flex;justify-content:space-between;gap:10px">'+
+'<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'+
+'<div style="flex:1;min-width:0">'+
 '<div style="font-weight:800;font-size:15px;color:var(--ink)">'+esc(it.name)+'</div>'+
-'<div style="font-size:18px;font-weight:900;color:var(--ink)">'+instMoney(amount)+'</div></div>'+
-'<div class="hint" style="margin-top:4px">'+instMoney(monthly)+' / month · this month is already paid</div>'+
-'<div class="hint" style="margin-top:2px">Not in This month · counted in the total debt.</div>'+
-'<div class="chips" style="margin-top:8px">'+editBtn("inst",it.id)+'</div>'+
+'<div class="hint" style="margin-top:3px">Balance counted as one total'+(monthly?' · '+instMoney(monthly)+' minimum a month':'')+'</div>'+
+'<div class="hint" style="margin-top:2px">Paid so far <b>'+instMoney(paidSoFar)+'</b> of <b>'+instMoney(amount)+'</b></div>'+
+'<div class="hint" style="margin-top:2px">'+(it.paidThisMonth?'This month is already paid':'Not in This month')+' · counted in the total debt.</div>'+
+'</div>'+
+'<div style="flex:0 0 auto;text-align:left">'+
+'<div style="font-size:20px;font-weight:900;color:var(--ink);line-height:1.1">'+instMoney(leftAmt)+'</div>'+
+'<div class="hint" style="margin-top:2px">left</div>'+
+'</div></div>'+
+(leftAmt > 0
+? '<div class="chips" style="margin-top:10px"><button class="chip tiny" onclick="instPart(\''+esc(it.id)+'\')">Paid a part</button>'+
+'<button class="chip tiny" onclick="instPayAll(\''+esc(it.id)+'\')">Paid it all</button>'+editBtn("inst",it.id)+'</div>'
+: '<div class="chips" style="margin-top:10px"><span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">Done ✓</span>'+editBtn("inst",it.id)+'</div>')+
+(openPart
+? '<div style="display:flex;gap:9px;align-items:stretch;margin-top:9px">'+
+'<input type="text" inputmode="numeric" id="instPart_'+esc(it.id)+'" placeholder="How much did you pay?" style="flex:1;min-width:0;min-height:52px;font-size:17px;font-weight:800;text-align:center">'+
+'<button class="btn" style="min-height:52px;padding:0 18px;flex:0 0 auto" onclick="instPartSave(\''+esc(it.id)+'\')">سجّل</button>'+
+'<button class="chip tiny" style="flex:0 0 auto" onclick="instPartCancel()">إلغاء</button>'+
+'</div>'
+: "")+
+(lastPay ? '<div class="hint" style="margin-top:6px">Last payment '+instMoney(lastPay.v)+' on '+fmtArDate(lastPay.d)+'</div>' : "")+
 (editIs("inst",it.id) ? editForm("inst",it.id) : "")+'</div>';
 }
 return '<div style="padding:12px 0;border-top:1px solid var(--line)">'+
@@ -4355,7 +4416,7 @@ instList().forEach(function(it){
 const months = Number(it.months) || 0, p = Math.min(Number(it.paid) || 0, months);
 const monthly = Number(it.monthly) || 0, amount = Number(it.amount) || 0;
 const rem = Math.max(0, amount - p * monthly);
-if (!months) { text("- " + it.name + " · " + instMoney(amount) + " total" + (monthly ? " · " + instMoney(monthly) + " a month" : ""), 10.5, false, "#101E19"); y += 6; return; }
+if (!months) { const leftAmt = Math.max(0, amount - Math.min(instPaidAmt(it), amount)); text("- " + it.name + " · " + instMoney(leftAmt) + " left of " + instMoney(amount) + (monthly ? " · " + instMoney(monthly) + " a month" : ""), 10.5, false, "#101E19"); y += 6; return; }
 text("- " + it.name + " · " + instMoney(monthly) + " a month × " + months + " · remaining " + (months - p) + " · " + instMoney(rem) + " left", 10.5, false, "#101E19"); y += 6;
 });
 fixedList().forEach(function(f){ text("- " + f.name + " · " + instMoney(f.amount) + " every month", 10.5, false, "#33463F"); y += 6; });
@@ -5907,4 +5968,4 @@ setInterval(upd, 800);
 docLoad();</script>
 <div id="printSheet"></div>
 </body>
- </html>
+   </html>
