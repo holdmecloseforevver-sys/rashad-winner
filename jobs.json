@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-14T15:20:00Z",
- "batch": "2026-12-14",
+ "updated": "2026-12-15T15:19:00Z",
+ "batch": "2026-12-15",
  "jobs": [
   {
    "id": "dopay-enterprise-sales-representative",
@@ -1466,6 +1466,186 @@
    "company": "Cleanway International",
    "location": "Alexandria",
    "url": "https://www.linkedin.com/jobs/view/4501935475/",
+   "source": "jobboard",
+   "posted": "2026-12-14"
+  },
+  {
+   "id": "toptal-vice-president-international-enterprise",
+   "title": "Vice President, International Enterprise",
+   "company": "Toptal",
+   "location": "Egypt (Remote)",
+   "url": "https://www.linkedin.com/jobs/view/4486190871/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "accredigo-commercial-and-partnerships-head",
+   "title": "Commercial and Partnerships Head",
+   "company": "AccrediGo",
+   "location": "Alexandria",
+   "url": "https://www.linkedin.com/jobs/view/4500729767/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "mest-installment-sales-and-payment-partnerships-specialist",
+   "title": "Installment Sales & Payment Partnerships Specialist",
+   "company": "MEST",
+   "location": "Dokki, Giza",
+   "url": "https://www.linkedin.com/jobs/view/4499998405/",
+   "source": "jobboard",
+   "posted": "2026-12-14"
+  },
+  {
+   "id": "link-datacenter-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "Link Datacenter",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501454892/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "select-and-focus-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "Select And Focus",
+   "location": "Heliopolis, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4500701308/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "ssc-hr-solutions-business-development-manager-bpo-solutions",
+   "title": "Business Development Manager - BPO Solutions",
+   "company": "SSC HR Solutions",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502643636/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "evyx-business-development-specialist",
+   "title": "Business Development Specialist",
+   "company": "evyX",
+   "location": "Nasr City, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502646787/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "ootlah-business-development-specialist",
+   "title": "Business Development Specialist",
+   "company": "Ootlah",
+   "location": "Heliopolis, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502654609/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "talent-hub-360-business-development-executive",
+   "title": "Business Development Executive",
+   "company": "Talent hub 360",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502640784/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "attest-shield-business-development-executive",
+   "title": "Business Development Executive",
+   "company": "Attest Shield",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502676411/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "saudi-diyar-consultants-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "Saudi Diyar Consultants",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501458337/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "codpartner-commercial-manager",
+   "title": "Commercial Manager",
+   "company": "CODPARTNER",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502659675/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "riw-global-head-of-sales-and-marketing",
+   "title": "Head of Sales & Marketing",
+   "company": "RIW-Global",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502679172/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "boehringer-ingelheim-commercial-manager",
+   "title": "Commercial Manager",
+   "company": "Boehringer Ingelheim",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4502647695/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "froneri-egypt-key-account-sales-manager",
+   "title": "Key Account Sales Manager",
+   "company": "Froneri Egypt",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4499586808/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "yes-pac-packaging-solutions-senior-sales-key-account",
+   "title": "Senior Sales Key Account",
+   "company": "YES PAC Packaging Solutions",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4502678383/",
+   "source": "jobboard",
+   "posted": "2026-12-15"
+  },
+  {
+   "id": "premier-services-sales-account-manager-furniture-industry",
+   "title": "Sales Account Manager - Furniture Industry",
+   "company": "Premier Services",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501973519/",
+   "source": "jobboard",
+   "posted": "2026-12-14"
+  },
+  {
+   "id": "premier-services-commercial-manager-manufacturing",
+   "title": "Commercial Manager - Manufacturing",
+   "company": "Premier Services",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4501776004/",
+   "source": "jobboard",
+   "posted": "2026-12-13"
+  },
+  {
+   "id": "qitro-sales-manager-sales-supervisor",
+   "title": "Sales Manager / Sales Supervisor",
+   "company": "Qitro",
+   "location": "6th of October, Giza",
+   "url": "https://wuzzuf.net/jobs/p/junhxfkjia58-sales-manager-sales-supervisor-qitro-giza-egypt",
+   "source": "jobboard",
+   "posted": "2026-12-14"
+  },
+  {
+   "id": "alwan-textile-sales-manager",
+   "title": "Sales Manager",
+   "company": "Alwan Textile",
+   "location": "Cairo",
+   "url": "https://wuzzuf.net/jobs/p/nww46g7j3vr6-sales-manager-alwan-textile-cairo-egypt",
    "source": "jobboard",
    "posted": "2026-12-14"
   }
