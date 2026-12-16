@@ -1047,6 +1047,18 @@ return '<button class="tab ' + (g === n.id ? "on" : "") + '" data-act="nav" data
 }).join("");
 }
 const CATS = ["Personal","Work","Learning"];
+const WEEK_PLAN = [
+{ d:"2026-12-16", t:"48 Laws of Power", note:"\u0664\u0668 \u0642\u0627\u0646\u0648\u0646 \u0627\u0644\u0642\u0648\u0629" },
+{ d:"2026-12-17", t:"\u0641\u0646 \u0627\u0644\u0644\u0627\u0645\u0628\u0627\u0644\u0627\u0629", note:"" },
+{ d:"2026-12-18", t:"\u0641\u0646 \u0627\u0644\u0644\u0627\u0645\u0628\u0627\u0644\u0627\u0629", note:"" },
+{ d:"2026-12-19", t:"Train your brain like top 1%", note:"" },
+{ d:"2026-12-20", t:"\u0631\u0627\u062d\u0629", note:"\u064a\u0648\u0645 \u0631\u0627\u062d\u0629" },
+{ d:"2026-12-21", t:"\u062e\u0637\u0629 \u0623\u0648\u0644 \u0669\u0660 \u064a\u0648\u0645 \u0641\u064a \u0644\u0627\u0643\u064a", note:"+ role models \u0641\u064a Sales & Partnerships" },
+{ d:"2026-12-22", t:"\u062e\u0637\u0629 \u0623\u0648\u0644 \u0669\u0660 \u064a\u0648\u0645 \u0641\u064a \u0644\u0627\u0643\u064a", note:"" },
+{ d:"2026-12-23", t:"\u062e\u0637\u0629 \u0623\u0648\u0644 \u0669\u0660 \u064a\u0648\u0645 \u0641\u064a \u0644\u0627\u0643\u064a", note:"" },
+{ d:"2026-12-24", t:"\u0625\u062c\u0627\u0632\u0629", note:"\u064a\u0648\u0645 \u0625\u062c\u0627\u0632\u0629" }
+];
+
 const CAT_WORDS = [["Work", ["job", "appl", "interview", "cv", "linkedin", "email", "client", "company", "meeting", "pitch", "proposal", "follow up", "dopay"]], ["Learning", ["learn", "course", "study", "english", "practice", "lesson", "read"]]];
 function guessCat(t) { const x = (t.text || "").toLowerCase(); for (let i = 0; i < CAT_WORDS.length; i++) { const w = CAT_WORDS[i][1]; for (let j = 0; j < w.length; j++) if (x.indexOf(w[j]) >= 0) return CAT_WORDS[i][0]; } return "Personal"; }
 function catOf(t) { if (t.cat && CATS.indexOf(t.cat) >= 0) return t.cat; return t.meeting ? "Work" : guessCat(t); }
@@ -1054,6 +1066,7 @@ let calMonth = "", calDay = "";
 function itemsOn(k) {
 const out = S.tasks.filter(t => (t.date || today()) === k).map(t => ({ id:t.id, kind:"task", time:t.time || "", cat:catOf(t), title:t.text, desc:t.desc || "", done:!!t.done }));
 S.events.filter(function (e) { return e.date === k || (e.yearly && String(e.date || "").slice(5) === k.slice(5)); }).forEach(function (e) { out.push({ id:e.id, kind:"event", time:e.time || "", cat: e.kind === "birthday" ? "Personal" : "Work", title:e.title || "", desc: e.travel ? "Travel " + ar(e.travel) + " min" : "", done:false }); });
+WEEK_PLAN.filter(function (p) { return p.d === k; }).forEach(function (p) { out.push({ id:"wp-" + p.d, kind:"plan", time:"", cat:"Learning", title:p.t, desc:"\u062e\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639", done:!!(S.wpDone || {})[p.d] }); });
 followState().forEach(function (f) { if (f.next === k) out.push({ id:f.id, kind:"follow", time:"", cat:"Work", title:f.note || "Follow-up", desc:f.company ? "With " + f.company : "", done:false }); });
 if (isLearningDay(k)) out.push({ id:"learning", kind:"learn", time:"", cat:"Learning", title:"Learning session", desc:"15 to 20 minutes on the current course", done:!!(S.checklist[k] || {}).learning });
 return out.sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
@@ -1904,6 +1917,39 @@ function viewChallenge() {
 return '<div class="chw" dir="rtl">' + CH_HTML + '</div>';
 }
 
+function weekPlanItem(k) { for (let i = 0; i < WEEK_PLAN.length; i++) if (WEEK_PLAN[i].d === k) return WEEK_PLAN[i]; return null; }
+function weekPlanIsDone(k) { if (!S.wpDone || typeof S.wpDone !== "object") S.wpDone = {}; return !!S.wpDone[k]; }
+function weekPlanCard() {
+const k = today(), it = weekPlanItem(k);
+const ahead = WEEK_PLAN.filter(function (p) { return p.d > k; });
+if (!it && !ahead.length) return "";
+const done = it ? weekPlanIsDone(it.d) : false;
+let h = "";
+if (it) {
+h += '<div class="row" style="border-top:0; padding-top:0">' +
+'<div class="grow">' +
+'<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">' +
+'<span class="badge" style="background:var(--accent-soft); color:var(--accent); font-weight:800">\u0623\u0648\u0644\u0648\u064a\u0629 \u0639\u0627\u0644\u064a\u0629</span>' +
+'<span class="badge mute">' + relDay(it.d) + ' \u00b7 ' + fmtDate(it.d) + '</span>' +
+'</div>' +
+'<div style="font-weight:800; font-size:17px; color:var(--ink); margin-top:7px' + (done ? "; text-decoration:line-through; opacity:.55" : "") + '">' + esc(it.t) + '</div>' +
+(it.note ? '<div class="hint" style="margin-top:3px">' + esc(it.note) + '</div>' : '') +
+'</div>' +
+'<button class="tick ' + (done ? "on" : "") + '" data-act="weekPlanDone" data-v="' + it.d + '" aria-label="Done">\u2713</button>' +
+'</div>';
+}
+if (ahead.length) {
+h += '<div style="margin-top:10px; border-top:1px solid var(--line); padding-top:2px">' +
+ahead.map(function (p) {
+return '<div style="display:flex; gap:9px; align-items:baseline; padding:7px 0; border-top:1px solid var(--line)">' +
+'<span style="flex:0 0 74px; font-size:12px; font-weight:700; color:var(--muted)">' + relDay(p.d) + '</span>' +
+'<span style="flex:1; min-width:0; font-size:14px; font-weight:600; color:var(--ink)">' + esc(p.t) + (p.note ? ' <span style="font-weight:500; color:var(--muted); font-size:12.5px">' + esc(p.note) + '</span>' : '') + '</span>' +
+'</div>';
+}).join("") +
+'</div>';
+}
+return card("\u062e\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639", it ? "\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629" : ar(ahead.length) + " \u064a\u0648\u0645", h, "weekplan");
+}
 function viewToday() {
 const k = today(), c = checkOf(k), done = habitsDone(k);
 const due = dueTasks();
@@ -1913,6 +1959,7 @@ const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
 let h = '<div class="home">';
 h += heroCard(done);
+h += weekPlanCard();
 h += challengeHomeCard();
 h += faithDuo();
 const rest = isRestDay(k);
@@ -2776,7 +2823,13 @@ return '<div class="block">' +
 }
 function planView() {
 const list = planTasks();
+const wp = weekPlanItem(today());
 let h = card("Daily Plan", ar(list.length),
+(wp ? '<div class="block" style="background:var(--accent-soft); border-radius:12px; padding:10px 11px; margin-bottom:10px">' +
+'<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap"><span class="badge" style="background:#fff; color:var(--accent); font-weight:800">\u062e\u0637\u0629 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u00b7 \u0623\u0648\u0644\u0648\u064a\u0629 \u0639\u0627\u0644\u064a\u0629</span></div>' +
+'<div style="font-weight:800; font-size:15px; color:var(--ink); margin-top:6px">' + esc(wp.t) + '</div>' +
+(wp.note ? '<div class="hint" style="margin-top:2px">' + esc(wp.note) + '</div>' : '') +
+'</div>' : '') +
 '<p class="hint" dir="rtl" style="text-align:right;margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">رتّب يومك بالساعة، الموعد النهائي، أو الميتينج</p>' +
 (list.length ? list.map(planRow).join("") : '<p class="hint" style="margin-top:0">Nothing on today yet. Add the first item below.</p>'));
 h += card("Add to today", "",
@@ -5205,6 +5258,13 @@ planMeetingNew = false; planDraft = { text:"", time:"", deadline:"" }; save(); r
 toast(nt.time ? "Added to today's plan \u2014 " + fmtTime(nt.time) : "Added to today's plan");
 if (nt.time) { try { ntfyPublish(nt).then(function () { save(); }); } catch (e) {} }
 try { calSync(nt, "upsert").then(function () { save(); }); } catch (e) {}
+return;
+}
+case "weekPlanDone": {
+if (!S.wpDone || typeof S.wpDone !== "object") S.wpDone = {};
+S.wpDone[v] = !S.wpDone[v];
+save(); render();
+toast(S.wpDone[v] ? "\u062e\u0644\u0635\u062a \u062e\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629" : "\u0631\u062c\u0639\u062a \u0645\u0641\u062a\u0648\u062d\u0629");
 return;
 }
 case "tab":
