@@ -1053,6 +1053,7 @@ function catOf(t) { if (t.cat && CATS.indexOf(t.cat) >= 0) return t.cat; return 
 let calMonth = "", calDay = "";
 function itemsOn(k) {
 const out = S.tasks.filter(t => (t.date || today()) === k).map(t => ({ id:t.id, kind:"task", time:t.time || "", cat:catOf(t), title:t.text, desc:t.desc || "", done:!!t.done }));
+S.events.filter(function (e) { return e.date === k || (e.yearly && String(e.date || "").slice(5) === k.slice(5)); }).forEach(function (e) { out.push({ id:e.id, kind:"event", time:e.time || "", cat: e.kind === "birthday" ? "Personal" : "Work", title:e.title || "", desc: e.travel ? "Travel " + ar(e.travel) + " min" : "", done:false }); });
 followState().forEach(function (f) { if (f.next === k) out.push({ id:f.id, kind:"follow", time:"", cat:"Work", title:f.note || "Follow-up", desc:f.company ? "With " + f.company : "", done:false }); });
 if (isLearningDay(k)) out.push({ id:"learning", kind:"learn", time:"", cat:"Learning", title:"Learning session", desc:"15 to 20 minutes on the current course", done:!!(S.checklist[k] || {}).learning });
 return out.sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
@@ -1146,7 +1147,7 @@ cells.forEach(function (d) {
 const k = dkey(d), its = itemsOn(k);
 h += '<button class="calcell' + (d.getMonth() === start.getMonth() ? "" : " out") + (k === tk ? " now" : "") + '" data-act="calOpen" data-v="' + k + '">' +
 '<span class="calnum">' + d.getDate() + '</span>' +
-its.slice(0, 2).map(x => '<span class="calchip cat-' + x.cat + '">' + (x.done ? "\u2713 " : "") + esc(x.title) + (x.desc ? " \u00b7 " + esc(x.desc) : "") + '</span>').join("") +
+its.slice(0, 2).map(x => '<span class="calchip cat-' + x.cat + '">' + (x.done ? "\u2713 " : "") + (x.time ? fmtTime(x.time) + " \u00b7 " : "") + esc(x.title) + (x.desc ? " \u00b7 " + esc(x.desc) : "") + '</span>').join("") +
 (its.length > 2 ? '<span class="calmore">+' + (its.length - 2) + '</span>' : '') +
 '</button>';
 });
@@ -1915,6 +1916,9 @@ h += heroCard(done);
 h += challengeHomeCard();
 h += faithDuo();
 const rest = isRestDay(k);
+if (due.length && !rest) {
+h += card("Due now", ar(due.length), due.map(rowTask).join(""), "due");
+}
 if (!rest) h += pinnedFollowCard();
 h += trendCard();
 if (!rest) h += remindersCard();
@@ -1928,9 +1932,6 @@ h += addReminderCard();
 h += goalsCard();
 if (!isRestDay(k)) h += weeklyReviewCard();
 if (!isRestDay(k)) h += eveningReviewCard();
-if (due.length && !rest) {
-h += card("Due now", ar(due.length), due.map(rowTask).join(""), "due");
-}
 h += card("Urgent today", urgent.length ? ar(urgent.length) : "",
 urgent.length ? urgent.map(rowTask).join("") : emptyState("check", "Nothing urgent. Good."));
 h += card("Today’s reminders", normal.length ? ar(normal.length) : "",
@@ -4622,7 +4623,7 @@ body.set("app", CAL_MARK);
 body.set("action", action);
 body.set("id", String(t.id || ""));
 body.set("seq", String(t.calSeq));
-body.set("title", String(t.text || ""));
+body.set("title", String(t.text || t.title || ""));
 body.set("date", t.date || today());
 body.set("time", t.time || "");
 body.set("tz", "Africa/Cairo");
@@ -5198,8 +5199,12 @@ const text = ((tx && tx.value) || "").trim();
 if (!text) { if (tx) tx.focus(); toast("Write what needs doing first"); return; }
 const tm = document.getElementById("planTime");
 const dl = document.getElementById("planDeadline");
-S.tasks.push({ id: uid(), text: text, date: today(), time: (tm && tm.value) || "", deadline: ((dl && dl.value) || "").trim(), meeting: planMeetingNew, done: false });
-planMeetingNew = false; planDraft = { text:"", time:"", deadline:"" }; save(); render(); toast("Added to today's plan");
+const nt = { id: uid(), text: text, date: today(), time: (tm && tm.value) || "", deadline: ((dl && dl.value) || "").trim(), meeting: planMeetingNew, done: false };
+S.tasks.push(nt);
+planMeetingNew = false; planDraft = { text:"", time:"", deadline:"" }; save(); render();
+toast(nt.time ? "Added to today's plan \u2014 " + fmtTime(nt.time) : "Added to today's plan");
+if (nt.time) { try { ntfyPublish(nt).then(function () { save(); }); } catch (e) {} }
+try { calSync(nt, "upsert").then(function () { save(); }); } catch (e) {}
 return;
 }
 case "tab":
@@ -5427,11 +5432,18 @@ if (!title) { if (tEl) tEl.focus(); toast("Give the appointment a name"); return
 const timeEl = document.getElementById("evTime"), trEl = document.getElementById("evTravel");
 const time = (timeEl && timeEl.value) || "";
 const travel = trEl && trEl.value ? Number(trEl.value) : 0;
-S.events.push({ id: uid(), title, date, kind, yearly: kind === "birthday", time: kind === "birthday" ? "" : time, travel: kind === "birthday" ? 0 : travel });
+const ev = { id: uid(), title, date, kind, yearly: kind === "birthday", time: kind === "birthday" ? "" : time, travel: kind === "birthday" ? 0 : travel };
+S.events.push(ev);
 drafts.ev = ""; save(); render(); toast("Added");
+if (ev.kind !== "birthday") { try { calSync(ev, "upsert").then(function () { save(); }); } catch (e) {} }
 return;
 }
-case "delEvent": S.events = S.events.filter(x => x.id !== v); save(); render(); return;
+case "delEvent": {
+const goneEv = S.events.find(x => x.id === v);
+S.events = S.events.filter(x => x.id !== v); save(); render();
+if (goneEv && goneEv.kind !== "birthday") { try { calSync(goneEv, "delete").catch(function () {}); } catch (e) {} }
+return;
+}
 case "solved": solvedPick = v; render(); return;
 case "saveFb": {
 const text = (drafts.fb || "").trim();
@@ -5939,8 +5951,14 @@ if (!el) return;
 const parts = String(el.dataset.plan || "").split(":");
 const t = findTask(parts[0]);
 if (!t) return;
+const was = t[parts[1]] || "";
 t[parts[1]] = el.value || "";
 save(); render();
+if (parts[1] === "time" && t.time !== was) {
+if (t.time) { try { ntfyCancel(t).then(function () { return ntfyPublish(t); }).then(function () { save(); }); } catch (e) {} }
+else { try { ntfyCancel(t).then(function () { save(); }); } catch (e) {} }
+try { calSync(t, "upsert").then(function () { save(); render(); }); } catch (e) {}
+}
 });
 const APP_ICON = (function () {
 try { const l = document.querySelector('link[rel="apple-touch-icon"]'); return l ? l.href : ""; } catch (e) { return ""; }
