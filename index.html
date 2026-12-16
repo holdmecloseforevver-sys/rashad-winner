@@ -1976,13 +1976,13 @@ const evs = upcomingEvents(30);
 const fbToday = S.feedback.find(f => f.date === k);
 let h = '<div class="home">';
 h += heroCard(done);
-h += weekPlanCard();
 h += challengeHomeCard();
 h += faithDuo();
 const rest = isRestDay(k);
 if (due.length && !rest) {
 h += card("Due now", ar(due.length), due.map(rowTask).join(""), "due");
 }
+h += weekPlanCard();
 if (!rest) h += pinnedFollowCard();
 h += trendCard();
 if (!rest) h += remindersCard();
