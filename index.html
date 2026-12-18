@@ -3540,7 +3540,12 @@ h += card("This month's saving","",
 '<button class="btn" style="min-height:56px;padding:0 20px;flex:0 0 auto" onclick="instSave()">Save it</button>'+
 '</div>');
 
-const openL = L.filter(function(it){ return !instDone(it); });
+h += card("تحويش مع ماما","",
+          '<div class="tileval big">'+instMoney(6000)+' <span class="cur">EGP</span> / month</div>'+
+          '<p class="hint" style="margin-top:8px">من فبراير لحد يونيو ٢٠٢٧ (٥ شهور)، وبيتجمع عند ماما عشان مايتصرفش. الإجمالي '+instMoney(30000)+' EGP.</p>'+
+          '<p class="hint" style="margin-top:8px">في آخر يونيو، المبلغ المتجمع يتحول لشراء دهب مرة واحدة. من يوليو يكمل تحويش/دهب شهريًا.</p>'+
+          '<p class="hint" style="margin-top:8px">من يوليو لحد ديسمبر ٢٠٢٧: تحويش '+instMoney(15000)+' EGP شهريًا (دهب).</p>');
+ const openL = L.filter(function(it){ return !instDone(it); });
 const doneL = L.filter(function(it){ return instDone(it); });
 h += card("Installments", ar(openL.length), openL.map(function(it){
 const amount = Number(it.amount) || 0, months = Number(it.months) || 0;
