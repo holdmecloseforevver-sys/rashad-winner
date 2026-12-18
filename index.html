@@ -3540,11 +3540,128 @@ h += card("This month's saving","",
 '<button class="btn" style="min-height:56px;padding:0 20px;flex:0 0 auto" onclick="instSave()">Save it</button>'+
 '</div>');
 
-h += card("تحويش مع ماما","",
-          '<div class="tileval big">'+instMoney(6000)+' <span class="cur">EGP</span> / month</div>'+
-          '<p class="hint" style="margin-top:8px">من فبراير لحد يونيو ٢٠٢٧ (٥ شهور)، وبيتجمع عند ماما عشان مايتصرفش. الإجمالي '+instMoney(30000)+' EGP.</p>'+
-          '<p class="hint" style="margin-top:8px">في آخر يونيو، المبلغ المتجمع يتحول لشراء دهب مرة واحدة. من يوليو يكمل تحويش/دهب شهريًا.</p>'+
-          '<p class="hint" style="margin-top:8px">من يوليو لحد ديسمبر ٢٠٢٧: تحويش '+instMoney(15000)+' EGP شهريًا (دهب).</p>');
+h += mamaCard();
+function mamaCard(){
+const P = mamaPlan();
+const sel = mamaSelMonth();
+const t = mamaTotal(sel);
+const st = mamaStats();
+const rec = mamaRec(sel);
+const opts = P.map(function(x){
+return '<option value="'+x.m+'"'+(x.m === sel ? ' selected' : '')+'>'+esc(mamaMonthLabel(x.m))+' · '+instMoney(x.base)+'</option>';
+}).join("");
+let h = card("تحويش مع ماما","",
+'<p class="hint" style="margin-top:0">بيتجمع عند ماما عشان مايتصرفش، منفصل عن قسطها.</p>'+
+'<div class="field" style="margin-top:9px"><label>الشهر</label>'+
+'<select id="mamaSel" onchange="mamaSelChange(this.value)" style="width:100%">'+opts+'</select></div>'+
+'<input type="text" inputmode="numeric" id="mamaComm" value="'+(t.comm ? esc(String(t.comm)) : "")+'" placeholder="كوميشن الشهر (اختياري)" oninput="mamaSum()" style="width:100%;min-height:52px;margin-top:9px;font-size:17px;font-weight:800;text-align:center">'+
+'<div style="text-align:center;margin-top:11px">'+
+'<div class="hint" style="margin:0">توتال '+esc(mamaMonthLabel(sel))+'</div>'+
+'<div id="mamaTotal" style="font-size:26px;font-weight:900;color:var(--ink);line-height:1.15;margin-top:3px">'+instMoney(t.total)+' <span class="cur">EGP</span></div>'+
+'<div class="hint" style="margin-top:3px">الأساسي '+instMoney(t.base)+' + كوميشن '+instMoney(t.comm)+'</div>'+
+'</div>'+
+'<div class="chips" style="margin-top:10px">'+
+(rec
+? '<span class="badge" style="background:#E3F3E6;color:#1E7B34;border-color:transparent;font-weight:800">الشهر ده متسجل ✓</span>'
+: '<button class="btn" style="min-height:52px" onclick="mamaLogMonth()">حوّشت الشهر ده</button>')+
+'</div>'+
+'<div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--line);text-align:center">'+
+'<div class="hint" style="margin:0">اتحوّش لحد دلوقتي</div>'+
+'<div style="font-size:25px;font-weight:900;color:#1E7B34;line-height:1.15;margin-top:3px">'+instMoney(st.all)+' <span class="cur">EGP</span></div>'+
+'<div class="hint" style="margin-top:4px">من '+instMoney(st.plan)+' EGP مخطط للفترة (فبراير–يونيو ٢٠٢٧)</div>'+
+'<div class="hint" style="margin-top:2px">الباقي '+instMoney(st.left)+' EGP</div>'+
+(st.gold > 0 ? '<div class="hint" style="margin-top:2px">منهم '+instMoney(st.gold)+' EGP من مرحلة الدهب (يوليو–ديسمبر)</div>' : "")+
+'</div>'+
+mamaRows()+
+'<p class="hint" style="margin-top:9px">فبراير–يونيو: '+instMoney(6000)+' شهريًا (تحويل لماما مع القسط). يوليو–ديسمبر: '+instMoney(15000)+' شهريًا. في آخر يونيو المبلغ المتجمع يتحول دهب مرة واحدة.</p>');
+return h;
+}
+function mamaNum(v){
+const s = String(v == null ? "" : v).replace(/[٠-٩]/g, function(d){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).replace(/[^0-9]/g, "");
+const n = Number(s);
+return isFinite(n) && n > 0 ? Math.round(n) : 0;
+}
+function mamaPlan(){
+const P = [];
+for (let i = 2; i <= 12; i++) {
+const mm = (i < 10 ? "0" : "") + String(i);
+P.push({ m: "2027-" + mm, base: i <= 6 ? 6000 : 15000 });
+}
+return P;
+}
+function mamaLog(){ if (!Array.isArray(S.mamaLog)) S.mamaLog = []; return S.mamaLog; }
+function mamaCommMap(){ if (!S.mamaComm || typeof S.mamaComm !== "object") S.mamaComm = {}; return S.mamaComm; }
+function mamaRec(m){ return mamaLog().filter(function(x){ return String(x.m) === String(m); })[0]; }
+function mamaMonthLabel(m){
+const i = Number(String(m).slice(5, 7)) - 1;
+return (MONTHS_AR[i] || String(m)) + " " + ar(String(m).slice(0, 4));
+}
+function mamaSelMonth(){
+const P = mamaPlan(), m0 = today().slice(0, 7);
+const inP = function(m){ return P.filter(function(x){ return x.m === m; })[0]; };
+if (S.mamaSel && inP(S.mamaSel)) return S.mamaSel;
+if (m0 < P[0].m) return P[0].m;
+if (inP(m0)) return m0;
+return P[P.length - 1].m;
+}
+function mamaTotal(sel){
+const p = mamaPlan().filter(function(x){ return x.m === sel; })[0] || { base: 0 };
+const c = Number(mamaCommMap()[sel]) || 0;
+return { base: p.base, comm: c, total: p.base + c };
+}
+function mamaStats(){
+let phase = 0, gold = 0;
+mamaLog().forEach(function(x){
+const v = Number(x.v) || 0;
+if (String(x.m) <= "2027-06") phase += v; else gold += v;
+});
+return { plan: 30000, phase: phase, gold: gold, all: phase + gold, left: Math.max(0, 30000 - phase) };
+}
+function mamaRows(){
+const L = mamaLog().slice().sort(function(a, b){ return String(b.m).localeCompare(String(a.m)); });
+if (!L.length) return '<div class="hint" style="margin-top:11px">لسه مفيش شهر متسجل.</div>';
+let h = '<div style="margin-top:13px;border-top:1px solid var(--line);padding-top:11px"><div class="hint" style="margin:0 0 4px">سجل التحويش</div>';
+L.forEach(function(x){
+h += '<div style="display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid var(--line)">'+
+'<div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:var(--ink)">'+esc(mamaMonthLabel(x.m))+'</div>'+
+'<div class="hint" style="margin:1px 0 0">'+esc(fmtArDate(x.d))+(Number(x.comm) > 0 ? ' · كوميشن '+instMoney(x.comm) : "")+'</div></div>'+
+'<div style="font-size:16px;font-weight:900;color:#1E7B34">'+instMoney(x.v)+'</div>'+
+'<button class="chip tiny" onclick="mamaUndo(\''+esc(x.m)+'\')">مسح</button>'+
+'</div>';
+});
+return h + '</div>';
+}
+window.mamaSelChange = function(v){
+const old = mamaSelMonth();
+const el = document.getElementById("mamaComm");
+if (el) mamaCommMap()[old] = mamaNum(el.value);
+S.mamaSel = String(v || old);
+save(); render();
+};
+window.mamaSum = function(){
+const sel = mamaSelMonth();
+const el = document.getElementById("mamaComm");
+const c = mamaNum(el && el.value);
+mamaCommMap()[sel] = c;
+const p = mamaPlan().filter(function(x){ return x.m === sel; })[0] || { base: 0 };
+const out = document.getElementById("mamaTotal");
+if (out) out.innerHTML = instMoney(p.base + c) + ' <span class="cur">EGP</span>';
+save();
+};
+window.mamaLogMonth = function(){
+const sel = mamaSelMonth();
+const el = document.getElementById("mamaComm");
+mamaCommMap()[sel] = mamaNum(el && el.value);
+if (mamaRec(sel)) { toast("الشهر ده متسجل خلاص"); return; }
+const t = mamaTotal(sel);
+mamaLog().push({ m: sel, base: t.base, comm: t.comm, v: t.total, d: today() });
+save(); render(); toast("اتسجل");
+};
+window.mamaUndo = function(m){
+if (!confirm("تمسح تسجيل الشهر ده؟")) return;
+S.mamaLog = mamaLog().filter(function(x){ return String(x.m) !== String(m); });
+save(); render(); toast("اتمسح");
+};
  const openL = L.filter(function(it){ return !instDone(it); });
 const doneL = L.filter(function(it){ return instDone(it); });
 h += card("Installments", ar(openL.length), openL.map(function(it){
