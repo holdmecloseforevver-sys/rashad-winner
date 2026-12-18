@@ -3558,7 +3558,7 @@ let h = card("تحويش مع ماما","",
 '<div style="text-align:center;margin-top:11px">'+
 '<div class="hint" style="margin:0">توتال '+esc(mamaMonthLabel(sel))+'</div>'+
 '<div id="mamaTotal" style="font-size:26px;font-weight:900;color:var(--ink);line-height:1.15;margin-top:3px">'+instMoney(t.total)+' <span class="cur">EGP</span></div>'+
-'<div class="hint" style="margin-top:3px">الأساسي '+instMoney(t.base)+' + كوميشن '+instMoney(t.comm)+'</div>'+
+'<div class="hint" style="margin-top:3px" id="mamaBreak">الأساسي '+instMoney(t.base)+' + كوميشن '+instMoney(t.comm)+'</div>'+
 '</div>'+
 '<div class="chips" style="margin-top:10px">'+
 (rec
@@ -3646,6 +3646,8 @@ mamaCommMap()[sel] = c;
 const p = mamaPlan().filter(function(x){ return x.m === sel; })[0] || { base: 0 };
 const out = document.getElementById("mamaTotal");
 if (out) out.innerHTML = instMoney(p.base + c) + ' <span class="cur">EGP</span>';
+const br = document.getElementById("mamaBreak");
+if (br) br.textContent = "الأساسي " + instMoney(p.base) + " + كوميشن " + instMoney(c);
 save();
 };
 window.mamaLogMonth = function(){
