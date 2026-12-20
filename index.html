@@ -5257,7 +5257,7 @@ function viewHouse(){
       '</div>'+
       '<div style="background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:11px">'+
         '<div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:6px">متوسطي الدخل — بورفؤاد</div>'+
-        '<div class="hint" style="margin:0;line-height:1.9">التقديم: ٦ ديسمبر ٢٠٢٦ — ٦ يناير ٢٠٢٧ (للمدرجين في قائمة الإعلان)<br>جدية الحجز: '+money(100000)+'<br>فايدة ١٢٪ · مقدم من ٢٥٪ · سداد لحد ٢٠ سنة<br>التخصيص: أسبقية الحجز</div>'+
+        '<div class="hint" style="margin:0;line-height:1.9">التقديم: ٦ ديسمبر ٢٠٢٦ — ٦ يناير ٢٠٢٧ · للمدرجين في قائمة الإعلان<br>جدية الحجز: '+money(100000)+'<br>فايدة ١٢٪ · مقدم من ٢٥٪ · سداد لحد ٢٠ سنة<br>التخصيص: أسبقية الحجز</div>'+
       '</div>'+
     '</div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
@@ -5268,15 +5268,15 @@ function viewHouse(){
   h += card("خطتي", "تقديري",
     '<p class="hint" style="margin-top:0">دي أرقامك اللي بنيت عليها الخطة، مش شروط رسمية. الجدية الرسمية في الطرح الحالي ٥٠ ألف، والـ٧٠ ألف احتياطي في خطتك.</p>'+
     '<div class="tiles" style="margin-top:12px">'+
-      '<div class="tile"><div class="tileval">'+money(d.price)+'</div><div class="tilelab">سعر الوحدة (تقديري)</div></div>'+
+      '<div class="tile"><div class="tileval">'+money(d.price)+'</div><div class="tilelab">سعر الوحدة · تقديري</div></div>'+
       '<div class="tile"><div class="tileval">'+money(d.resv)+'</div><div class="tilelab">جدية الحجز</div></div>'+
     '</div>'+
     '<div style="margin-top:12px">'+
-      houseLine('المقدم ('+ar(d.down)+'٪ من السعر)', money(c.downAmt), true)+
+      houseLine('المقدم '+ar(d.down)+'٪ من السعر', money(c.downAmt), true)+
       houseLine('الباقي من المقدم بعد الجدية', money(c.rest))+
       houseLine('على '+ar(d.qyears)+' سنين = '+ar(c.qn)+' قسط ربع سنوي', money(c.qpay)+' / ٣ شهور')+
-      houseLine('التمويل بعد كده (السعر − المقدم)', money(c.loan))+
-      houseLine('القسط الشهري على '+ar(d.years)+' سنة بفايدة '+ar(d.rate)+'٪', money(c.mon), true)+
+      houseLine('التمويل بعد خصم المقدم', money(c.loan))+
+      houseLine('القسط الشهري · '+ar(d.years)+' سنة · فايدة '+ar(d.rate)+'٪', money(c.mon), true)+
       houseLine('إجمالي المدفوع على المدى ده', money(c.total))+
     '</div>'+
     '<p class="hint" style="margin-top:11px">تقسيم الباقي من المقدم ربع سنوي على ٣ سنين ده افتراض في خطتك؛ كراسة الشروط هي اللي بتحدد نظام السداد. ولو الفايدة اتغيرت، الأرقام بتتحرك معاها: '+money(Math.round(housePay(c.loan,12,d.years)))+' عند ١٢٪ و'+money(Math.round(housePay(c.loan,20,d.years)))+' عند ٢٠٪.</p>');
@@ -5286,17 +5286,17 @@ function viewHouse(){
     return '<button class="chip tiny" onclick="houseSet(\'rate\','+v+')" style="'+(on?'background:var(--accent);color:#fff;border-color:transparent':'')+'">'+ar(v)+'٪</button>';
   };
   h += card("احسب بالأرقام اللي انت عايزها","",
-    '<div class="field"><label>سعر الوحدة (جنيه)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.price+'" onchange="houseSet(\'price\',this.value)" style="text-align:left"></div>'+
-    '<div class="field" style="margin-top:10px"><label>جدية الحجز (جنيه)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.resv+'" onchange="houseSet(\'resv\',this.value)" style="text-align:left"></div>'+
-    '<div class="field" style="margin-top:10px"><label>المقدم (٪)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.down+'" onchange="houseSet(\'down\',this.value)" style="text-align:left"></div>'+
-    '<div class="field" style="margin-top:10px"><label>أقساط المقدم (سنين)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.qyears+'" onchange="houseSet(\'qyears\',this.value)" style="text-align:left"></div>'+
-    '<div class="field" style="margin-top:10px"><label>مدة التمويل (سنين)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.years+'" onchange="houseSet(\'years\',this.value)" style="text-align:left"></div>'+
+    '<div class="field"><label>سعر الوحدة بالجنيه</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.price+'" onchange="houseSet(\'price\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>جدية الحجز بالجنيه</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.resv+'" onchange="houseSet(\'resv\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>المقدم ٪</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.down+'" onchange="houseSet(\'down\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>أقساط المقدم بالسنين</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.qyears+'" onchange="houseSet(\'qyears\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>مدة التمويل بالسنين</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.years+'" onchange="houseSet(\'years\',this.value)" style="text-align:left"></div>'+
     '<div style="margin-top:12px"><div class="hint" style="margin:0 0 7px">الفايدة السنوية</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+chip(8)+chip(12)+chip(15)+chip(20)+'</div></div>'+
     '<div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--line)">'+
       houseLine('قسط المقدم كل ٣ شهور', money(c.qpay))+
       houseLine('القسط الشهري', money(c.mon), true)+
     '</div>'+
-    '<p class="hint" style="margin-top:10px">حساب تقريبي (فايدة متناقصة). الرسوم والمصاريف الإدارية مش محسوبة، وهي في كراسة الشروط.</p>');
+    '<p class="hint" style="margin-top:10px">حساب تقريبي بفايدة متناقصة. الرسوم والمصاريف الإدارية مش محسوبة، وهي في كراسة الشروط.</p>');
 
   const doneN = HOUSE_STEPS.filter(function(s){ return !!d.steps[s[0]]; }).length;
   h += card("خطوات الحجز", ar(doneN)+' من '+ar(HOUSE_STEPS.length),
