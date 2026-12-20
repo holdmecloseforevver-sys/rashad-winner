@@ -826,7 +826,7 @@ const h = p[0] % 12 === 0 ? 12 : p[0] % 12;
 return ar(h) + ":" + ar(pad(p[1])) + (p[0] < 12 ? " AM" : " PM");
 }
 let STORAGE_OK = true;
-const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], chat:[], prayer:{}, mood:{}, minutes:{}, wind:{ hour:"23:00" }, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] } });
+const blank = () => ({ v:2, tasks:[], events:[], checklist:{}, problems:[], weaknesses:[], feedback:[], needs:[], goals:[], prices:[], jobs:[], wins:[], answers:[], prep:[], chat:[], prayer:{}, mood:{}, minutes:{}, wind:{ hour:"23:00" }, work:[], learningDays:[], learningOverride:{}, weight:{ goal:85, start:null, log:[] }, cal:{ pulled:null, events:[] }, house:{ price:1350000, resv:70000, down:25, qyears:3, rate:8, years:20, steps:{} } });
 let S = blank();
 function starter() {
 const b = blank(), k = today();
@@ -1206,6 +1206,7 @@ let bgH = card("خلفية التطبيق","",
 '<p class="hint" style="margin-top:9px">بيتسجل على التليفون بس، ومحدش بيشوفه غيرك.</p>');
 const rows = [
 ["wish", "Wishlist 2027", '<path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/>', "حاجات ٢٠٢٧ ومراجعة آخر الشهر"],
+["housing", "شقة الإسكان", '<path d="M3.6 10.6 12 3.8l8.4 6.8"/><path d="M6 9.2V20h12V9.2"/><path d="M10 20v-4.6h4V20"/>', "الطرح والأرقام والمقدم والقسط"],
 ["goto:english", "English", ICON.english, "The business English path"],
 ["problems", "Problems", '<path d="M12 4 21 20H3Z"/><path d="M12 10v4M12 17v.5"/>', "The fixes in progress"],
 ["goto:weak", "Weak", EICON.target, "The weaknesses and their steps"],
@@ -3990,6 +3991,7 @@ const COL = {
 };
 const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M6 3.2v17.6"/><path d="M6 4.2h11.4l-1.7 4.1 1.7 4.1H6"/></svg>';
 let h = viewMrev();
+ h += card("شقة الإسكان", "خطة كاملة", '<p class="hint" style="margin-top:0">الطرح الرسمي والأرقام والجدية والمقدم والقسط الشهري في شاشة واحدة.</p><div style="margin-top:10px"><button class="btn" style="width:100%" onclick="gotoHouse()">افتح خطة شقة الإسكان</button></div>');
 h += card("Wishlist 2027", ar(L.length),
 '<p class="hint" style="margin-top:0">حاجات هو محتاج يشوفها بتحصل في ٢٠٢٧.</p>'+
 '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">'+
@@ -5187,6 +5189,149 @@ return '<div class="rep"><h1>' + esc(APP_NAME) + ' — daily report</h1>' +
 '<h2>End of day</h2><p class="fb">' + (fb ? esc(fb.problem) + ' — ' + (fb.solved === "yes" ? "solved" : fb.solved === "no" ? "not solved" : "partly solved") : "No feedback logged.") + '</p>' +
 '<p class="sub">Generated on the phone, offline.</p></div>';
 }
+/* ===== شقة الإسكان ===== */
+const HOUSE_STEPS = [
+  ["watch",  "أتابع البوابة الرسمية لحد ما ينزل الطرح"],
+  ["karrasa","أقرأ كراسة الشروط أول ما تنزل"],
+  ["resv",   "أجهّز جدية الحجز"],
+  ["docs",   "أجهّز المستندات: الرقم القومي + إثبات دخل + الاستمارة والإقرار"],
+  ["income", "أتأكد من حدود الدخل للفئة اللي هقدّم فيها"],
+  ["pay",    "أدفع الجدية من مكتب بريد مميكن بنفس الرقم القومي"],
+  ["apply",  "أسجّل على البوابة وأرفع الاستمارة"],
+  ["follow", "أتابع الفرز والتظلم"]
+];
+function houseData(){
+  if (!S.house || typeof S.house !== "object") S.house = {};
+  const d = S.house;
+  if (typeof d.price !== "number" || !isFinite(d.price)) d.price = 1350000;
+  if (typeof d.resv !== "number" || !isFinite(d.resv)) d.resv = 70000;
+  if (typeof d.down !== "number" || !isFinite(d.down)) d.down = 25;
+  if (typeof d.qyears !== "number" || !isFinite(d.qyears)) d.qyears = 3;
+  if (typeof d.rate !== "number" || !isFinite(d.rate)) d.rate = 8;
+  if (typeof d.years !== "number" || !isFinite(d.years)) d.years = 20;
+  if (!d.steps || typeof d.steps !== "object") d.steps = {};
+  return d;
+}
+function housePay(P, ratePct, years){
+  const r = (Number(ratePct) || 0) / 1200;
+  const n = Math.max(1, Math.round((Number(years) || 0) * 12));
+  if (!P || P <= 0) return 0;
+  if (!r) return P / n;
+  return P * r / (1 - Math.pow(1 + r, -n));
+}
+function houseCalc(){
+  const d = houseData();
+  const price = Number(d.price) || 0;
+  const downAmt = Math.round(price * (Number(d.down) || 0) / 100);
+  const resv = Number(d.resv) || 0;
+  const rest = Math.max(0, downAmt - resv);
+  const qn = Math.max(1, Math.round((Number(d.qyears) || 0) * 4));
+  const qpay = Math.round(rest / qn);
+  const loan = Math.max(0, price - downAmt);
+  const mon = Math.round(housePay(loan, d.rate, d.years));
+  const mn = Math.max(1, Math.round((Number(d.years) || 0) * 12));
+  return { price:price, downAmt:downAmt, resv:resv, rest:rest, qn:qn, qpay:qpay, loan:loan, mon:mon, total: downAmt + mon * mn };
+}
+function houseLine(label, val, strong){
+  return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">'+
+    '<span class="hint" style="margin:0">'+label+'</span>'+
+    '<span style="font-size:'+(strong?16:13.5)+'px;font-weight:'+(strong?900:800)+';color:var(--ink);white-space:nowrap">'+val+'</span>'+
+  '</div>';
+}
+function viewHouse(){
+  const d = houseData(), c = houseCalc();
+  const A = 'target="_blank" rel="noopener"';
+  const money = function(v){ return instMoney(v)+' <span class="cur">EGP</span>'; };
+
+  let h = card("شقة الإسكان · الوضع الرسمي", "٢٠ ديسمبر ٢٠٢٦",
+    '<p class="hint" style="margin-top:0">ده اللي على بوابة الصندوق دلوقتي. الأسعار الرسمية بتتنزل في كراسة الشروط لكل إعلان، ومفيش سعر معلن لوحدتك لسه.</p>'+
+    '<div class="tiles" style="margin-top:12px">'+
+      '<div class="tile"><div class="tileval" style="font-size:15px">مفتوح للمدرجين</div><div class="tilelab">تقديم الطلبات</div></div>'+
+      '<div class="tile"><div class="tileval" style="font-size:15px">مقفول حاليًا</div><div class="tilelab">حجز الوحدات</div></div>'+
+    '</div>'+
+    '<div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line)">'+
+      '<div style="font-size:13.5px;font-weight:900;color:var(--ink);margin-bottom:9px">الطرح المفتوح: سكن لكل المصريين ٨ — بورسعيد</div>'+
+      '<div style="background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px">'+
+        '<div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:6px">محدودي الدخل — حي الجنوب</div>'+
+        '<div class="hint" style="margin:0;line-height:1.9">التقديم: ١٨ يناير — ١٨ فبراير ٢٠٢٧<br>جدية الحجز: '+money(50000)+'<br>فايدة ٨٪ · مقدم من ٢٥٪ · سداد لحد ٢٠ سنة<br>التخصيص: قرعة إلكترونية</div>'+
+      '</div>'+
+      '<div style="background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:11px">'+
+        '<div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:6px">متوسطي الدخل — بورفؤاد</div>'+
+        '<div class="hint" style="margin:0;line-height:1.9">التقديم: ٦ ديسمبر ٢٠٢٦ — ٦ يناير ٢٠٢٧ (للمدرجين في قائمة الإعلان)<br>جدية الحجز: '+money(100000)+'<br>فايدة ١٢٪ · مقدم من ٢٥٪ · سداد لحد ٢٠ سنة<br>التخصيص: أسبقية الحجز</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+      '<a class="chip tiny" href="https://www.shmff.gov.eg/" '+A+'>الموقع الرسمي</a>'+
+      '<a class="chip tiny" href="https://cservices.shmff.gov.eg/shmff-reg" '+A+'>بوابة الحجز</a>'+
+    '</div>');
+
+  h += card("خطتي", "تقديري",
+    '<p class="hint" style="margin-top:0">دي أرقامك اللي بنيت عليها الخطة، مش شروط رسمية. الجدية الرسمية في الطرح الحالي ٥٠ ألف، والـ٧٠ ألف احتياطي في خطتك.</p>'+
+    '<div class="tiles" style="margin-top:12px">'+
+      '<div class="tile"><div class="tileval">'+money(d.price)+'</div><div class="tilelab">سعر الوحدة (تقديري)</div></div>'+
+      '<div class="tile"><div class="tileval">'+money(d.resv)+'</div><div class="tilelab">جدية الحجز</div></div>'+
+    '</div>'+
+    '<div style="margin-top:12px">'+
+      houseLine('المقدم ('+ar(d.down)+'٪ من السعر)', money(c.downAmt), true)+
+      houseLine('الباقي من المقدم بعد الجدية', money(c.rest))+
+      houseLine('على '+ar(d.qyears)+' سنين = '+ar(c.qn)+' قسط ربع سنوي', money(c.qpay)+' / ٣ شهور')+
+      houseLine('التمويل بعد كده (السعر − المقدم)', money(c.loan))+
+      houseLine('القسط الشهري على '+ar(d.years)+' سنة بفايدة '+ar(d.rate)+'٪', money(c.mon), true)+
+      houseLine('إجمالي المدفوع على المدى ده', money(c.total))+
+    '</div>'+
+    '<p class="hint" style="margin-top:11px">تقسيم الباقي من المقدم ربع سنوي على ٣ سنين ده افتراض في خطتك؛ كراسة الشروط هي اللي بتحدد نظام السداد. ولو الفايدة اتغيرت، الأرقام بتتحرك معاها: '+money(Math.round(housePay(c.loan,12,d.years)))+' عند ١٢٪ و'+money(Math.round(housePay(c.loan,20,d.years)))+' عند ٢٠٪.</p>');
+
+  const chip = function(v){
+    const on = Number(d.rate) === v;
+    return '<button class="chip tiny" onclick="houseSet(\'rate\','+v+')" style="'+(on?'background:var(--accent);color:#fff;border-color:transparent':'')+'">'+ar(v)+'٪</button>';
+  };
+  h += card("احسب بالأرقام اللي انت عايزها","",
+    '<div class="field"><label>سعر الوحدة (جنيه)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.price+'" onchange="houseSet(\'price\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>جدية الحجز (جنيه)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.resv+'" onchange="houseSet(\'resv\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>المقدم (٪)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.down+'" onchange="houseSet(\'down\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>أقساط المقدم (سنين)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.qyears+'" onchange="houseSet(\'qyears\',this.value)" style="text-align:left"></div>'+
+    '<div class="field" style="margin-top:10px"><label>مدة التمويل (سنين)</label><input type="number" inputmode="numeric" dir="ltr" value="'+d.years+'" onchange="houseSet(\'years\',this.value)" style="text-align:left"></div>'+
+    '<div style="margin-top:12px"><div class="hint" style="margin:0 0 7px">الفايدة السنوية</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+chip(8)+chip(12)+chip(15)+chip(20)+'</div></div>'+
+    '<div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--line)">'+
+      houseLine('قسط المقدم كل ٣ شهور', money(c.qpay))+
+      houseLine('القسط الشهري', money(c.mon), true)+
+    '</div>'+
+    '<p class="hint" style="margin-top:10px">حساب تقريبي (فايدة متناقصة). الرسوم والمصاريف الإدارية مش محسوبة، وهي في كراسة الشروط.</p>');
+
+  const doneN = HOUSE_STEPS.filter(function(s){ return !!d.steps[s[0]]; }).length;
+  h += card("خطوات الحجز", ar(doneN)+' من '+ar(HOUSE_STEPS.length),
+    HOUSE_STEPS.map(function(s){
+      const on = !!d.steps[s[0]];
+      return '<label style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer">'+
+        '<input type="checkbox" '+(on?'checked':'')+' onchange="houseStep(\''+s[0]+'\')" style="width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto">'+
+        '<span style="font-size:13.5px;color:var(--ink);'+(on?'text-decoration:line-through;opacity:.6':'')+'">'+s[1]+'</span>'+
+      '</label>';
+    }).join("")+
+    '<p class="hint" style="margin-top:11px">التقديم على البوابة وسداد الجدية في مكتب بريد مميكن بنفس الرقم القومي. متدفعش لحد بيقولك هيجيبلك وحدة — كل حاجة من البوابة.</p>');
+
+  h += card("روابط ومتابعة","",
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<a class="chip tiny" href="https://cservices.shmff.gov.eg/shmff-reg" '+A+'>الإعلانات وحالة الحجز</a>'+
+      '<a class="chip tiny" href="https://www.shmff.gov.eg/" '+A+'>الموقع الرسمي</a>'+
+    '</div>'+
+    '<p class="hint" style="margin-top:11px">لما تحجز فعلًا، القسط الشهري هيتضاف في تاب الأقساط. الأرقام اللي فوق اتظبطت يوم ٢٠ ديسمبر ٢٠٢٦، وبتتغير لما الصندوق يعلن طرح جديد.</p>');
+  return h;
+}
+window.houseSet = function(k, v){
+  const d = houseData();
+  const n = Number(v);
+  d[k] = isFinite(n) ? n : 0;
+  save(); render();
+};
+window.houseStep = function(id){
+  const d = houseData();
+  d.steps[id] = !d.steps[id];
+  save(); render();
+};
+window.gotoHouse = function(){
+  tab = "housing"; savePlace(); render(); window.scrollTo(0, 0);
+};
+
 function render() {
 const el = document.getElementById("view");
 try {
@@ -5200,6 +5345,7 @@ el.innerHTML = (tab === "today" ? viewToday()
 : tab === "work" ? viewWork()
 : tab === "inst" ? viewInst()
 : tab === "wish" ? viewWish()
+: tab === "housing" ? viewHouse()
 : tab === "jobs" ? viewJobs()
 : tab === "follow" ? viewFollow()
 : tab === "add" ? viewAdd()
