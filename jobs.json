@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T15:36:00Z",
- "batch": "2026-12-23",
+ "updated": "2026-12-24T15:37:00Z",
+ "batch": "2026-12-24",
  "jobs": [
   {
    "id": "dopay-enterprise-sales-representative",
@@ -2710,6 +2710,132 @@
    "url": "https://www.linkedin.com/jobs/view/4505950210/",
    "source": "jobboard",
    "posted": "2026-12-23"
+  },
+  {
+   "id": "ecotel-sr-sales-account-manager-banking-and-fintech-cybersecurity",
+   "title": "Sr. Sales Account Manager (Banking & Fintech Cybersecurity)",
+   "company": "ECOTEL",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4506161790/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "paymob-merchant-acquisition-specialist-outdoor",
+   "title": "Merchant Acquisition Specialist (Outdoor)",
+   "company": "Paymob",
+   "location": "Alexandria",
+   "url": "https://www.linkedin.com/jobs/view/4504221191/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "ebanx-market-development-and-partnership-specialist-mena",
+   "title": "Market Development and Partnership Specialist - MENA",
+   "company": "EBANX",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4489615406/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "connect-digital-solutions-software-sales-account-manager",
+   "title": "Software Sales Account Manager",
+   "company": "Connect Digital Solutions",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4503898247/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "omterra-sales-manager-egypt",
+   "title": "Sales Manager - Egypt",
+   "company": "Omterra",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4497121942/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "paxerahealth-renewal-accounts-manager-saas",
+   "title": "Renewal Accounts Manager - SaaS",
+   "company": "PaxeraHealth",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505967375/",
+   "source": "jobboard",
+   "posted": "2026-12-23"
+  },
+  {
+   "id": "baker-hughes-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "Baker Hughes",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505487265/",
+   "source": "jobboard",
+   "posted": "2026-12-22"
+  },
+  {
+   "id": "elevate-holding-business-development-executive",
+   "title": "Business Development Executive",
+   "company": "Elevate Holding",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4506187331/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "sc-johnson-key-account-manager-modern-trade-fmcg",
+   "title": "Key Account Manager - Modern Trade (FMCG)",
+   "company": "SC Johnson",
+   "location": "Egypt",
+   "url": "https://www.linkedin.com/jobs/view/4503841145/",
+   "source": "jobboard",
+   "posted": "2026-12-23"
+  },
+  {
+   "id": "dahua-technology-mena-channel-sales-engineer",
+   "title": "Channel Sales Engineer",
+   "company": "Dahua Technology MENA",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4504687968/",
+   "source": "jobboard",
+   "posted": "2026-12-23"
+  },
+  {
+   "id": "the-hr-game-senior-export-sales-fmcg",
+   "title": "Senior Export Sales - FMCG",
+   "company": "The HR Game",
+   "location": "Sheikh Zayed City, Giza",
+   "url": "https://www.linkedin.com/jobs/view/4505455256/",
+   "source": "jobboard",
+   "posted": "2026-12-22"
+  },
+  {
+   "id": "abdeldaem-road-transportation-sales-manager",
+   "title": "Sales Manager",
+   "company": "ABDEldaem Road Transportation",
+   "location": "10th of Ramadan City",
+   "url": "https://www.linkedin.com/jobs/view/4505690744/",
+   "source": "jobboard",
+   "posted": "2026-12-24"
+  },
+  {
+   "id": "sanotrade-key-account-manager",
+   "title": "Key Account Manager",
+   "company": "SanoTrade",
+   "location": "Maadi, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4503809440/",
+   "source": "jobboard",
+   "posted": "2026-12-23"
+  },
+  {
+   "id": "ge-healthcare-care-alliance-manager",
+   "title": "Care Alliance Manager",
+   "company": "GE HealthCare",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505415468/",
+   "source": "jobboard",
+   "posted": "2026-12-22"
   }
  ]
 }
