@@ -2743,7 +2743,7 @@ return '<a class="course" href="' + c.url + '" target="_blank" rel="noopener nor
 '<span class="grow"><span class="t">' + esc(c.t) + '</span>' +
 '<span class="m"><span class="badge mute">' + esc(c.src) + '</span><span class="badge gold">' + esc(c.len) + '</span></span>' +
 '<span class="cv">' + esc(c.covers) + '</span></span>' +
-'<span class="go">Open</span></a>';
+'<span class="go">افتح</span></a>';
 }
 let courseOpen = null;
 function courseState() {
@@ -3193,7 +3193,7 @@ Object.keys(NEED_KIND).map(k => '<button class="chip ' + (newKind === k ? "sel" 
 '<div class="chips">' + ["Gym membership", "Filming gear", "Something for the diet", "Interview clothes"].map(t =>
 '<button class="chip" data-act="quickNeed" data-v="' + t + '">+ ' + t + '</button>').join("") + '</div>' +
 '<p class="hint" style="margin-top:9px">If you set a date, the item shows on Today until you finish it.</p>');
-h += card("الاحتياجات", ar(open.length) + " open",
+h += card("الاحتياجات", ar(open.length) + " مفتوح",
 open.length ? open.map(needRow).join("") : emptyState("note", "Nothing on the list. Anything you need to buy or get goes here."));
 if (done.length) {
 h += card("خلص", ar(done.length), done.map(needRow).join(""));
@@ -3278,16 +3278,16 @@ return S.jobsMeta;
 }
 function jobsMetaLine() {
 const m = S.jobsMeta || {};
-if (m.ok === false) return '<p class="hint" style="margin-top:0">Could not check for new jobs just now. What you have is still here, and the app tries again next time you open it.</p>';
-if (!m.checkedAt) return '<p class="hint" style="margin-top:0">New jobs come on their own when you open the app.</p>';
+if (m.ok === false) return '<p class="hint" style="margin-top:0">مقدرتش أشوف وظايف جديدة دلوقتي. اللي عندك موجود زي ما هو، والتطبيق هيحاول تاني لما تفتحه.</p>';
+if (!m.checkedAt) return '<p class="hint" style="margin-top:0">الوظايف الجديدة بتيجي لوحدها لما تفتح التطبيق.</p>';
 const day = m.updated ? relDay(String(m.updated).slice(0, 10)) : relDay(String(m.checkedAt).slice(0, 10));
 const n = m.added || 0;
-return '<p class="hint" style="margin-top:0">List updated ' + day + ' · ' +
-(n ? ar(n) + (n === 1 ? " new job came in" : " new jobs came in") : "nothing new") + '.</p>';
+return '<p class="hint" style="margin-top:0">الليستة اتحدثت ' + day + ' · ' +
+(n ? ar(n) + (n === 1 ? " وظيفة جديدة وصلت" : " وظايف جديدة وصلت") : "مفيش جديد") + '.</p>';
 }
 function importJobs(raw) {
 const rows = parseJobs(raw);
-if (!rows.length) { toast("No jobs in that text"); return; }
+if (!rows.length) { toast("مفيش وظايف في النص ده"); return; }
 const key = j => (j.company + "|" + j.role + "|" + j.url).toLowerCase();
 const have = new Set(S.jobs.map(key));
 let added = 0, skipped = 0;
@@ -3310,16 +3310,16 @@ return '<div class="block">' +
 '<div class="grow"><div class="t">' + esc(j.role || j.company) + '</div>' +
 '<div class="m">' + ((j.role && j.company) ? '<span>' + esc(j.company) + '</span>' : '') +
 (j.location ? '<span>' + esc(j.location) + '</span>' : '') +
-(j.source === "company" ? '<span class="badge">On the company site</span>'
-: (j.source === "jobboard" ? '<span class="badge">Job board only</span>' : '')) +
-'<span>Arrived ' + esc(fmtShort(j.arrived)) + '</span>' +
-(j.applied ? '<span class="badge">Applied</span>' : '') + '</div>' +
+(j.source === "company" ? '<span class="badge">على سايت الشركة</span>'
+: (j.source === "jobboard" ? '<span class="badge">جوب بورد بس</span>' : '')) +
+'<span>وصلت ' + esc(fmtShort(j.arrived)) + '</span>' +
+(j.applied ? '<span class="badge">اتقدم عليها</span>' : '') + '</div>' +
 '<div class="chips">' +
-(link ? '<a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" data-act="jobOpen" data-v="' + j.id + '">Open the job \u2197</a>' : '') +
+(link ? '<a class="chip tiny" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" data-act="jobOpen" data-v="' + j.id + '">افتح الوظيفة \u2197</a>' : '') +
 (j.interview
-? '<span class="badge ' + (j.replied ? "" : interviewWaiting().some(x => x.id === j.id) ? "gold" : "mute") + '">Interview ' + relDay(j.interview) + (j.replied ? ' · a reply came' : '') + '</span>'
+? '<span class="badge ' + (j.replied ? "" : interviewWaiting().some(x => x.id === j.id) ? "gold" : "mute") + '">Interview ' + relDay(j.interview) + (j.replied ? ' · جه رد' : '') + '</span>'
 : '') +
-(j.interview && !j.replied ? '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">A reply came</button>' : '') +
+(j.interview && !j.replied ? '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">جه رد</button>' : '') +
 (j.interview
 ? '<button class="chip tiny" data-act="jobNoInterview" data-v="' + j.id + '">Clear</button>'
 : '<button class="chip tiny" data-act="jobInterview" data-v="' + j.id + '">I had an interview ' + EMO("💬") + '</button>') +
@@ -3407,18 +3407,18 @@ function workLock(on) {
 const b = document.querySelector('[data-act="workSend"]');
 if (!b) return;
 b.disabled = !!on;
-b.textContent = on ? "Sending\u2026" : (workShot ? "Send it with the screenshot" : "Send it");
+b.textContent = on ? "بتبعت\u2026" : (workShot ? "ابعتها بالسكرين شوت" : "ابعتها");
 }
 function workStatus() {
 if (!workLast) return "";
 const hhmm = new Date(workLast.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-if (workLast.ok) return '<p class="hint wr-note">Sent at ' + hhmm + '. If I do not answer in a few minutes, tap send again and it goes by WhatsApp.</p>';
-return '<p class="hint wr-note">It did not reach me at ' + hhmm + ', so WhatsApp opened with it written. Send it from there.</p>';
+if (workLast.ok) return '<p class="hint wr-note">اتبعتت الساعة ' + hhmm + '. لو مردتش في كام دقيقة، دوس ابعتها تاني وهتعدّي على واتساب.</p>';
+return '<p class="hint wr-note">ماوصلتنيش الساعة ' + hhmm + '، فواتساب اتفتح وهي مكتوبة. ابعتها من هناك.</p>';
 }
 async function workSend(text, kindId, shot, keep) {
 const said = String(text || "").trim();
-if (!said && !shot) { toast("Write what you want first"); return; }
-if (workSending) { toast("It is already on its way"); return; }
+if (!said && !shot) { toast("اكتب عايز إيه الأول"); return; }
+if (workSending) { toast("هي أصلًا في الطريق"); return; }
 workSending = true; workLock(true);
 const ref = uid(), at = new Date().toISOString();
 let went = false;
@@ -3447,7 +3447,7 @@ workLock(false);
 }
 }
 async function workShare() {
-if (!workShot) { toast("Pick the screenshot first"); return; }
+if (!workShot) { toast("اختار السكرين شوت الأول"); return; }
 try {
 const blob = dataUrlToBlob(workShot);
 const file = new File([blob], "email.jpg", { type: blob.type || "image/jpeg" });
@@ -3461,20 +3461,20 @@ workSend(drafts["work"], workKindSel, workShot, false);
 async function workShotView(itemId) {
 try {
 const shot = await idbGet("work-" + itemId);
-if (shot) showImage(shot, "The screenshot");
-else toast("That screenshot is not on this phone");
-} catch (e) { toast("That screenshot is not on this phone"); }
+if (shot) showImage(shot, "السكرين شوت");
+else toast("السكرين شوت ده مش على التليفون");
+} catch (e) { toast("السكرين شوت ده مش على التليفون"); }
 }
 function workRow(it) {
 const k = workKind(it.kind);
 const t = it.text ? (it.text.length > 170 ? it.text.slice(0, 170) + "…" : it.text) : "(only a screenshot)";
 const st = it.state === "sent"
-? '<span class="wr-state ok">Sent</span>'
-: '<span class="wr-state">Not sure yet</span>';
+? '<span class="wr-state ok">اتبعتت</span>'
+: '<span class="wr-state">مش متأكد لسه</span>';
 return '<div class="wr-item"><div class="wr-top"><b>' + k.title + '</b>' + st + '</div>' +
 '<div class="wr-date">' + esc(fmtShort((it.at || "").slice(0, 10))) + '</div>' +
 '<p class="wr-out">' + esc(t) + '</p>' +
-'<div class="chips"><button class="chip tiny" data-act="workAgain" data-v="' + it.id + '">Send again on WhatsApp</button>' +
+'<div class="chips"><button class="chip tiny" data-act="workAgain" data-v="' + it.id + '">ابعتها تاني على واتساب</button>' +
 (it.shot ? '<button class="chip tiny" data-act="workShotView" data-v="' + it.id + '">Screenshot</button>' : '') +
 '</div></div>';
 }
@@ -3488,7 +3488,7 @@ return S.tasks.filter(function (t) { return (t.date || today()) === today() && !
 .sort(function (a, b) { return String(a.time || "99:99").localeCompare(String(b.time || "99:99")); });
 }
 function planRow(t) {
-const when = t.time ? fmtTime(t.time) : "No time yet";
+const when = t.time ? fmtTime(t.time) : "لسه من غير ساعة";
 const bits = [when];
 if (t.deadline) bits.push("deadline " + t.deadline);
 if (t.meeting) bits.push("meeting");
@@ -3498,11 +3498,11 @@ return '<div class="block">' +
 '<div style="font-weight:700; font-size:15px; color:var(--ink)">' + esc(t.text) + '</div>' +
 '<div style="font-size:12.5px; color:var(--muted); margin-top:3px">' + esc(bits.join(" \u00b7 ")) + '</div>' +
 '</div>' +
-'<button class="chip tiny" data-act="planDone" data-v="' + t.id + '">Done</button>' +
+'<button class="chip tiny" data-act="planDone" data-v="' + t.id + '">تم</button>' +
 '</div>' +
-'<div class="field" style="margin-top:8px"><label>Time</label><input type="time" data-plan="' + t.id + ':time" value="' + esc(t.time || "") + '"></div>' +
-'<div class="field"><label>Deadline</label><input type="text" data-plan="' + t.id + ':deadline" value="' + esc(t.deadline || "") + '" placeholder="Deadline"></div>' +
-'<div class="chips"><button class="chip tiny ' + (t.meeting ? "on" : "") + '" data-act="planMeeting" data-v="' + t.id + '">' + (t.meeting ? "Meeting" : "Mark as a meeting") + '</button></div>' +
+'<div class="field" style="margin-top:8px"><label>الساعة</label><input type="time" data-plan="' + t.id + ':time" value="' + esc(t.time || "") + '"></div>' +
+'<div class="field"><label>آخر ميعاد</label><input type="text" data-plan="' + t.id + ':deadline" value="' + esc(t.deadline || "") + '" placeholder="Deadline"></div>' +
+'<div class="chips"><button class="chip tiny ' + (t.meeting ? "on" : "") + '" data-act="planMeeting" data-v="' + t.id + '">' + (t.meeting ? "اجتماع" : "اعتبرها اجتماع") + '</button></div>' +
 '</div>';
 }
 function planView() {
@@ -3515,13 +3515,13 @@ let h = card("خطة اليوم", ar(list.length),
 (wp.note ? '<div class="hint" style="margin-top:2px">' + esc(wp.note) + '</div>' : '') +
 '</div>' : '') +
 '<p class="hint" dir="rtl" style="text-align:right;margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">رتّب يومك بالساعة، الموعد النهائي، أو الميتينج</p>' +
-(list.length ? list.map(planRow).join("") : '<p class="hint" style="margin-top:0">Nothing on today yet. Add the first item below.</p>'));
+(list.length ? list.map(planRow).join("") : '<p class="hint" style="margin-top:0">مفيش حاجة في خطة النهاردة. ضيف أول حاجة من تحت.</p>'));
 h += card("ضيف للنهاردة", "",
-'<div class="field"><label>What</label><input type="text" id="planText" value="' + esc(planDraft.text) + '" placeholder="What needs doing"></div>' +
-'<div class="field"><label>Time</label><input type="time" id="planTime" value="' + esc(planDraft.time) + '"></div>' +
-'<div class="field"><label>Deadline</label><input type="text" id="planDeadline" value="' + esc(planDraft.deadline) + '" placeholder="Deadline, or leave it empty"></div>' +
-'<div class="chips"><button class="chip tiny ' + (planMeetingNew ? "on" : "") + '" data-act="planMeetingNew">' + (planMeetingNew ? "Meeting" : "Mark as a meeting") + '</button></div>' +
-'<div class="chips" style="margin-top:8px"><button class="btn small" data-act="planAdd">Add it</button></div>');
+'<div class="field"><label>إيه</label><input type="text" id="planText" value="' + esc(planDraft.text) + '" placeholder="عايز تعمل إيه"></div>' +
+'<div class="field"><label>الساعة</label><input type="time" id="planTime" value="' + esc(planDraft.time) + '"></div>' +
+'<div class="field"><label>آخر ميعاد</label><input type="text" id="planDeadline" value="' + esc(planDraft.deadline) + '" placeholder="آخر ميعاد، أو سيبها فاضية"></div>' +
+'<div class="chips"><button class="chip tiny ' + (planMeetingNew ? "on" : "") + '" data-act="planMeetingNew">' + (planMeetingNew ? "اجتماع" : "اعتبرها اجتماع") + '</button></div>' +
+'<div class="chips" style="margin-top:8px"><button class="btn small" data-act="planAdd">إضافة</button></div>');
 return h;
 }
 function viewWork() {
@@ -3643,9 +3643,9 @@ const items = workItems();
 let h = card("قول لي عايز إيه", "",
 '<p class="ar-hint">قول لي عايز إيه واحكيلي القصة</p>' +
 '<div class="wk-chips">' + WORK_KINDS.map(k =>
-'<button class="chip tiny ' + (workKindSel === k.id ? "on" : "") + '" data-act="workKind" data-v="' + k.id + '">' + k.title + '</button>').join("") + '</div>' +
-'<div class="field" style="margin-top:12px"><label>What you need, and the story</label>' +
-'<textarea data-draft="work" placeholder="I have a meeting tomorrow at 10 with the buyer from Carrefour. Tell him I will be there.">' + esc(drafts["work"] || "") + '</textarea></div>' +
+'<button class="chip tiny ' + (workKindSel === k.id ? "on" : "") + '" data-act="workKind" data-v="' + k.id + '">' + (k.ar || k.title) + '</button>').join("") + '</div>' +
+'<div class="field" style="margin-top:12px"><label>عايز إيه، والحكاية</label>' +
+'<textarea data-draft="work" placeholder="مثال: عندي اجتماع بكرة الساعة ١٠ مع المشتري من كارفور. قوله إني هكون موجود.">' + esc(drafts["work"] || "") + '</textarea></div>' +
 '<div class="wk-voice">' +
 '<button class="micbtn" id="micBtn" data-act="micToggle" aria-label="Record">' +
 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3Z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3"/><path d="M9 20h6"/></svg>' +
@@ -3658,26 +3658,26 @@ let h = card("قول لي عايز إيه", "",
 '<p class="mic-hint" id="micHint" hidden></p>' +
 '<div class="wr-shot" style="margin-top:12px">' + (workShot
 ? '<img src="' + workShot + '" alt="The screenshot">' +
-'<div class="chips"><button class="chip tiny" data-act="workViewShotCur">Look at it</button>' +
-'<button class="chip tiny" data-act="workPick">Pick another</button>' +
-'<button class="chip tiny" data-act="workDropShot">Take it off</button></div>'
-: '<button class="btn ghost" data-act="workPick">Attach a screenshot</button>' +
-'<p class="hint" style="margin-top:8px">Optional. A screenshot of the email is faster than typing it.</p>') +
+'<div class="chips"><button class="chip tiny" data-act="workViewShotCur">بصّ عليه</button>' +
+'<button class="chip tiny" data-act="workPick">اختار تاني</button>' +
+'<button class="chip tiny" data-act="workDropShot">شيله</button></div>'
+: '<button class="btn ghost" data-act="workPick">ارفق سكرين شوت</button>' +
+'<p class="hint" style="margin-top:8px">اختياري. سكرين شوت الإيميل أسرع من الكتابة.</p>') +
 '<input type="file" id="workFile" accept="image/*" hidden></div>' +
-'<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend"' + (workSending ? ' disabled' : '') + '>' + (workSending ? "Sending\u2026" : (workShot ? "Send it with the screenshot" : "Send it")) + '</button></div>' +
+'<div class="chips" style="margin-top:14px"><button class="btn" data-act="workSend"' + (workSending ? ' disabled' : '') + '>' + (workSending ? "بتبعت\u2026" : (workShot ? "ابعتها بالسكرين شوت" : "ابعتها")) + '</button></div>' +
 workStatus() +
 '<p class="hint" style="margin-top:8px">' + (workShot
-? "The text goes straight to me. The picture has to go through WhatsApp, so you tap send there once."
-: "One tap and it is with me. I answer you on WhatsApp.") + '</p>' +
+? "النص بيوصلني على طول. الصورة لازم تعدّي على واتساب، فبتدوس send هناك مرة."
+: "دوسة واحدة وتبقى معايا. برد عليك على واتساب.") + '</p>' +
 '<p class="ar-hint" style="margin-top:6px">\u0627\u0644\u0637\u0644\u0628 \u062f\u0647 \u0643\u062a\u0627\u0628\u0629 \u0628\u0633 \u2014 \u0645\u0634 \u0623\u0645\u0631 \u0625\u0646\u064a \u0623\u0628\u0639\u062a \u0623\u0648 \u0623\u062d\u062c\u0632 \u0623\u0648 \u0623\u062f\u0641\u0639.</p>');
 h += card("اللي طلبته قبل كده", items.length ? ar(items.length) : "",
 items.length ? items.slice(0, 10).map(workRow).join("")
-: '<p class="hint" style="margin-top:0">Nothing yet. Anything you send shows up here.</p>');
+: '<p class="hint" style="margin-top:0">لسه مفيش حاجة. أي حاجة تبعتها تظهر هنا.</p>');
 return h;
 }
 document.addEventListener("change", ev => {
 if (ev.target && ev.target.id === "workFile" && ev.target.files && ev.target.files[0]) {
-shrinkImage(ev.target.files[0], 1400, 0.72).then(d => { workShot = d; render(); toast("Screenshot added"); })
+shrinkImage(ev.target.files[0], 1400, 0.72).then(d => { workShot = d; render(); toast("السكرين شوت اتضاف"); })
 .catch(() => toast("That image did not load"));
 }
 });
@@ -3832,21 +3832,21 @@ const row = key => {
 const m = DOC_META[key], d = DOCS[key];
 if (!d && docsReady) {
 return '<div class="docrow"><div class="docbtn" style="cursor:default">' +
-'<span class="dt"><b>' + m.title + '</b><span>Not in the app</span></span></div>' +
-'<button class="chip tiny" data-act="docAdd" data-v="' + key + '">Add</button></div>';
+'<span class="dt"><b>' + m.title + '</b><span>مش في التطبيق</span></span></div>' +
+'<button class="chip tiny" data-act="docAdd" data-v="' + key + '">ضيف</button></div>';
 }
 return '<div class="docrow"><button class="docbtn" data-act="docOpen" data-v="' + key + '">' +
 '<span class="dt"><b>' + m.title + '</b><span>' + esc(d ? (d.name || m.name) : "PDF") + '</span></span>' +
-'<span class="go">Open</span></button></div>' +
-'<div class="docacts"><button class="chip tiny" data-act="docSave" data-v="' + key + '">Download</button>' +
-'<button class="chip tiny" data-act="docReplace" data-v="' + key + '">Replace</button>' +
-'<button class="chip tiny" data-act="docRemove" data-v="' + key + '">Remove</button></div>';
+'<span class="go">افتح</span></button></div>' +
+'<div class="docacts"><button class="chip tiny" data-act="docSave" data-v="' + key + '">نزّل</button>' +
+'<button class="chip tiny" data-act="docReplace" data-v="' + key + '">استبدل</button>' +
+'<button class="chip tiny" data-act="docRemove" data-v="' + key + '">شيل</button></div>';
 };
 return '<section class="card docs-card">' +
-'<div class="card-h"><h2>My documents</h2></div>' +
+'<div class="card-h"><h2>مستنداتي</h2></div>' +
 row("cv") + row("portfolio") +
 '<input type="file" id="docFile" accept="application/pdf,.pdf" hidden>' +
-'<p class="hint" style="margin-top:10px">Open either one full size. Replace puts a new file from your phone in its place, and Remove takes it out. Both stay on the phone, so they open without a connection.</p>' +
+'<p class="hint" style="margin-top:10px">افتح أي واحد منهم بالحجم الكامل. استبدل بيحط ملف جديد من تليفونك مكانه، وشيل بيطلّعه. الاتنين بيفضلوا على التليفون، فبيفتحوا من غير نت.</p>' +
 '</section>';
 }
 async function backupAll() {
@@ -3918,18 +3918,18 @@ function viewFollow() {
 const list = followState();
 const pin = followPinned();
 const open = list.filter(f => !f.done && !f.pinned);
-let h = card("مثبّت " + EMO("📌"), "Always here", followRow(pin) +
-'<p class="hint" style="margin-top:8px">Stays here until you tick it. The app only reminds you. It never sends anything.</p>');
-h += card("الـ Follow-ups " + EMO("📁"), ar(open.length) + " open",
+let h = card("مثبّت " + EMO("📌"), "دايمًا هنا", followRow(pin) +
+'<p class="hint" style="margin-top:8px">بيفضل هنا لحد ما تعلّم عليه. التطبيق بيفكّرك بس، ومش بيبعت حاجة.</p>');
+h += card("الـ Follow-ups " + EMO("📁"), ar(open.length) + " مفتوح",
 open.length ? open.map(followRow).join("")
-: emptyEmoji("📥", "Nothing else is waiting on a reply.", "✨"));
+: emptyEmoji("📥", "مفيش حاجة تانية مستنية رد.", "✨"));
 h += card("ضيف Follow-up", "",
-'<div class="field"><label>Company</label><div class="ifield"><input type="text" id="fCompany" placeholder="e.g. Lucid"><span class="ifield-ico emo">🏢</span></div></div>' +
-'<div class="field"><label>Last contact</label><input type="date" id="fLast"></div>' +
-'<div class="field"><label>Next follow-up</label><input type="date" id="fNext"></div>' +
-'<div class="field"><label>What you are waiting for</label><input type="text" id="fWait" placeholder="e.g. a reply about the offer"></div>' +
-'<div class="chips"><button class="btn" data-act="addFollow">Add it</button></div>' +
-'<p class="hint" style="margin-top:9px">Nothing here is sent anywhere. It is a list to look at, not a machine that mails people.</p>');
+'<div class="field"><label>الشركة</label><div class="ifield"><input type="text" id="fCompany" placeholder="مثال: Lucid"><span class="ifield-ico emo">🏢</span></div></div>' +
+'<div class="field"><label>آخر تواصل</label><input type="date" id="fLast"></div>' +
+'<div class="field"><label>المتابعة الجاية</label><input type="date" id="fNext"></div>' +
+'<div class="field"><label>مستني إيه</label><input type="text" id="fWait" placeholder="مثال: رد على العرض"></div>' +
+'<div class="chips"><button class="btn" data-act="addFollow">إضافة</button></div>' +
+'<p class="hint" style="margin-top:9px">مفيش حاجة هنا بتتبعت. دي ليستة تبص عليها، مش ماكينة تبعت إيميلات لحد.</p>');
 return h;
 }
 
@@ -4737,14 +4737,14 @@ function viewJobs() {
 const all = S.jobs.slice().reverse().sort((a, b) => String(b.arrived).localeCompare(String(a.arrived)));
 const applied = all.filter(j => j.applied);
 const list = jobFilter === "open" ? all.filter(j => !j.applied) : jobFilter === "applied" ? applied : all;
-let h = card("وظايف اتبعتتلك " + EMO("💼"), ar(all.length) + " total · " + ar(applied.length) + " applied " + EMO("✨"),
+let h = card("وظايف اتبعتتلك " + EMO("💼"), "الإجمالي " + ar(all.length) + " · اتقدم على " + ar(applied.length) + " " + EMO("✨"),
 jobsMetaLine() +
 '<div class="chips" style="margin-top:0">' +
-[["all", "All"], ["open", "Not applied"], ["applied", "Applied"]].map(f =>
+[["all", "الكل"], ["open", "ما قدمتش"], ["applied", "قدمت"]].map(f =>
 '<button class="chip tiny ' + (jobFilter === f[0] ? "sel" : "") + '" data-act="jobFilter" data-v="' + f[0] + '">' + f[1] + '</button>').join("") +
 '</div>' +
 (list.length ? '<div style="margin-top:6px">' + list.map(jobRow).join("") + '</div>'
-: emptyState("note", all.length ? "No jobs in this filter." : "No jobs yet. Import a batch below.")));
+: emptyState("note", all.length ? "مفيش وظايف في الفلتر ده." : "مفيش وظايف لسه. استورد دفعة من تحت.")));
 h += answersCard();
 h += corpCard();
 h += prepCard();
@@ -4754,18 +4754,18 @@ if (waiting.length) {
 h += card("من غير رد بعد الانترفيو", ar(waiting.length),
 waiting.map(j => '<div class="row"><div class="grow"><div class="t">' + esc(j.role || j.company || "") + '</div>' +
 '<div class="m">' + (j.role && j.company ? '<span>' + esc(j.company) + '</span>' : '') +
-'<span>Interview ' + relDay(j.interview) + '</span>' +
-'<span class="badge gold">' + ar(diffDays(today(), j.interview)) + ' days, no reply</span>' +
-(j.followTaskId ? '<span class="badge">Reminder added</span>' : '') + '</div></div>' +
+'<span>انترفيو ' + relDay(j.interview) + '</span>' +
+'<span class="badge gold">' + ar(diffDays(today(), j.interview)) + ' يوم من غير رد</span>' +
+(j.followTaskId ? '<span class="badge">تذكير اتضاف</span>' : '') + '</div></div>' +
 '<button class="chip tiny" data-act="jobReply" data-v="' + j.id + '">A reply came</button></div>').join("") +
-'<p class="hint" style="margin-top:9px">Seven days after an interview with no reply, the app puts a follow-up reminder in your list. It never sends anything by itself.</p>');
+'<p class="hint" style="margin-top:9px">بعد سبعة أيام من الانترفيو من غير رد، التطبيق بيحط تذكير متابعة في ليستتك. وهو مش بيبعت حاجة لوحده.</p>');
 }
-h += card("استورد وظايف", "From Instinct",
-'<p class="hint">Paste the batch from the chat here, or import a JSON file. Jobs are stored on the phone and work offline.</p>' +
+h += card("استورد وظايف", "من Instinct",
+'<p class="hint">الصق الدفعة من الشات هنا، أو استورد ملف JSON. الوظايف بتتحفظ على التليفون وبتشتغل من غير نت.</p>' +
 '<div class="field"><textarea id="jobsJson" dir="ltr" style="text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:13px" placeholder=\'[{"company":"...","role":"...","url":"https://...","date":"2026-12-09"}]\'></textarea></div>' +
-'<div class="chips"><button class="btn" data-act="importJobs">Import from text</button>' +
-'<label class="chip" style="cursor:pointer">Import a file<input type="file" id="jobsFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>' +
-'<p class="hint" style="margin-top:9px">It also reads plain lines as: company | role | link | date</p>');
+'<div class="chips"><button class="btn" data-act="importJobs">استورد من نص</button>' +
+'<label class="chip" style="cursor:pointer">استورد ملف<input type="file" id="jobsFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>' +
+'<p class="hint" style="margin-top:9px">وبيقرا كمان السطور العادية بالشكل ده: company | role | link | date</p>');
 return h;
 }
 const DRILL_ANSWERS = [
@@ -4773,7 +4773,7 @@ const DRILL_ANSWERS = [
 text: "Senior sales and partnerships professional with 8+ years in consumer finance and fintech. I built merchant acquisition from zero, closing large merchants through my network. That's exactly this role." },
 { label: "Tell me about a large merchant deal you closed yourself. Situation, what you did, the result in numbers",
 text: "I signed Dream 2000 before launch: basket target from 20K to 50-60K EGP, take rate negotiated from 5% to 4%. There is no volume yet because we had not launched, but the base is set. I also work group-level, like Elaraby Group, then expand across its branches." },
-{ label: "Why Lucid, and what do you know about the company? - needs your line",
+{ label: "Why Lucid, and what do you know about the company?",
 text: "" },
 { label: "A big merchant says your commission is higher than the competitor. What do you say?",
 text: "No single pricing for all merchants. I negotiate each deal within the approved framework. Lucid offers zero enrollment fees, zero credit risk, settlement in four days." },
@@ -4809,9 +4809,9 @@ text: "HR is the account. I audit the eligible headcount with them, run per-clie
 text: "I start from the segmentation: which corporates, merchants and payment facilitators actually fit what we sell. I identify and evaluate those targets, qualify them into a pipeline, and keep the forecast honest with per-client trackers and weekly reviews." },
 { label: "What partnerships have you built beyond corporates?",
 text: "Payment facilitators and merchants through corporate agreements at Waseela, and exclusive repeat merchant deals like Dream 2000, Dubai Phone and Tradeline. At X-Pay I structured payment solutions for corporate supply chain flows across suppliers, distributors and intercompany transactions." },
-{ label: "Why corporate sales, and why now? - needs your line", text: "" },
-{ label: "Tell me about a corporate deal you lost, and what you did next - needs your line", text: "" },
-{ label: "What will you deliver in your first 90 days on the corporate side? - needs your line", text: "" }
+{ label: "Why corporate sales, and why now?", text: "" },
+{ label: "Tell me about a corporate deal you lost, and what you did next", text: "" },
+{ label: "What will you deliver in your first 90 days on the corporate side?", text: "" }
 ];
 const SEED_ANSWERS = [
 { label: "My title line - draft, put it in your own words", text: "Sales & Partnerships Manager in fintech and consumer finance: corporate and merchant acquisition, partnerships and revenue growth." },
@@ -4861,8 +4861,8 @@ return S.answers;
 function prepState() { if (!Array.isArray(S.prep)) S.prep = []; return S.prep; }
 function answersCard() {
 const list = answersState().filter(a => a.group !== "corp");
-return card("إجابات الانترفيو", ar(list.length) + " saved",
-'<p class="hint">Your ready lines. Read them before any interview, and change any line so it sounds like you.</p>' +
+return card("إجابات الانترفيو", ar(list.length) + " محفوظ",
+'<p class="hint">سطورك الجاهزة. اقراها قبل أي انترفيو، وغيّر أي سطر يبقى بكلامك إنت.</p>' +
 (list.length ? list.map(a =>
 '<div class="block">' +
 '<div class="row" style="border-top:0; padding-top:0">' +
@@ -4871,15 +4871,15 @@ return card("إجابات الانترفيو", ar(list.length) + " saved",
 '</div>' +
 '<div class="field" style="margin-top:6px"><textarea data-ans="' + a.id + ':text" rows="3">' + esc(a.text) + '</textarea></div>' +
 '</div>').join("")
-: emptyState("note", "No lines saved yet. Add your title line and why you left Klivvr.")) +
-'<div class="field"><label>Add a line</label><input type="text" id="ansLabel" placeholder="e.g. My strongest result"></div>' +
+: emptyState("note", "مفيش سطور محفوظة لسه. ضيف سطرك الأساسي وسبب سيبك لكليفر.")) +
+'<div class="field"><label>ضيف سطر</label><input type="text" id="ansLabel" placeholder="مثال: أقوى نتيجة عندي"></div>' +
 '<div class="field"><textarea id="ansText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
-'<div class="chips"><button class="btn small" data-act="addAnswer">Add it</button></div>');
+'<div class="chips"><button class="btn small" data-act="addAnswer">إضافة</button></div>');
 }
 function corpCard() {
 const list = answersState().filter(a => a.group === "corp");
-return card("إجابات الكوربوريت والبارتنرشب", ar(list.length) + " saved",
-'<p class="hint">Your ready lines for corporate and partnership roles, built from your CV, your portfolio and what you have told me. The cards marked "needs your line" are questions from this side you have not answered yet.</p>' +
+return card("إجابات الكوربوريت والبارتنرشب", ar(list.length) + " محفوظ",
+'<p class="hint">سطورك الجاهزة لشغل الكوربوريت والبارتنرشب، مبنية على سيرتك الذاتية والبورتفوليو واللي قلتهولي. الكروت اللي من غير سطر جاهز أسئلة من الناحية دي لسه ما جاوبتش عليها.</p>' +
 (list.length ? list.map(a =>
 '<div class="block">' +
 '<div class="row" style="border-top:0; padding-top:0">' +
@@ -4888,8 +4888,8 @@ return card("إجابات الكوربوريت والبارتنرشب", ar(list.
 '</div>' +
 '<div class="field" style="margin-top:6px"><textarea data-ans="' + a.id + ':text" rows="3" placeholder="Write your line here">' + esc(a.text) + '</textarea></div>' +
 '</div>').join("")
-: emptyState("note", "No corporate lines saved yet.")) +
-'<div class="field"><label>Add a corporate line</label><input type="text" id="corpLabel" placeholder="e.g. Tell me about your biggest corporate account"></div>' +
+: emptyState("note", "مفيش سطور كوربوريت محفوظة لسه.")) +
+'<div class="field"><label>ضيف سطر للكوربوريت</label><input type="text" id="corpLabel" placeholder="مثال: احكيلي عن أكبر حساب كوربوريت"></div>' +
 '<div class="field"><textarea id="corpText" rows="2" placeholder="Write the line the way you would say it"></textarea></div>' +
 '<div class="chips"><button class="btn small" data-act="addAnswer" data-v="corp">Add it</button></div>');
 }
@@ -4926,7 +4926,7 @@ function viewChat() {
 const list = chatEntries();
 const latest = list.length ? list[0] : null;
 let h = recCard();
-h += card("الشات اليومي", list.length ? ar(list.length) + " saved" : "",
+h += card("الشات اليومي", list.length ? ar(list.length) + " محفوظ" : "",
 '<p class="hint">اكتب اللي حصل وكلامه، وهيطلعلك ردود تقدر تبعتها. مفيش حد بيشوف ده، وكل حاجة بتتحفظ على تليفونك.</p>' +
 '<div class="field"><label>اللي حصل</label><textarea data-draft="chatWhat" rows="3" dir="auto" placeholder="اكتب الموقف بسرعة، حصل امتى ومع مين">' + esc(drafts.chatWhat || "") + '</textarea></div>' +
 '<div class="field"><label>هو قال إيه</label><textarea data-draft="chatSaid" rows="2" dir="auto" placeholder="كلامه زي ما قاله">' + esc(drafts.chatSaid || "") + '</textarea></div>' +
@@ -5080,7 +5080,7 @@ return card("سجّلها", on ? "Recording" : "",
 function prepCard() {
 const list = prepState(), ans = answersState();
 return card("تحضير الانترفيو", list.length ? ar(list.length) : "",
-'<p class="hint">One card per interview: what they will ask, the numbers you will say, and what you want to ask them.</p>' +
+'<p class="hint">كارت لكل انترفيو: هيسألوك إيه، والأرقام اللي هتقولها، وإنت عايز تسألهم إيه.</p>' +
 (list.length ? list.map(p =>
 '<div class="block">' +
 '<div class="row" style="border-top:0; padding-top:0">' +
@@ -5098,8 +5098,8 @@ return card("تحضير الانترفيو", list.length ? ar(list.length) : "",
 : '<p class="hint">Nothing saved in the answers card yet.</p>') +
 '</details>' +
 '</div>').join("")
-: emptyState("note", "No interview set up yet.")) +
-'<div class="inline"><input type="text" id="prepCo" placeholder="Company"><button class="btn small" data-act="addPrep">Add an interview</button></div>');
+: emptyState("note", "مفيش مقابلة متسجلة لسه.")) +
+'<div class="inline"><input type="text" id="prepCo" placeholder="الشركة"><button class="btn small" data-act="addPrep">ضيف مقابلة</button></div>');
 }
 function winsState() { if (!Array.isArray(S.wins)) S.wins = []; return S.wins; }
 const WIN_ICON = {
@@ -6703,7 +6703,7 @@ case "workKind": { workKindSel = v; render(); return; }
 case "workSend": if (micOn) micStop(); workSend(drafts["work"], workKindSel, workShot, true); return;
 case "workPick": { const f = document.getElementById("workFile"); if (f) { f.value = ""; f.click(); } return; }
 case "workShare": workShare(); return;
-case "workViewShotCur": if (workShot) showImage(workShot, "The screenshot"); return;
+case "workViewShotCur": if (workShot) showImage(workShot, "السكرين شوت"); return;
 case "workDropShot": workShot = null; render(); return;
 case "workShotView": workShotView(v); return;
 case "workAgain": {
