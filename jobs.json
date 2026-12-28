@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T15:35:00Z",
- "batch": "2026-12-27",
+ "updated": "2026-12-28T15:38:00Z",
+ "batch": "2026-12-28",
  "jobs": [
   {
    "id": "dopay-enterprise-sales-representative",
@@ -3178,6 +3178,123 @@
    "url": "https://www.linkedin.com/jobs/view/4506638373/",
    "source": "jobboard",
    "posted": "2026-12-27"
+  },
+  {
+   "id": "paymob-sales-account-manager",
+   "title": "Sales Account Manager",
+   "company": "Paymob",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505548342/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "paymob-regional-sales-team-lead-uae-market",
+   "title": "Regional Sales Team Lead - UAE Market",
+   "company": "Paymob",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505533942/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "brightskies-sales-lead",
+   "title": "Sales Lead",
+   "company": "Brightskies",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505569212/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "fixed-solutions-senior-sales-account-manager-commercial-sector",
+   "title": "Senior Sales Account Manager (Commercial Sector)",
+   "company": "Fixed Solutions",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4506809080/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "fig-eg-business-growth-executive",
+   "title": "Business Growth Executive",
+   "company": "FIG-eg",
+   "location": "Maadi, Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4506807701/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "engaz-ai-business-development-specialist",
+   "title": "Business Development Specialist",
+   "company": "Engaz AI",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505015065/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "mk-enterprise-chief-commercial-officer-el-qalaa-el-hamraa",
+   "title": "Chief Commercial Officer - El Qalaa El Hamraa",
+   "company": "MK Enterprise",
+   "location": "6th of October, Giza",
+   "url": "https://www.linkedin.com/jobs/view/4506690822/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "holcim-egypt-sales-account-manager-menoufia",
+   "title": "Sales Account Manager - Menoufia",
+   "company": "Holcim Egypt",
+   "location": "Menoufia",
+   "url": "https://www.linkedin.com/jobs/view/4505588154/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "madkour-sales-team-leader-lv-panels",
+   "title": "Sales Team Leader - LV Panels",
+   "company": "MADKOUR",
+   "location": "10th of Ramadan City",
+   "url": "https://www.linkedin.com/jobs/view/4506805857/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "fornax-world-senior-business-development",
+   "title": "Senior Business Development",
+   "company": "Fornax World",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4506805845/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "insutech-project-sales-manager",
+   "title": "Project Sales Manager",
+   "company": "INSUTECH",
+   "location": "10th of Ramadan City",
+   "url": "https://www.linkedin.com/jobs/view/4506820125/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "majestic-developments-sales-manager-real-estate",
+   "title": "Sales Manager - Real Estate",
+   "company": "Majestic Developments",
+   "location": "Port Said",
+   "url": "https://www.linkedin.com/jobs/view/4506805700/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "the-translation-gate-business-development-executive",
+   "title": "Business Development Executive",
+   "company": "The Translation Gate",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4506808588/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
   }
  ]
 }
