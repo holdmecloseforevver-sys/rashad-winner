@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28T15:38:00Z",
- "batch": "2026-12-28",
+ "updated": "2026-12-29T15:34:00Z",
+ "batch": "2026-12-29",
  "jobs": [
   {
    "id": "dopay-enterprise-sales-representative",
@@ -3293,6 +3293,123 @@
    "company": "The Translation Gate",
    "location": "Cairo",
    "url": "https://www.linkedin.com/jobs/view/4506808588/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "money-fellows-corporate-sales-specialist",
+   "title": "Corporate Sales Specialist",
+   "company": "Money Fellows",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4507041715/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "paymob-merchants-acquisition-b2b",
+   "title": "Merchants Acquisition (B2B)",
+   "company": "Paymob",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505546372/",
+   "source": "jobboard",
+   "posted": "2026-12-28"
+  },
+  {
+   "id": "allianz-egypt-account-manager-ba-corporate-sales",
+   "title": "Account Manager - BA Corporate Sales",
+   "company": "Allianz Egypt",
+   "location": "New Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4506206881/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "saya-insurance-brokerage-sales-manager-insurance-brokerage",
+   "title": "Sales Manager - Insurance Brokerage",
+   "company": "Saya Insurance Brokerage",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4507012844/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "global-advice-insurance-brokerage-business-development-manager",
+   "title": "Business Development Manager",
+   "company": "Global Advice Insurance Brokerage",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4507044289/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "commvault-enterprise-account-manager",
+   "title": "Enterprise Account Manager",
+   "company": "Commvault",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505046919/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "superchat-ai-general-manager-fintech",
+   "title": "General Manager - Fintech",
+   "company": "Superchat AI",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4507026123/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "k-a-production-head-of-sales-marketing",
+   "title": "Head of Sales Marketing",
+   "company": "K.A Production",
+   "location": "Giza",
+   "url": "https://www.linkedin.com/jobs/view/4507049580/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "flaketech-key-account-manager-office-furniture",
+   "title": "Key Account Manager - Office Furniture",
+   "company": "FlakeTech",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4505857943/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "furniture-of-egypt-sales-manager",
+   "title": "Sales Manager",
+   "company": "Furniture of Egypt",
+   "location": "Cairo",
+   "url": "https://www.linkedin.com/jobs/view/4507042742/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "henley-and-partners-principal-consultant",
+   "title": "Principal Consultant",
+   "company": "Henley & Partners",
+   "location": "Alexandria",
+   "url": "https://www.linkedin.com/jobs/view/4505879394/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "elreefy-trading-sales-manager",
+   "title": "Sales Manager",
+   "company": "ELReefy Trading",
+   "location": "6th of October, Giza",
+   "url": "https://www.linkedin.com/jobs/view/4505301365/",
+   "source": "jobboard",
+   "posted": "2026-12-29"
+  },
+  {
+   "id": "holcim-egypt-sales-account-manager-gharbeya",
+   "title": "Sales Account Manager - Gharbeya",
+   "company": "Holcim Egypt",
+   "location": "Gharbia",
+   "url": "https://www.linkedin.com/jobs/view/4505567973/",
    "source": "jobboard",
    "posted": "2026-12-28"
   }
