@@ -1504,6 +1504,12 @@ S.seeded[t.id] = true; added = true;
 if (S.tasks.some(function (x) { return x.id === t.id; })) return;
 S.tasks.push({ id:t.id, text:t.text, date:t.date, time:"", desc:t.desc, done:false, urgent:false, top:false });
 });
+if (Array.isArray(S.wish) && S.wish.length && !S.seeded["wish-umrah-2027"]) {
+S.seeded["wish-umrah-2027"] = true; added = true;
+if (!S.wish.some(function (x) { return x && x.id === "w-umrah-2027"; })) {
+S.wish.push({ id:"w-umrah-2027", name:"عمرة آخر ٢٠٢٧", status:"مؤجل", note:"بإذن الله", target:0 });
+}
+}
 if (added) save();
 }
 function load() {
@@ -4572,7 +4578,8 @@ S.wish = [
 { id:"w2", name:"أغير العربية", status:"مؤجل", note:"مؤجل لحد ما يخلص الالتزامات", target:0 },
 { id:"w3", name:"أحجز شقة الإسكان", status:"مؤجل", note:"", target:0 },
 { id:"w4", name:"أثبت في شغلي", status:"جاري", note:"هدف", target:0 },
-{ id:"w5", name:"عمرة العربية", status:"مؤجل", note:"مشروط إنه يبقى فيه فلوس موفّرة", target:0, goal:true }
+{ id:"w5", name:"عمرة العربية", status:"مؤجل", note:"مشروط إنه يبقى فيه فلوس موفّرة", target:0, goal:true },
+{ id:"w-umrah-2027", name:"عمرة آخر ٢٠٢٧", status:"مؤجل", note:"بإذن الله", target:0 }
 ];
 save();
 return S.wish;
