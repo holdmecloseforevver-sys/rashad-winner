@@ -1,7 +1,124 @@
 {
-  "updated": "2026-12-31T15:40:00Z",
-  "batch": "2026-12-31",
+  "updated": "2027-01-01T15:36:00Z",
+  "batch": "2027-01-01",
   "jobs": [
+    {
+      "id": "black-pen-enterprise-account-executive-financial-services-ai",
+      "title": "Enterprise Account Executive (Financial Services/AI Infrastructure)",
+      "company": "Black Pen Recruitment",
+      "location": "Egypt (Remote)",
+      "url": "https://www.linkedin.com/jobs/view/4507563985/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "hitechnour-senior-sales-account-manager-elv-ict-security",
+      "title": "Senior Sales Account Manager – ELV, ICT & Integrated Security Solutions",
+      "company": "HiTechNour Technologies (HTN)",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507886603/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "hr-egypt-network-sales-manager",
+      "title": "Sales Manager",
+      "company": "HR Egypt Network - HREN",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507804624/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "travelswitch-business-development-manager-africa",
+      "title": "Business Development Manager (Africa)",
+      "company": "TravelSwitch",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4505786986/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "top1marketing-senior-account-manager-digital-marketing",
+      "title": "Senior Account Manager – Digital Marketing",
+      "company": "Top 1Marketing Media",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507801521/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "amazon-brand-specialist-avs-ecommerce",
+      "title": "Brand Specialist (E-commerce & Strategic Account Management), AVS",
+      "company": "Amazon",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4488029367/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "remote-leverage-account-executive",
+      "title": "Account Executive",
+      "company": "Remote Leverage",
+      "location": "Egypt (Remote)",
+      "url": "https://www.linkedin.com/jobs/view/4507539711/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "pepsiCo-sales-district-leader-designate-benha",
+      "title": "Sales District Leader Designate",
+      "company": "PepsiCo",
+      "location": "Benha",
+      "url": "https://www.linkedin.com/jobs/view/4498778291/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "everllence-sales-manager-primeserv",
+      "title": "Sales Manager PrimeServ",
+      "company": "Everllence",
+      "location": "Egypt",
+      "url": "https://www.linkedin.com/jobs/view/4482216356/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "medmark-business-development-executive-international-b2b",
+      "title": "Business Development Executive - International B2B Direct Sales",
+      "company": "Medmark Egypt",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507891809/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "hivac-business-development-transformation-manager",
+      "title": "Business Development & Transformation Manager",
+      "company": "HIVAC",
+      "location": "New Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507593789/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "first-global-logistics-overseas-pricing-sales-specialist",
+      "title": "Overseas pricing & sales specialist - Freight forwarding",
+      "company": "First Global Logistics",
+      "location": "Alexandria",
+      "url": "https://www.linkedin.com/jobs/view/4506742225/",
+      "source": "jobboard",
+      "posted": "2026-12-31"
+    },
+    {
+      "id": "trivia-travel-sales-team-leader",
+      "title": "Sales Team Leader",
+      "company": "Trivia Travel",
+      "location": "Giza",
+      "url": "https://www.linkedin.com/jobs/view/4507892888/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
     {
       "id": "paymob-payment-acquisition-executive-b2b-sales-alexandria",
       "title": "Payment Acquisition Executive (B2B Sales) - Alexandria",
