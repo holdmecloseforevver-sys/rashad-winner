@@ -1,7 +1,124 @@
 {
-  "updated": "2027-01-01T15:36:00Z",
-  "batch": "2027-01-01",
+  "updated": "2027-01-02T15:39:00Z",
+  "batch": "2027-01-02",
   "jobs": [
+    {
+      "id": "reefy-corporate-sales-business-development-executive",
+      "title": "Corporate Sales & Business Development Executive",
+      "company": "Reefy",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507997127/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "scantra-enterprise-business-development-manager",
+      "title": "Enterprise Business Development Manager",
+      "company": "Scantra",
+      "location": "New Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507951627/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "systiq-b2b-software-sales-executive",
+      "title": "B2B Software Sales Executive",
+      "company": "Systiq",
+      "location": "Egypt (Remote)",
+      "url": "https://www.linkedin.com/jobs/view/4507990436/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "superchat-ai-growth-manager",
+      "title": "Growth Manager",
+      "company": "Superchat AI",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507907339/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "dark-entry-customer-relationship-partnership-manager",
+      "title": "Customer Relationship & Partnership Manager",
+      "company": "Dark Entry",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507992456/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "chubb-branch-manager-life-insurance-tanta",
+      "title": "Branch Manager life Insurance",
+      "company": "Chubb",
+      "location": "Tanta",
+      "url": "https://www.linkedin.com/jobs/view/4507967859/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "connectalents-commercial-manager-building-materials",
+      "title": "Commercial Manager – Building Materials & Construction Chemicals",
+      "company": "connectalents",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507912459/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "greenya-export-sales-manager-fresh-fruits",
+      "title": "Export Sales Manager (Fresh Fruits)",
+      "company": "Greenya Egypt For Export",
+      "location": "6 October, Giza",
+      "url": "https://www.linkedin.com/jobs/view/4507985485/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "hilton-assistant-sales-manager-egypt",
+      "title": "Assistant Sales Manager",
+      "company": "Hilton",
+      "location": "Egypt",
+      "url": "https://www.linkedin.com/jobs/view/4500697836/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
+    {
+      "id": "trane-egypt-sales-specialist",
+      "title": "Sales Specialist",
+      "company": "Trane Egypt",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507351827/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "solevo-sales-account-manager-home-personal-care",
+      "title": "Sales Account Manager - Home & Personal Care",
+      "company": "SOLEVO Group",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4483881900/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "lyb-group-telesales-manager",
+      "title": "Telesales Manager",
+      "company": "LYB Group",
+      "location": "Alexandria",
+      "url": "https://www.linkedin.com/jobs/view/4507851360/",
+      "source": "jobboard",
+      "posted": "2027-01-02"
+    },
+    {
+      "id": "alfabeto-integrated-solutions-b2b-sales",
+      "title": "B2B Sales (Translation & Localization Services)",
+      "company": "Alfabeto Integrated Solutions",
+      "location": "Cairo",
+      "url": "https://www.linkedin.com/jobs/view/4507955037/",
+      "source": "jobboard",
+      "posted": "2027-01-01"
+    },
     {
       "id": "black-pen-enterprise-account-executive-financial-services-ai",
       "title": "Enterprise Account Executive (Financial Services/AI Infrastructure)",
